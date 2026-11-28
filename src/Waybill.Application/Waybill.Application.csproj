@@ -1,7 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <ItemGroup>
     <ProjectReference Include="..\Waybill.Domain\Waybill.Domain.csproj" />
   </ItemGroup>
-
 </Project>

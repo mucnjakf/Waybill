@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
   <ItemGroup>
     <ProjectReference Include="..\Waybill.ServiceDefaults\Waybill.ServiceDefaults.csproj" />
   </ItemGroup>
@@ -8,5 +7,4 @@
     <PackageReference Include="Microsoft.Extensions.ServiceDiscovery.Yarp" />
     <PackageReference Include="Yarp.ReverseProxy" />
   </ItemGroup>
-
 </Project>

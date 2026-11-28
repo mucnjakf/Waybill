@@ -5,7 +5,10 @@ builder.AddDockerComposeEnvironment("compose").WithDashboard(false);
 var postgres = builder.AddPostgres("postgres").WithImageTag("19");
 var database = postgres.AddDatabase("waybill");
 
-var externalSystems = builder.AddDotnetProject("external-systems", "../../tools/Waybill.ExternalSystems");
+var externalSystems = builder.AddDotnetProject(
+    "external-systems",
+    "../../tools/Waybill.ExternalSystems"
+);
 
 var api = builder
     .AddDotnetProject("api", "../Waybill.Api")

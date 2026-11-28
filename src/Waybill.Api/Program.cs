@@ -1,4 +1,5 @@
 using Scalar.AspNetCore;
+using Waybill.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 

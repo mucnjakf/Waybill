@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
   <ItemGroup>
     <ProjectReference Include="..\Waybill.Application\Waybill.Application.csproj" />
     <ProjectReference Include="..\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
@@ -10,5 +9,4 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
-
 </Project>
