@@ -52,12 +52,13 @@ public sealed class DeliveryApiTests(ApiFactory factory)
         job.Status.Should().Be(DeliveryStatus.Delivered);
         job.Attempts.Select(a => a.Successful).Should().Equal(false, true);
 
-        (await _client.GetAsync<ShipmentResponse>($"/api/shipments/{shipment.Id}"))
-            .Status.Should()
-            .Be(ShipmentStatus.Delivered);
+        await _client.EventuallyAsync<ShipmentResponse>($"/api/shipments/{shipment.Id}", s =>
+            s.Status == ShipmentStatus.Delivered
+        );
         (
-            await _client.GetAsync<TrackingTimelineResponse>(
-                $"/api/tracking/{shipment.TrackingNumber}"
+            await _client.EventuallyAsync<TrackingTimelineResponse>(
+                $"/api/tracking/{shipment.TrackingNumber}",
+                timeline => timeline.Events.Count == 4
             )
         )
             .Events.Select(e => e.Type)
@@ -69,8 +70,9 @@ public sealed class DeliveryApiTests(ApiFactory factory)
                 TrackingEventType.Delivered
             );
         (
-            await _client.GetAsync<List<NotificationResponse>>(
-                $"/api/notifications?shipmentId={shipment.Id}"
+            await _client.EventuallyAsync<List<NotificationResponse>>(
+                $"/api/notifications?shipmentId={shipment.Id}",
+                notifications => notifications.Count == 4
             )
         )
             .Select(n => n.Template)

@@ -1,56 +1,69 @@
 using Waybill.Application.Common;
-using Waybill.Application.Common.Events;
 using Waybill.Domain.Common;
+using Wolverine.EntityFrameworkCore;
 
 namespace Waybill.Infrastructure.Persistence;
 
 /// <summary>
-/// Saves through the request's <see cref="WaybillDbContext"/> and dispatches the domain events of the
-/// tracked aggregates once their change is committed.
+/// Saves through the request's <see cref="WaybillDbContext"/> and publishes the domain events of the
+/// tracked aggregates through the transactional outbox: the events are stored in the transaction of
+/// the change and delivered once it is committed.
 /// </summary>
-public sealed class EfUnitOfWork(WaybillDbContext dbContext, IDomainEventDispatcher dispatcher)
-    : IUnitOfWork
+public sealed class EfUnitOfWork(IDbContextOutbox<WaybillDbContext> outbox) : IUnitOfWork
 {
+    private WaybillDbContext DbContext => outbox.DbContext;
+
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {
-        await dbContext.SaveChangesAsync(cancellationToken);
-        if (dbContext.Database.CurrentTransaction is null)
+        if (DbContext.Database.CurrentTransaction is null)
         {
-            await DispatchCommittedEventsAsync();
+            await CommitAsync(cancellationToken);
+            return;
         }
+
+        // Inside an explicit transaction the events stay on the aggregates until it is committed.
+        await DbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(
         CancellationToken cancellationToken
     )
     {
-        if (dbContext.Database.CurrentTransaction is not null)
+        if (DbContext.Database.CurrentTransaction is not null)
         {
             throw new InvalidOperationException(
                 "A transaction is already open in this unit of work."
             );
         }
 
-        var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        return new EfUnitOfWorkTransaction(this, dbContext, transaction);
+        var transaction = await DbContext.Database.BeginTransactionAsync(cancellationToken);
+        return new EfUnitOfWorkTransaction(this, transaction);
     }
 
     /// <summary>
-    /// Takes the events off the tracked aggregates before dispatching them, so that handlers that save
-    /// again only dispatch the events they raise themselves.
+    /// Takes the events off the tracked aggregates, stores them in the outbox, saves the changes and
+    /// commits the transaction, which the outbox opens if none is open; then hands the events over
+    /// for delivery.
     /// </summary>
-    internal async Task DispatchCommittedEventsAsync()
+    internal async Task CommitAsync(CancellationToken cancellationToken)
+    {
+        foreach (var domainEvent in TakeDomainEvents())
+        {
+            await outbox.PublishAsync(domainEvent);
+        }
+
+        await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);
+    }
+
+    private List<IDomainEvent> TakeDomainEvents()
     {
         List<IDomainEvent> domainEvents = [];
-        foreach (var entry in dbContext.ChangeTracker.Entries<AggregateRoot>())
+        foreach (var entry in DbContext.ChangeTracker.Entries<AggregateRoot>())
         {
             domainEvents.AddRange(entry.Entity.DomainEvents);
             entry.Entity.ClearDomainEvents();
         }
 
-        if (domainEvents.Count > 0)
-        {
-            await dispatcher.DispatchAsync(domainEvents);
-        }
+        return domainEvents;
     }
 }

@@ -10,7 +10,6 @@ using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Application.Tracking;
-using Waybill.Domain.Delivery.Events;
 
 namespace Waybill.Application.Tests;
 
@@ -37,34 +36,14 @@ public sealed class ApplicationServicesTests
 
     [Theory]
     [MemberData(nameof(HandledEvents))]
-    public void Every_event_handler_is_registered_for_each_event_it_handles(
+    public void Every_event_handler_is_registered_so_the_messaging_can_create_it(
         Type handlerType,
         Type handlerInterface
     )
     {
         using var scope = BuildServiceProvider().CreateScope();
 
-        scope
-            .ServiceProvider.GetServices(handlerInterface)
-            .Should()
-            .ContainSingle(handler => handler!.GetType() == handlerType);
-    }
-
-    [Fact]
-    public void Pickup_changes_state_before_it_calls_the_notification_provider()
-    {
-        using var scope = BuildServiceProvider().CreateScope();
-
-        scope
-            .ServiceProvider.GetServices<IDomainEventHandler<ParcelPickedUp>>()
-            .Select(handler => handler.GetType())
-            .Should()
-            .Equal(
-                typeof(ShipmentProgress),
-                typeof(PaymentSettlement),
-                typeof(TrackingTimelineUpdater),
-                typeof(NotificationSender)
-            );
+        scope.ServiceProvider.GetService(handlerType).Should().BeAssignableTo(handlerInterface);
     }
 
     private static ServiceProvider BuildServiceProvider()

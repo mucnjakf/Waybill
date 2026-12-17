@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Waybill.Api.Delivery;
@@ -16,6 +17,11 @@ internal sealed class ApiClient(HttpClient http)
     {
         Converters = { new JsonStringEnumConverter() },
     };
+
+    /// <summary>How long state updated by an event consumer may take to appear.</summary>
+    private static readonly TimeSpan EventuallyTimeout = TimeSpan.FromSeconds(10);
+
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -36,6 +42,34 @@ internal sealed class ApiClient(HttpClient http)
 
     public async Task<T> GetAsync<T>(string path) =>
         (await http.GetFromJsonAsync<T>(path, Json, Cancellation))!;
+
+    /// <summary>
+    /// Reads a resource until it satisfies the condition, for state that an event consumer updates
+    /// after the request that raised the event has returned.
+    /// </summary>
+    public async Task<T> EventuallyAsync<T>(
+        string path,
+        Func<T, bool> condition,
+        [CallerArgumentExpression(nameof(condition))] string expectation = ""
+    )
+    {
+        var started = TimeProvider.System.GetTimestamp();
+        var last = await GetAsync<T>(path);
+        while (!condition(last))
+        {
+            if (TimeProvider.System.GetElapsedTime(started) > EventuallyTimeout)
+            {
+                throw new TimeoutException(
+                    $"GET {path} did not satisfy {expectation} within {EventuallyTimeout.TotalSeconds} s: it was {JsonSerializer.Serialize(last, Json)}."
+                );
+            }
+
+            await Task.Delay(PollInterval, Cancellation);
+            last = await GetAsync<T>(path);
+        }
+
+        return last;
+    }
 
     public static async Task<T> ReadAsync<T>(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<T>(Json, Cancellation))!;

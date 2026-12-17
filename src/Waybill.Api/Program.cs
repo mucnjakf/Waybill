@@ -1,3 +1,5 @@
+using JasperFx;
+using JasperFx.CodeGeneration;
 using Scalar.AspNetCore;
 using Waybill.Api.Billing;
 using Waybill.Api.Common;
@@ -17,7 +19,17 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(ApiJson.Configure);
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, typeof(Program).Assembly);
+
+// Every environment runs the handler code generated ahead of time (Internal/Generated, written by
+// `dotnet run -- codegen write`), which is what the measured builds run.
+builder.Services.CritterStackDefaults(defaults =>
+{
+    defaults.Development.GeneratedCodeMode = TypeLoadMode.Static;
+    defaults.Development.AssertAllPreGeneratedTypesExist = true;
+    defaults.Production.GeneratedCodeMode = TypeLoadMode.Static;
+    defaults.Production.AssertAllPreGeneratedTypesExist = true;
+});
 
 var app = builder.Build();
 
@@ -35,4 +47,4 @@ app.MapBillingEndpoints();
 app.MapDeliveryEndpoints();
 app.MapNotificationEndpoints();
 
-app.Run();
+return await app.RunJasperFxCommands(args);

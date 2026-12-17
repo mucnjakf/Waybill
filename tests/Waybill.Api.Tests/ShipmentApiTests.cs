@@ -85,9 +85,10 @@ public sealed class ShipmentApiTests(ApiFactory factory)
             .Status.Should()
             .Be(ShipmentStatus.Cancelled);
         second.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await _client.GetAsync<PaymentResponse>($"/api/billing/payments/{shipment.Id}"))
-            .Status.Should()
-            .Be(PaymentStatus.Voided);
+        await _client.EventuallyAsync<PaymentResponse>(
+            $"/api/billing/payments/{shipment.Id}",
+            payment => payment.Status == PaymentStatus.Voided
+        );
     }
 
     [Fact]

@@ -29,7 +29,7 @@ internal static class WaybillClients
         services.AddSingleton<IConfiguration>(configuration);
         services.AddLogging();
         services.AddApplication();
-        services.AddInfrastructure(configuration);
+        services.AddInfrastructure(configuration, typeof(WaybillClients).Assembly);
         services.ConfigureHttpClientDefaults(http =>
             http.ConfigurePrimaryHttpMessageHandler(() => mock.Server.CreateHandler())
         );

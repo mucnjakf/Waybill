@@ -205,7 +205,7 @@ public sealed class ProviderClientTests
         services.AddSingleton<IConfiguration>(configuration);
         services.AddLogging();
         services.AddApplication();
-        services.AddInfrastructure(configuration);
+        services.AddInfrastructure(configuration, typeof(ProviderClientTests).Assembly);
         services.AddHttpClient(clientName).ConfigurePrimaryHttpMessageHandler(() => stub);
         return services.BuildServiceProvider();
     }

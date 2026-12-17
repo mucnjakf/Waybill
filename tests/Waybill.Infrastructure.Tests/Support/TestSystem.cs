@@ -3,19 +3,27 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Waybill.Application;
 using Waybill.Infrastructure.Persistence;
+using Wolverine;
+using Wolverine.Tracking;
 
 namespace Waybill.Infrastructure.Tests.Support;
 
 /// <summary>
-/// The application and the infrastructure, registered as the API registers them, against a fresh
-/// migrated database. Tests replace services, such as the provider clients, through
+/// The application and the infrastructure, registered as the API registers them, in a host against a
+/// fresh migrated database. Tests replace services, such as the provider clients, through
 /// <c>configure</c>.
 /// </summary>
-internal sealed class TestSystem(ServiceProvider services) : IAsyncDisposable
+internal sealed class TestSystem(IHost host) : IAsyncDisposable
 {
     public static readonly DateOnly FirstPickupDate = new(2027, 1, 4);
 
     public const int PickupDays = 2;
+
+    /// <summary>
+    /// How long a unit of work may take, including every message it causes. The first message of a
+    /// handler compiles the handler's code, which takes a few seconds.
+    /// </summary>
+    private static readonly TimeSpan MessagingTimeout = TimeSpan.FromSeconds(30);
 
     public static async Task<TestSystem> StartAsync(
         PostgresFixture postgres,
@@ -23,57 +31,84 @@ internal sealed class TestSystem(ServiceProvider services) : IAsyncDisposable
         int slotCapacity = 10
     )
     {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:waybill"] = postgres.NewDatabase(),
-                    ["Waybill:PickupSlots:FirstDate"] = "2027-01-04",
-                    ["Waybill:PickupSlots:Days"] = $"{PickupDays}",
-                    ["Waybill:PickupSlots:Capacity"] = $"{slotCapacity}",
-                    ["Waybill:PaymentProvider:BaseAddress"] = "http://payments.test",
-                    ["Waybill:NotificationProvider:BaseAddress"] = "http://notifications.test",
-                }
-            )
-            .Build();
-
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(configuration);
-        services.AddLogging();
-        services.AddApplication();
-        services.AddInfrastructure(configuration);
-        configure?.Invoke(services);
-
-        var provider = services.BuildServiceProvider(
-            new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }
+        // Development: the handlers are compiled at runtime here; the API runs generated code.
+        var builder = Host.CreateEmptyApplicationBuilder(
+            new HostApplicationBuilderSettings { EnvironmentName = Environments.Development }
         );
-        foreach (var hostedService in provider.GetServices<IHostedService>())
-        {
-            await hostedService.StartAsync(CancellationToken.None);
-        }
+        builder.Configuration.AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:waybill"] = postgres.NewDatabase(),
+                ["Waybill:PickupSlots:FirstDate"] = "2027-01-04",
+                ["Waybill:PickupSlots:Days"] = $"{PickupDays}",
+                ["Waybill:PickupSlots:Capacity"] = $"{slotCapacity}",
+                ["Waybill:PaymentProvider:BaseAddress"] = "http://payments.test",
+                ["Waybill:NotificationProvider:BaseAddress"] = "http://notifications.test",
+            }
+        );
+        builder.Services.AddLogging();
+        builder.Services.AddApplication();
+        builder.Services.AddInfrastructure(builder.Configuration, typeof(TestSystem).Assembly);
+        builder.Services.AddWolverineRuntimeCompilation();
+        configure?.Invoke(builder.Services);
+        builder.ConfigureContainer(
+            new DefaultServiceProviderFactory(
+                new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }
+            )
+        );
 
-        return new TestSystem(provider);
+        var host = builder.Build();
+        await host.StartAsync();
+        return new TestSystem(host);
     }
 
-    public IServiceProvider Services => services;
+    public IServiceProvider Services => host.Services;
 
-    /// <summary>Runs one unit of work in its own scope, as one request does.</summary>
+    /// <summary>
+    /// Runs one unit of work in its own scope, as one request does, and waits until every message it
+    /// caused has been handled. Fails if a handler throws.
+    /// </summary>
     public async Task<T> InScopeAsync<T>(Func<IServiceProvider, Task<T>> work)
     {
-        await using var scope = services.CreateAsyncScope();
-        return await work(scope.ServiceProvider);
+        T result = default!;
+        await TrackAsync(async provider => result = await work(provider));
+        return result;
     }
 
-    public Task InScopeAsync(Func<IServiceProvider, Task> work) =>
-        InScopeAsync(async provider =>
-        {
-            await work(provider);
-            return true;
-        });
+    public Task InScopeAsync(Func<IServiceProvider, Task> work) => TrackAsync(work);
+
+    /// <summary>
+    /// Runs one unit of work like <see cref="InScopeAsync{T}"/> and returns what the messaging did
+    /// because of it.
+    /// </summary>
+    public Task<ITrackedSession> TrackAsync(
+        Func<IServiceProvider, Task> work,
+        Action<TrackedSessionConfiguration>? configure = null
+    )
+    {
+        var session = host.TrackActivity(MessagingTimeout);
+        configure?.Invoke(session);
+        return session.ExecuteAndWaitAsync(
+            (Func<IMessageContext, Task>)(
+                async _ =>
+                {
+                    await using var scope = host.Services.CreateAsyncScope();
+                    await work(scope.ServiceProvider);
+                }
+            )
+        );
+    }
 
     /// <summary>Reads with a fresh context, so that nothing comes from the change tracker.</summary>
-    public Task<T> QueryAsync<T>(Func<WaybillDbContext, Task<T>> query) =>
-        InScopeAsync(provider => query(provider.GetRequiredService<WaybillDbContext>()));
+    public async Task<T> QueryAsync<T>(Func<WaybillDbContext, Task<T>> query)
+    {
+        await using var scope = host.Services.CreateAsyncScope();
+        return await query(scope.ServiceProvider.GetRequiredService<WaybillDbContext>());
+    }
 
-    public ValueTask DisposeAsync() => services.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await host.StopAsync();
+        host.Dispose();
+    }
 }

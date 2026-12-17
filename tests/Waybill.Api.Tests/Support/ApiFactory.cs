@@ -1,3 +1,4 @@
+using JasperFx.CommandLine;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -23,6 +24,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
+        // Program hands its arguments to the JasperFx command runner, which starts the host only
+        // when told to under a test server.
+        JasperFxEnvironment.AutoStartHost = true;
         await _postgres.StartAsync();
         _ = Server; // starts the host, which migrates and seeds the database
     }

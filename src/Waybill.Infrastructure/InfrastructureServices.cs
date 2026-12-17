@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +12,7 @@ using Waybill.Application.Notifications;
 using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tracking;
+using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Persistence.Repositories;
 using Waybill.Infrastructure.Persistence.Seeding;
@@ -25,17 +27,19 @@ public static class InfrastructureServices
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Registers the database, the repositories, the unit of work and the provider clients. The
-        /// database is migrated and seeded when the host starts.
+        /// Registers the database, the repositories, the unit of work, the messaging and the provider
+        /// clients. When the host starts, the database is migrated and seeded first, then the
+        /// messaging starts.
         /// </summary>
-        public IServiceCollection AddInfrastructure(IConfiguration configuration)
-        {
-            services.AddPersistence(configuration);
-            services.AddProviders();
-            return services;
-        }
-
-        private void AddPersistence(IConfiguration configuration)
+        /// <param name="configuration">The connection string and the options.</param>
+        /// <param name="hostAssembly">
+        /// The host's assembly, which holds the message handler code generated ahead of time
+        /// (<c>Internal/Generated</c>, written by <c>dotnet run -- codegen write</c>).
+        /// </param>
+        public IServiceCollection AddInfrastructure(
+            IConfiguration configuration,
+            Assembly hostAssembly
+        )
         {
             var connectionString = configuration.GetConnectionString(
                 WaybillDatabase.ConnectionStringName
@@ -44,6 +48,14 @@ public static class InfrastructureServices
                     $"The connection string '{WaybillDatabase.ConnectionStringName}' is not configured."
                 );
 
+            services.AddPersistence(connectionString);
+            services.AddMessaging(connectionString, hostAssembly);
+            services.AddProviders();
+            return services;
+        }
+
+        private void AddPersistence(string connectionString)
+        {
             services
                 .AddOptions<PickupSlotOptions>()
                 .BindConfiguration(PickupSlotOptions.Section)

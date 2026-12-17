@@ -2,19 +2,23 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Waybill.Application.Common;
-using Waybill.Application.Common.Events;
+using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Domain.Shipments.Events;
+using Waybill.Domain.Tracking;
 using Waybill.Infrastructure.Tests.Support;
 
 namespace Waybill.Infrastructure.Tests.Persistence;
 
+/// <summary>
+/// The unit of work stores the events of a change in the outbox, in the change's transaction, and
+/// the consumers receive them once it is committed. A confirmed shipment is used as the change: its
+/// <see cref="ShipmentConfirmed"/> event starts the timeline.
+/// </summary>
 public sealed class UnitOfWorkTests(PostgresFixture postgres)
 {
-    private readonly RecordingDispatcher _dispatcher = new();
-
     [Fact]
-    public async Task Saving_outside_a_transaction_commits_and_then_dispatches()
+    public async Task Saving_outside_a_transaction_commits_and_then_delivers_the_events()
     {
         await using var system = await StartAsync();
         var shipment = TestData.ShipmentWithTwoParcels();
@@ -28,13 +32,9 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
                 .SaveChangesAsync(CancellationToken.None);
         });
 
-        _dispatcher
-            .Dispatched.Should()
-            .ContainSingle()
-            .Which.Should()
-            .BeOfType<ShipmentConfirmed>();
-        shipment.DomainEvents.Should().BeEmpty("dispatched events are taken off the aggregate");
+        shipment.DomainEvents.Should().BeEmpty("published events are taken off the aggregate");
         (await system.QueryAsync(db => db.Shipments.CountAsync())).Should().Be(1);
+        (await TimelineAsync(system)).Should().Equal(TrackingEventType.Booked);
     }
 
     [Fact]
@@ -52,23 +52,23 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
             );
             provider.GetRequiredService<IShipmentRepository>().Add(shipment);
             await unitOfWork.SaveChangesAsync(CancellationToken.None);
-            _dispatcher.Dispatched.Should().BeEmpty();
+            shipment.DomainEvents.Should().ContainSingle("events are published at the commit");
 
             await transaction.CommitAsync(CancellationToken.None);
         });
 
-        _dispatcher.Dispatched.Should().ContainSingle();
-        (await system.QueryAsync(db => db.Shipments.CountAsync())).Should().Be(1);
+        shipment.DomainEvents.Should().BeEmpty();
+        (await TimelineAsync(system)).Should().Equal(TrackingEventType.Booked);
     }
 
     [Fact]
-    public async Task A_transaction_that_is_not_committed_saves_and_dispatches_nothing()
+    public async Task A_transaction_that_is_not_committed_saves_and_delivers_nothing()
     {
         await using var system = await StartAsync();
         var shipment = TestData.ShipmentWithTwoParcels();
         shipment.Confirm(TestData.Now);
 
-        await system.InScopeAsync(async provider =>
+        var session = await system.TrackAsync(async provider =>
         {
             var unitOfWork = provider.GetRequiredService<IUnitOfWork>();
             await using var transaction = await unitOfWork.BeginTransactionAsync(
@@ -78,12 +78,18 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
             await unitOfWork.SaveChangesAsync(CancellationToken.None);
         });
 
-        _dispatcher.Dispatched.Should().BeEmpty();
+        session.Executed.Envelopes().Should().BeEmpty();
         (await system.QueryAsync(db => db.Shipments.CountAsync())).Should().Be(0);
+        (await system.QueryAsync(db => db.TrackingEvents.CountAsync())).Should().Be(0);
     }
 
     private Task<TestSystem> StartAsync() =>
         TestSystem.StartAsync(postgres, services =>
-            services.Replace(ServiceDescriptor.Singleton<IDomainEventDispatcher>(_dispatcher))
+            services.Replace(
+                ServiceDescriptor.Scoped<INotificationProvider, FakeNotificationProvider>()
+            )
         );
+
+    private static Task<List<TrackingEventType>> TimelineAsync(TestSystem system) =>
+        system.QueryAsync(db => db.TrackingEvents.Select(e => e.Type).ToListAsync());
 }
