@@ -46,3 +46,6 @@ dotnet_diagnostic.CA2007.severity = none # ConfigureAwait: ASP.NET Core has no s
 
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none # underscores in test names
+
+[src/**/Persistence/Migrations/**.cs]
+generated_code = true # EF Core migrations are generated; the analyzers do not apply to them
