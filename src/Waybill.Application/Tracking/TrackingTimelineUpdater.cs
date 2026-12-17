@@ -1,4 +1,3 @@
-using System.Globalization;
 using Waybill.Application.Common;
 using Waybill.Application.Common.Events;
 using Waybill.Domain.Common;
@@ -24,7 +23,7 @@ public sealed class TrackingTimelineUpdater(
             domainEvent.TrackingNumber,
             domainEvent.ShipmentId,
             TrackingEventType.Booked,
-            "The shipment was booked.",
+            TrackingDescriptions.Booked,
             domainEvent.OccurredAt,
             cancellationToken
         );
@@ -34,7 +33,7 @@ public sealed class TrackingTimelineUpdater(
             domainEvent.TrackingNumber,
             domainEvent.ShipmentId,
             TrackingEventType.Cancelled,
-            "The shipment was cancelled.",
+            TrackingDescriptions.Cancelled,
             domainEvent.OccurredAt,
             cancellationToken
         );
@@ -44,7 +43,7 @@ public sealed class TrackingTimelineUpdater(
             domainEvent.TrackingNumber,
             domainEvent.ShipmentId,
             TrackingEventType.PickedUp,
-            $"The parcels were picked up by courier {domainEvent.Courier}.",
+            TrackingDescriptions.PickedUp(domainEvent.Courier),
             domainEvent.OccurredAt,
             cancellationToken
         );
@@ -57,9 +56,9 @@ public sealed class TrackingTimelineUpdater(
             domainEvent.TrackingNumber,
             domainEvent.ShipmentId,
             TrackingEventType.DeliveryAttemptFailed,
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"Delivery attempt {domainEvent.AttemptNumber} failed: {domainEvent.Reason}"
+            TrackingDescriptions.DeliveryAttemptFailed(
+                domainEvent.AttemptNumber,
+                domainEvent.Reason
             ),
             domainEvent.OccurredAt,
             cancellationToken
@@ -70,7 +69,7 @@ public sealed class TrackingTimelineUpdater(
             domainEvent.TrackingNumber,
             domainEvent.ShipmentId,
             TrackingEventType.Delivered,
-            $"The parcels were delivered and received by {domainEvent.ReceivedBy}.",
+            TrackingDescriptions.Delivered(domainEvent.ReceivedBy),
             domainEvent.OccurredAt,
             cancellationToken
         );

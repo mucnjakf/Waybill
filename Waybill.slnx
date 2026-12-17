@@ -12,11 +12,13 @@
     <Project Path="tests/Waybill.AcceptanceTests/Waybill.AcceptanceTests.csproj" />
     <Project Path="tests/Waybill.Api.Tests/Waybill.Api.Tests.csproj" />
     <Project Path="tests/Waybill.Application.Tests/Waybill.Application.Tests.csproj" />
+    <Project Path="tests/Waybill.DataGenerator.Tests/Waybill.DataGenerator.Tests.csproj" />
     <Project Path="tests/Waybill.Domain.Tests/Waybill.Domain.Tests.csproj" />
     <Project Path="tests/Waybill.ExternalSystems.Tests/Waybill.ExternalSystems.Tests.csproj" />
     <Project Path="tests/Waybill.Infrastructure.Tests/Waybill.Infrastructure.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/Waybill.DataGenerator/Waybill.DataGenerator.csproj" />
     <Project Path="tools/Waybill.ExternalSystems/Waybill.ExternalSystems.csproj" />
   </Folder>
 </Solution>
