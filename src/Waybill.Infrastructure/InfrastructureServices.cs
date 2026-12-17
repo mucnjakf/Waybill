@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using Waybill.Application.Billing;
@@ -68,6 +69,7 @@ public static class InfrastructureServices
                                     .SeedAsync(dbContext, cancellationToken)
                         )
             );
+            services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new DatabaseTimeProvider()));
             services.AddHostedService<DatabaseMigrator>();
             services.AddHealthChecks().AddDbContextCheck<WaybillDbContext>();
             services.AddOpenTelemetry().WithTracing(tracing => tracing.AddNpgsql());
