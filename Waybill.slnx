@@ -9,6 +9,7 @@
     <Project Path="src/Waybill.ServiceDefaults/Waybill.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Waybill.AcceptanceTests/Waybill.AcceptanceTests.csproj" />
     <Project Path="tests/Waybill.Api.Tests/Waybill.Api.Tests.csproj" />
     <Project Path="tests/Waybill.Application.Tests/Waybill.Application.Tests.csproj" />
     <Project Path="tests/Waybill.Domain.Tests/Waybill.Domain.Tests.csproj" />

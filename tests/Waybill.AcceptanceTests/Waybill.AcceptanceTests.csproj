@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The acceptance suite is identical in every stage. It knows the system only through its public HTTP
+    contract behind the gateway, so it references no Waybill code except the AppHost that starts it.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Waybill.AppHost\Waybill.AppHost.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" />
+  </ItemGroup>
+</Project>

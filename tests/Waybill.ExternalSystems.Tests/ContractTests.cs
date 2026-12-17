@@ -48,7 +48,7 @@ public sealed class ContractTests : IAsyncDisposable
     [Fact]
     public async Task An_amount_above_the_card_limit_is_declined()
     {
-        var result = await Payments.AuthorizeAsync(ShipmentId, Money.Eur(1000.01m), Cancellation);
+        var result = await Payments.AuthorizeAsync(ShipmentId, Money.Eur(500.01m), Cancellation);
 
         result
             .Should()
