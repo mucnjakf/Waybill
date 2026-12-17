@@ -18,6 +18,18 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
+  <!--
+    The services run as Linux containers, built on the laptop (x64) and on the measurement machine
+    (arm64). Restoring for both keeps every lock file the same on either machine. The AppHost never
+    runs in a container, and tests/Directory.Build.props clears this for the tests.
+  -->
+  <PropertyGroup
+    Label="Container runtimes"
+    Condition="'$(MSBuildProjectName)' != 'Waybill.AppHost'"
+  >
+    <RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
   <PropertyGroup Label="Reproducible restore">
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>

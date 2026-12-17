@@ -216,6 +216,8 @@
           "OpenTelemetry.Api": "[1.21.0, 2.0.0)"
         }
       }
-    }
+    },
+    "net11.0/linux-arm64": {},
+    "net11.0/linux-x64": {}
   }
 }

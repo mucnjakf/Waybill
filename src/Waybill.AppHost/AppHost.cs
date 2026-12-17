@@ -1,13 +1,21 @@
+using Waybill.AppHost;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddDockerComposeEnvironment("compose").WithDashboard(false);
+builder.AddDockerComposeEnvironment("compose").WithDashboard(false).WithHealthyStartup();
 
-var postgres = builder.AddPostgres("postgres").WithImageTag("19");
+var postgres = builder
+    .AddPostgres("postgres")
+    .WithImageTag("19")
+    .PublishWithHealthCheck("CMD", "pg_isready", "--username", "postgres");
 var database = postgres.AddDatabase("waybill");
 
+// The experiment harness reaches the mock providers' control endpoints on this host port.
 var externalSystems = builder
     .AddDotnetProject("external-systems", "../../tools/Waybill.ExternalSystems")
-    .WithHttpHealthCheck("/health");
+    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
+    .PublishAsService()
+    .PublishOnHostPort(5300);
 
 var api = builder
     .AddDotnetProject("api", "../Waybill.Api")
@@ -15,13 +23,16 @@ var api = builder
     .WaitFor(database)
     .WithReference(externalSystems)
     .WaitFor(externalSystems)
-    .WithHttpHealthCheck("/health");
+    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
+    .PublishAsService();
 
 builder
     .AddDotnetProject("gateway", "../Waybill.Gateway")
     .WithReference(api)
     .WaitFor(api)
-    .WithHttpHealthCheck("/health")
+    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
+    .PublishAsService()
+    .PublishOnHostPort(5100)
     .WithExternalHttpEndpoints();
 
-builder.Build().Run();
+await builder.Build().RunAsync();

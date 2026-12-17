@@ -4,6 +4,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsTestProject>true</IsTestProject>
+    <!-- Tests never run in a container; see the container runtimes in the root file. -->
+    <RuntimeIdentifiers />
   </PropertyGroup>
 
   <ItemGroup>
