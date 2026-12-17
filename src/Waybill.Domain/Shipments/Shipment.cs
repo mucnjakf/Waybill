@@ -35,6 +35,8 @@ public sealed class Shipment : AggregateRoot
 
     public DateTimeOffset? ConfirmedAt { get; private set; }
 
+    public DateTimeOffset? RejectedAt { get; private set; }
+
     public DateTimeOffset? CancelledAt { get; private set; }
 
     public DateTimeOffset? PickedUpAt { get; private set; }
@@ -84,6 +86,7 @@ public sealed class Shipment : AggregateRoot
         EnsurePending("rejected");
         Status = ShipmentStatus.Rejected;
         RejectionReason = reason;
+        RejectedAt = now;
         Raise(new ShipmentRejected(Id, TrackingNumber, reason, now));
     }
 

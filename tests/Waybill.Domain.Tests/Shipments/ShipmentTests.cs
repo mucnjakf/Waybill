@@ -52,7 +52,7 @@ public sealed class ShipmentTests
     }
 
     [Fact]
-    public void Rejecting_records_the_reason_and_raises_shipment_rejected()
+    public void Rejecting_records_the_reason_and_the_time_and_raises_shipment_rejected()
     {
         var shipment = TestData.PendingShipment();
 
@@ -60,6 +60,7 @@ public sealed class ShipmentTests
 
         shipment.Status.Should().Be(ShipmentStatus.Rejected);
         shipment.RejectionReason.Should().Be("Payment declined");
+        shipment.RejectedAt.Should().Be(TestData.Now);
         shipment.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<ShipmentRejected>();
     }
 
