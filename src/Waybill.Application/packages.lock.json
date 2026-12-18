@@ -8,12 +8,6 @@
           "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
-      "waybill.billing.domain": {
-        "type": "Project",
-        "dependencies": {
-          "Waybill.SharedKernel": "[1.0.0, )"
-        }
-      },
       "waybill.buildingblocks.application": {
         "type": "Project",
         "dependencies": {
@@ -23,6 +17,13 @@
       "waybill.delivery.contracts": {
         "type": "Project",
         "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.delivery.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
           "Waybill.SharedKernel": "[1.0.0, )"
         }
       },

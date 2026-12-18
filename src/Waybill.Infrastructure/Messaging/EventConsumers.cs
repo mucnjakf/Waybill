@@ -4,8 +4,9 @@ using Waybill.BuildingBlocks.Infrastructure.Messaging;
 namespace Waybill.Infrastructure.Messaging;
 
 /// <summary>
-/// The contexts not yet extracted that consume integration events, one queue each. A test checks that
-/// every event handler of the application and of the modules is a consumer exactly once.
+/// The consumers of integration events in Shipments, the context not yet extracted, one queue each.
+/// A test checks that every event handler of the application and of the modules is a consumer
+/// exactly once.
 /// </summary>
 internal static class EventConsumers
 {

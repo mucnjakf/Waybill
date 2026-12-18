@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Waybill.SharedKernel\Waybill.SharedKernel.csproj" />
+    <ProjectReference Include="..\Waybill.Delivery.Contracts\Waybill.Delivery.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -17,7 +17,7 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218132002_HandOverPaymentsToBilling";
+    public override string LastMigrationId => "20261218134549_HandOverDeliveryToDelivery";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,128 +28,6 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-        modelBuilder.Entity("Waybill.Domain.Delivery.DeliveryJob", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<int>("Area")
-                    .HasColumnType("integer")
-                    .HasColumnName("area");
-
-                b.Property<string>("AssignedCourier")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("assigned_courier");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<DateTimeOffset?>("DeliveredAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("delivered_at");
-
-                b.Property<DateTimeOffset?>("PickedUpAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("picked_up_at");
-
-                b.Property<string>("PickedUpBy")
-                    .HasColumnType("text")
-                    .HasColumnName("picked_up_by");
-
-                b.Property<Guid>("PickupSlotId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pickup_slot_id");
-
-                b.Property<Guid>("ShipmentId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("shipment_id");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("status");
-
-                b.Property<string>("TrackingNumber")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("tracking_number");
-
-                b.ComplexCollection(typeof(List<Dictionary<string, object>>), "_attempts", "Waybill.Domain.Delivery.DeliveryJob._attempts#DeliveryAttempt", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<DateTimeOffset>("AttemptedAt");
-
-                        b1.Property<string>("FailureReason");
-
-                        b1.Property<string>("ReceivedBy");
-
-                        b1.Property<bool>("Successful");
-
-                        b1
-                            .ToJson("attempts")
-                            .HasColumnType("jsonb");
-                    });
-
-                b.HasKey("Id")
-                    .HasName("pk_delivery_jobs");
-
-                b.HasIndex("PickupSlotId")
-                    .HasDatabaseName("ix_delivery_jobs_pickup_slot_id");
-
-                b.HasIndex("ShipmentId")
-                    .IsUnique()
-                    .HasDatabaseName("ix_delivery_jobs_shipment_id");
-
-                b.ToTable("delivery_jobs", "waybill");
-            });
-
-        modelBuilder.Entity("Waybill.Domain.Delivery.PickupSlot", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<int>("Area")
-                    .HasColumnType("integer")
-                    .HasColumnName("area");
-
-                b.Property<int>("Capacity")
-                    .HasColumnType("integer")
-                    .HasColumnName("capacity");
-
-                b.Property<DateOnly>("Date")
-                    .HasColumnType("date")
-                    .HasColumnName("date");
-
-                b.Property<int>("Reserved")
-                    .HasColumnType("integer")
-                    .HasColumnName("reserved");
-
-                b.Property<TimeOnly>("WindowEnd")
-                    .HasColumnType("time without time zone")
-                    .HasColumnName("window_end");
-
-                b.Property<TimeOnly>("WindowStart")
-                    .HasColumnType("time without time zone")
-                    .HasColumnName("window_start");
-
-                b.HasKey("Id")
-                    .HasName("pk_pickup_slots");
-
-                b.HasIndex("Area", "Date", "WindowStart")
-                    .IsUnique()
-                    .HasDatabaseName("ix_pickup_slots_area_date_window_start");
-
-                b.ToTable("pickup_slots", "waybill", t =>
-                    {
-                        t.HasCheckConstraint("ck_pickup_slots_reserved_within_capacity", "reserved >= 0 AND reserved <= capacity");
-                    });
-            });
 
         modelBuilder.Entity("Waybill.Domain.Shipments.Shipment", b =>
             {
@@ -330,23 +208,6 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_shipments_tracking_number");
 
                 b.ToTable("shipments", "waybill");
-            });
-
-        modelBuilder.Entity("Waybill.Domain.Delivery.DeliveryJob", b =>
-            {
-                b.HasOne("Waybill.Domain.Delivery.PickupSlot", null)
-                    .WithMany()
-                    .HasForeignKey("PickupSlotId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("fk_delivery_jobs_pickup_slots_pickup_slot_id");
-
-                b.HasOne("Waybill.Domain.Shipments.Shipment", null)
-                    .WithOne()
-                    .HasForeignKey("Waybill.Domain.Delivery.DeliveryJob", "ShipmentId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("fk_delivery_jobs_shipments_shipment_id");
             });
 #pragma warning restore 612, 618
     }

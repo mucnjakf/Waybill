@@ -4,6 +4,8 @@ using Microsoft.Extensions.Hosting;
 using Waybill.Application;
 using Waybill.Billing.Infrastructure;
 using Waybill.Billing.Infrastructure.Persistence;
+using Waybill.Delivery.Infrastructure;
+using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure;
 using Waybill.Notifications.Infrastructure.Persistence;
@@ -62,6 +64,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         builder.Services.AddTrackingModule(builder.Configuration);
         builder.Services.AddNotificationsModule(builder.Configuration);
         builder.Services.AddBillingModule(builder.Configuration);
+        builder.Services.AddDeliveryModule(builder.Configuration);
         builder.Services.AddWolverineRuntimeCompilation();
         configure?.Invoke(builder.Services);
         builder.ConfigureContainer(
@@ -145,6 +148,13 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
     {
         await using var scope = host.Services.CreateAsyncScope();
         return await query(scope.ServiceProvider.GetRequiredService<BillingDbContext>());
+    }
+
+    /// <summary>Reads Delivery's schema with a fresh context.</summary>
+    public async Task<T> QueryDeliveryAsync<T>(Func<DeliveryDbContext, Task<T>> query)
+    {
+        await using var scope = host.Services.CreateAsyncScope();
+        return await query(scope.ServiceProvider.GetRequiredService<DeliveryDbContext>());
     }
 
     public async ValueTask DisposeAsync()

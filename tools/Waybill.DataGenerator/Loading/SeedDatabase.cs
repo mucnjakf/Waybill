@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
+using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Domain;
@@ -70,7 +71,14 @@ internal static class SeedDatabase
             await billing.Database.MigrateAsync(cancellationToken);
         }
 
-        await EnsureEmptyAsync(dbContext, pricing, cancellationToken);
+        await using var delivery = new DeliveryDbContext(
+            DeliveryDatabase
+                .Configure(new DbContextOptionsBuilder<DeliveryDbContext>(), connectionString)
+                .Options
+        );
+        await delivery.Database.MigrateAsync(cancellationToken);
+
+        await EnsureEmptyAsync(dbContext, pricing, delivery, cancellationToken);
 
         await using (
             var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken)
@@ -99,12 +107,13 @@ internal static class SeedDatabase
     private static async Task EnsureEmptyAsync(
         WaybillDbContext dbContext,
         PricingDbContext pricing,
+        DeliveryDbContext delivery,
         CancellationToken cancellationToken
     )
     {
         if (
             await pricing.Tariffs.AnyAsync(cancellationToken)
-            || await dbContext.PickupSlots.AnyAsync(cancellationToken)
+            || await delivery.PickupSlots.AnyAsync(cancellationToken)
             || await dbContext.Shipments.AnyAsync(cancellationToken)
         )
         {

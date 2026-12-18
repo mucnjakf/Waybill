@@ -2,7 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Loading;
 using Waybill.DataGenerator.Tests.Support;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Domain;
+using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Domain.Shipments;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure.Persistence;
@@ -30,8 +31,9 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
 
         await using var dbContext = Open(connectionString);
         (await dbContext.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
-        (await dbContext.DeliveryJobs.ToListAsync(Cancellation)).Should().HaveCount(400);
-        (await dbContext.PickupSlots.ToListAsync(Cancellation))
+        await using var delivery = OpenDelivery(connectionString);
+        (await delivery.DeliveryJobs.ToListAsync(Cancellation)).Should().HaveCount(400);
+        (await delivery.PickupSlots.ToListAsync(Cancellation))
             .Sum(s => s.Reserved)
             .Should()
             .Be(dataSet.PickupSlots.Sum(s => s.Reserved));
@@ -74,7 +76,8 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
 
         await using var dbContext = Open(connectionString);
-        var job = await dbContext.DeliveryJobs.SingleAsync(
+        await using var delivery = OpenDelivery(connectionString);
+        var job = await delivery.DeliveryJobs.SingleAsync(
             j => j.ShipmentId == ShipmentId.From(generated.ShipmentId),
             Cancellation
         );
@@ -134,6 +137,13 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         new(
             PricingDatabase
                 .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
+                .Options
+        );
+
+    private static DeliveryDbContext OpenDelivery(string connectionString) =>
+        new(
+            DeliveryDatabase
+                .Configure(new DbContextOptionsBuilder<DeliveryDbContext>(), connectionString)
                 .Options
         );
 

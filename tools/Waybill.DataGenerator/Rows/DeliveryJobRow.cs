@@ -1,4 +1,4 @@
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Domain;
 
 namespace Waybill.DataGenerator.Rows;
 

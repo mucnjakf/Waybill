@@ -2,11 +2,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Waybill.Application.Common;
-using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Billing.Application;
 using Waybill.BuildingBlocks.Application;
+using Waybill.Delivery.Application;
 using Waybill.Notifications.Application;
 using Waybill.Tracking.Application;
 
@@ -22,6 +22,7 @@ public sealed class ApplicationServicesTests
                 typeof(TrackingApplication).Assembly,
                 typeof(NotificationsApplication).Assembly,
                 typeof(BillingApplication).Assembly,
+                typeof(DeliveryApplication).Assembly,
             }
                 .SelectMany(assembly => assembly.GetTypes())
                 .Where(type => type is { IsClass: true, IsAbstract: false })
@@ -60,6 +61,9 @@ public sealed class ApplicationServicesTests
         services.AddBillingApplication();
         services.AddScoped<IBillingUnitOfWork, FakeBillingUnitOfWork>();
         services.AddScoped<IBilling, InProcessBilling>();
+        services.AddDeliveryApplication();
+        services.AddScoped<IDeliveryUnitOfWork, FakeDeliveryUnitOfWork>();
+        services.AddScoped<IDelivery, InProcessDelivery>();
         services.AddNotificationsApplication();
         services.AddScoped<IShipmentContactsRepository, InMemoryShipmentContacts>();
         services.AddScoped<INotificationsUnitOfWork, FakeNotificationsUnitOfWork>();

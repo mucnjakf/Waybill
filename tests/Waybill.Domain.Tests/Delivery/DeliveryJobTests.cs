@@ -1,5 +1,5 @@
-using Waybill.Domain.Delivery;
-using Waybill.Domain.Delivery.Events;
+using Waybill.Delivery.Domain;
+using Waybill.Delivery.Domain.Events;
 using Waybill.Domain.Tests.Support;
 
 namespace Waybill.Domain.Tests.Delivery;

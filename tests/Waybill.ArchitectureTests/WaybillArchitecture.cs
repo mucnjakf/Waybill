@@ -8,7 +8,11 @@ using Waybill.Billing.Infrastructure;
 using Waybill.BuildingBlocks.Api;
 using Waybill.BuildingBlocks.Application;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
+using Waybill.Delivery.Api;
+using Waybill.Delivery.Application;
 using Waybill.Delivery.Contracts;
+using Waybill.Delivery.Domain;
+using Waybill.Delivery.Infrastructure;
 using Waybill.Domain.Shipments;
 using Waybill.Infrastructure;
 using Waybill.Notifications.Api;
@@ -32,7 +36,7 @@ namespace Waybill.ArchitectureTests;
 
 /// <summary>
 /// The application's assemblies, grouped the way the rules speak of them: the shared ones, each
-/// module, and the contexts not yet extracted. The API host is the composition root and may
+/// module, and Shipments, the context not yet extracted. The API host is the composition root and may
 /// reference everything, so no rule constrains it.
 /// </summary>
 internal static class WaybillArchitecture
@@ -89,10 +93,19 @@ internal static class WaybillArchitecture
             ]
         ),
         new("Shipments", typeof(ShipmentConfirmed).Assembly, []),
-        new("Delivery", typeof(ParcelPickedUp).Assembly, []),
+        new(
+            "Delivery",
+            typeof(ParcelPickedUp).Assembly,
+            [
+                typeof(DeliveryJob).Assembly,
+                typeof(DeliveryApplication).Assembly,
+                typeof(DeliveryModule).Assembly,
+                typeof(DeliveryEndpoints).Assembly,
+            ]
+        ),
     ];
 
-    /// <summary>The contexts not yet extracted into modules: S0's layer projects.</summary>
+    /// <summary>Shipments, the context not yet extracted into a module: S0's layer projects.</summary>
     public static Assembly[] Monolith { get; } =
     [
         typeof(Shipment).Assembly,

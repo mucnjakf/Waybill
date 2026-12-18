@@ -1,5 +1,5 @@
 using Waybill.DataGenerator.Rows;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Domain;
 using Waybill.SharedKernel;
 
 namespace Waybill.DataGenerator.Generation;

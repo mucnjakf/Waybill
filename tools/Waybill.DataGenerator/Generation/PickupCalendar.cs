@@ -1,6 +1,6 @@
 using Waybill.DataGenerator.Rows;
-using Waybill.Domain.Delivery;
-using Waybill.Infrastructure.Persistence.Seeding;
+using Waybill.Delivery.Domain;
+using Waybill.Delivery.Infrastructure.Persistence.Seeding;
 
 namespace Waybill.DataGenerator.Generation;
 

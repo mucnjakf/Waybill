@@ -3,17 +3,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
 using Npgsql;
 using Waybill.Application.Common;
-using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Modules;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Persistence.Repositories;
-using Waybill.Infrastructure.Persistence.Seeding;
 
 namespace Waybill.Infrastructure;
 
@@ -23,8 +20,8 @@ public static class InfrastructureServices
     {
         /// <summary>
         /// Registers the database, the repositories, the unit of work, the messaging and the requests
-        /// to other modules. When the host starts, the database is migrated and seeded first, then the
-        /// messaging starts.
+        /// to other modules. When the host starts, the database is migrated first, then the messaging
+        /// starts.
         /// </summary>
         /// <param name="configuration">The connection string and the options.</param>
         /// <param name="hostAssembly">
@@ -45,30 +42,11 @@ public static class InfrastructureServices
 
         private void AddPersistence(string connectionString)
         {
-            services
-                .AddOptions<PickupSlotOptions>()
-                .BindConfiguration(PickupSlotOptions.Section)
-                .ValidateDataAnnotations()
-                .Validate(o => o.FirstDate != default, "The first pickup date is not configured.")
-                .ValidateOnStart();
-            services.AddSingleton(sp => new DatabaseSeeder(
-                sp.GetRequiredService<IOptions<PickupSlotOptions>>().Value,
-                sp.GetRequiredService<TimeProvider>()
-            ));
-
-            services.AddDbContextPool<WaybillDbContext>(
-                (serviceProvider, options) =>
-                    WaybillDatabase
-                        .Configure(
-                            (DbContextOptionsBuilder<WaybillDbContext>)options,
-                            connectionString
-                        )
-                        .UseAsyncSeeding(
-                            (dbContext, _, cancellationToken) =>
-                                serviceProvider
-                                    .GetRequiredService<DatabaseSeeder>()
-                                    .SeedAsync(dbContext, cancellationToken)
-                        )
+            services.AddDbContextPool<WaybillDbContext>(options =>
+                WaybillDatabase.Configure(
+                    (DbContextOptionsBuilder<WaybillDbContext>)options,
+                    connectionString
+                )
             );
             services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new DatabaseTimeProvider()));
             services.AddHostedService<DatabaseMigrator<WaybillDbContext>>();
@@ -79,8 +57,7 @@ public static class InfrastructureServices
             services.AddScoped<IShipmentRepository, ShipmentRepository>();
             services.AddScoped<IPricing, PricingRequests>();
             services.AddScoped<IBilling, BillingRequests>();
-            services.AddScoped<IDeliveryJobRepository, DeliveryJobRepository>();
-            services.AddScoped<IPickupSlotRepository, PickupSlotRepository>();
+            services.AddScoped<IDelivery, DeliveryRequests>();
         }
     }
 }

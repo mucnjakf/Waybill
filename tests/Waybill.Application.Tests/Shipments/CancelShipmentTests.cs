@@ -1,6 +1,5 @@
-using Waybill.Application.Common;
 using Waybill.Application.Tests.Support;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Domain;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Shipments.Events;
 using Waybill.SharedKernel;
@@ -27,9 +26,8 @@ public sealed class CancelShipmentTests
             .BeOfType<ShipmentCancelled>();
         deliveryJob.Status.Should().Be(DeliveryStatus.Cancelled);
         _scenario.PickupSlots.ReservedIn(deliveryJob.PickupSlotId).Should().Be(0);
-        _scenario
-            .UnitOfWork.Commits.Should()
-            .Be(2, "one for the booking, one for the cancellation");
+        _scenario.DeliveryUnitOfWork.Commits.Should().Be(1);
+        _scenario.UnitOfWork.Saves.Should().Be(1);
     }
 
     [Fact]
@@ -57,10 +55,11 @@ public sealed class CancelShipmentTests
 
         deliveryJob.Status.Should().Be(DeliveryStatus.AwaitingPickup);
         _scenario.PickupSlots.ReservedIn(deliveryJob.PickupSlotId).Should().Be(1);
+        _scenario.DeliveryUnitOfWork.Commits.Should().Be(0, "Delivery is not asked");
     }
 
     [Fact]
-    public async Task A_delivery_that_has_started_rolls_the_cancellation_back()
+    public async Task A_delivery_that_has_started_refuses_the_cancellation_and_nothing_is_saved()
     {
         var shipment = await _scenario.ConfirmedShipmentAsync();
         var deliveryJob = _scenario.DeliveryJobs.All.Single();
@@ -68,8 +67,27 @@ public sealed class CancelShipmentTests
 
         (await CancelAsync(shipment.Id)).ShouldBeRefused();
 
-        _scenario.UnitOfWork.Rollbacks.Should().Be(1);
+        _scenario.DeliveryUnitOfWork.Rollbacks.Should().Be(1);
+        _scenario.UnitOfWork.Saves.Should().Be(0);
         _scenario.PickupSlots.ReservedIn(deliveryJob.PickupSlotId).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task A_cancellation_that_fails_to_save_leaves_the_pickup_cancelled()
+    {
+        var shipment = await _scenario.ConfirmedShipmentAsync();
+        var deliveryJob = _scenario.DeliveryJobs.All.Single();
+        _scenario.UnitOfWork.NextSaveFailure = new InvalidOperationException(
+            "The database is down."
+        );
+
+        var act = () => CancelAsync(shipment.Id);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        deliveryJob
+            .Status.Should()
+            .Be(DeliveryStatus.Cancelled, "nothing undoes it until the saga");
+        _scenario.PickupSlots.ReservedIn(deliveryJob.PickupSlotId).Should().Be(0);
     }
 
     private Task<CommandResult<Shipment>> CancelAsync(ShipmentId shipmentId) =>

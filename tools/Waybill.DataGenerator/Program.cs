@@ -8,7 +8,7 @@ using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.DataGenerator;
 using Waybill.DataGenerator.Generation;
 using Waybill.DataGenerator.Loading;
-using Waybill.Infrastructure.Persistence.Seeding;
+using Waybill.Delivery.Infrastructure.Persistence.Seeding;
 
 var builder = Host.CreateApplicationBuilder(
     new HostApplicationBuilderSettings { Args = args, ContentRootPath = AppContext.BaseDirectory }

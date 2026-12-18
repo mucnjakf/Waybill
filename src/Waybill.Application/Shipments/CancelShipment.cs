@@ -1,6 +1,5 @@
 using Waybill.Application.Common;
-using Waybill.Application.Delivery;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Contracts;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Shipments.Events;
 using Waybill.SharedKernel;
@@ -8,13 +7,18 @@ using Waybill.SharedKernel;
 namespace Waybill.Application.Shipments;
 
 /// <summary>
-/// O4: cancels a confirmed shipment before pickup. In one transaction the shipment and its delivery
-/// job are cancelled and the pickup is given back to the slot; the payment is voided after the
-/// commit, by the Billing module reacting to the cancellation.
+/// O4: cancels a confirmed shipment before pickup. Delivery is asked first, because only Delivery
+/// knows whether the parcels have been picked up: it cancels the delivery job and gives the pickup back
+/// to the slot, in its own transaction. Then the shipment is cancelled and saved; the payment is
+/// voided after the commit, by the Billing module reacting to the cancellation.
 /// </summary>
+/// <remarks>
+/// If the shipment cannot be saved after Delivery cancelled the pickup, the shipment stays confirmed
+/// without a pickup. Nothing undoes a cancelled pickup; the booking saga (S1-08) closes that gap.
+/// </remarks>
 public sealed class CancelShipment(
     IShipmentRepository shipments,
-    PickupScheduler pickupScheduler,
+    IDelivery delivery,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider
 )
@@ -32,32 +36,28 @@ public sealed class CancelShipment(
 
         return shipment.Cancel(timeProvider.GetUtcNow()) switch
         {
-            ShipmentCancelled => await CancelDeliveryAsync(shipment, cancellationToken),
+            ShipmentCancelled => await CancelPickupAsync(shipment, cancellationToken),
             RuleViolation violation => violation,
         };
     }
 
-    /// <summary>The delivery job is cancelled with the shipment, or neither is.</summary>
-    private async Task<CommandResult<Shipment>> CancelDeliveryAsync(
+    /// <summary>
+    /// The shipment is saved as cancelled only if Delivery cancelled its pickup; otherwise the change
+    /// made in memory is discarded with the request.
+    /// </summary>
+    private async Task<CommandResult<Shipment>> CancelPickupAsync(
         Shipment shipment,
         CancellationToken cancellationToken
-    )
-    {
-        await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
-        return await pickupScheduler.CancelAsync(shipment.Id, cancellationToken) switch
+    ) =>
+        await delivery.CancelAsync(new CancelPickup(shipment.Id), cancellationToken) switch
         {
-            DeliveryJob => await CommitAsync(shipment, transaction, cancellationToken),
+            PickupCancelled => await SaveAsync(shipment, cancellationToken),
             RuleViolation violation => violation,
         };
-    }
 
-    private static async Task<Shipment> CommitAsync(
-        Shipment shipment,
-        IUnitOfWorkTransaction transaction,
-        CancellationToken cancellationToken
-    )
+    private async Task<Shipment> SaveAsync(Shipment shipment, CancellationToken cancellationToken)
     {
-        await transaction.CommitAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return shipment;
     }
 }

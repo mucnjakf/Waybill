@@ -25,7 +25,7 @@ public sealed record BookShipmentRequest(
                 Recipient = r,
                 Parcels = p,
                 ServiceLevel = ServiceLevel,
-                PickupSlotId = Domain.Delivery.PickupSlotId.From(PickupSlotId),
+                PickupSlotId = Delivery.Contracts.PickupSlotId.From(PickupSlotId),
             }
             : null;
     }

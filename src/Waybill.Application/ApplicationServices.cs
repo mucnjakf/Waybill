@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 
 namespace Waybill.Application;
@@ -21,10 +20,6 @@ public static class ApplicationServices
             services.AddScoped<BookShipment>();
             services.AddScoped<CancelShipment>();
             services.AddScoped<GetShipment>();
-            services.AddScoped<PickupScheduler>();
-            services.AddScoped<ListPickupSlots>();
-            services.AddScoped<ConfirmPickup>();
-            services.AddScoped<RecordDeliveryAttempt>();
 
             services.AddScoped<ShipmentProgress>();
 

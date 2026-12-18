@@ -3,6 +3,7 @@ using Npgsql;
 using NpgsqlTypes;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
+using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Domain.Shipments;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure.Persistence;
@@ -27,7 +28,7 @@ internal static class DataSetLoader
     {
         await CopyAsync(
             connection,
-            WaybillDbContext.Schema,
+            DeliveryDbContext.Schema,
             "pickup_slots (id, area, date, window_start, window_end, capacity, reserved)",
             dataSet.PickupSlots,
             async (row, slot, token) =>
@@ -104,7 +105,7 @@ internal static class DataSetLoader
         );
         await CopyAsync(
             connection,
-            WaybillDbContext.Schema,
+            DeliveryDbContext.Schema,
             """
             delivery_jobs (id, shipment_id, tracking_number, area, pickup_slot_id, assigned_courier,
                 created_at, status, picked_up_by, picked_up_at, delivered_at, attempts)

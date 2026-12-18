@@ -1,0 +1,31 @@
+using Waybill.Delivery.Domain;
+
+namespace Waybill.Delivery.Api;
+
+public sealed record DeliveryJobResponse(
+    Guid Id,
+    Guid ShipmentId,
+    string TrackingNumber,
+    DeliveryStatus Status,
+    Guid PickupSlotId,
+    string AssignedCourier,
+    string? PickedUpBy,
+    DateTimeOffset? PickedUpAt,
+    DateTimeOffset? DeliveredAt,
+    IReadOnlyList<DeliveryAttemptResponse> Attempts
+)
+{
+    public static DeliveryJobResponse From(DeliveryJob job) =>
+        new(
+            job.Id.Value,
+            job.ShipmentId.Value,
+            job.TrackingNumber.Value,
+            job.Status,
+            job.PickupSlotId.Value,
+            job.AssignedCourier.Value,
+            job.PickedUpBy?.Value,
+            job.PickedUpAt,
+            job.DeliveredAt,
+            [.. job.Attempts.Select(DeliveryAttemptResponse.From)]
+        );
+}

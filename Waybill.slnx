@@ -23,7 +23,11 @@
     <Project Path="src/Modules/Billing/Waybill.Billing.Infrastructure/Waybill.Billing.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Delivery/">
+    <Project Path="src/Modules/Delivery/Waybill.Delivery.Api/Waybill.Delivery.Api.csproj" />
+    <Project Path="src/Modules/Delivery/Waybill.Delivery.Application/Waybill.Delivery.Application.csproj" />
     <Project Path="src/Modules/Delivery/Waybill.Delivery.Contracts/Waybill.Delivery.Contracts.csproj" />
+    <Project Path="src/Modules/Delivery/Waybill.Delivery.Domain/Waybill.Delivery.Domain.csproj" />
+    <Project Path="src/Modules/Delivery/Waybill.Delivery.Infrastructure/Waybill.Delivery.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Notifications/">
     <Project Path="src/Modules/Notifications/Waybill.Notifications.Api/Waybill.Notifications.Api.csproj" />

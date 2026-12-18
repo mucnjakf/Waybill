@@ -2,7 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Waybill.Billing.Application;
 using Waybill.Billing.Domain;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Domain;
+using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Notifications.Application;
@@ -23,7 +24,7 @@ public sealed class RoundTripTests(PostgresFixture postgres)
         var shipment = TestData.ShipmentWithTwoParcels();
         shipment.Confirm(TestData.Now);
 
-        await SaveAsync(system, db => db.Shipments.Add(shipment));
+        await SaveAsync<WaybillDbContext>(system, db => db.Shipments.Add(shipment));
         var stored = await system.QueryAsync(db =>
             db.Shipments.SingleAsync(s => s.Id == shipment.Id)
         );
@@ -38,7 +39,7 @@ public sealed class RoundTripTests(PostgresFixture postgres)
         await using var system = await TestSystem.StartAsync(postgres);
         var shipment = TestData.ShipmentWithTwoParcels();
 
-        await SaveAsync(system, db => db.Shipments.Add(shipment));
+        await SaveAsync<WaybillDbContext>(system, db => db.Shipments.Add(shipment));
 
         (
             await system.QueryAsync(db =>
@@ -66,12 +67,8 @@ public sealed class RoundTripTests(PostgresFixture postgres)
         deliveryJob.RecordFailedAttempt("Nobody at home", TestData.Now.AddHours(3));
         deliveryJob.RecordDelivery("Ivo Ivić", TestData.Now.AddDays(1));
 
-        await SaveAsync(system, db =>
-        {
-            db.Shipments.Add(shipment);
-            db.DeliveryJobs.Add(deliveryJob);
-        });
-        var stored = await system.QueryAsync(db =>
+        await SaveAsync<DeliveryDbContext>(system, db => db.DeliveryJobs.Add(deliveryJob));
+        var stored = await system.QueryDeliveryAsync(db =>
             db.DeliveryJobs.SingleAsync(j => j.ShipmentId == shipment.Id)
         );
 
@@ -188,7 +185,7 @@ public sealed class RoundTripTests(PostgresFixture postgres)
         });
 
     internal static Task<PickupSlot> FirstSenderSlotAsync(TestSystem system) =>
-        system.QueryAsync(db =>
+        system.QueryDeliveryAsync(db =>
             db.PickupSlots.Where(s =>
                     s.Area == TestData.SenderArea && s.Date == TestSystem.FirstPickupDate
                 )
@@ -196,10 +193,11 @@ public sealed class RoundTripTests(PostgresFixture postgres)
                 .FirstAsync()
         );
 
-    private static Task SaveAsync(TestSystem system, Action<WaybillDbContext> change) =>
+    private static Task SaveAsync<TContext>(TestSystem system, Action<TContext> change)
+        where TContext : DbContext =>
         system.InScopeAsync(async provider =>
         {
-            var dbContext = provider.GetRequiredService<WaybillDbContext>();
+            var dbContext = provider.GetRequiredService<TContext>();
             change(dbContext);
             await dbContext.SaveChangesAsync();
         });

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.Billing.Infrastructure.Persistence;
+using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure.Persistence;
@@ -21,6 +22,13 @@ internal static class ModuleContexts
         new(
             BillingDatabase
                 .Configure(new DbContextOptionsBuilder<BillingDbContext>(), connectionString)
+                .Options
+        );
+
+    public static DeliveryDbContext Delivery(string connectionString) =>
+        new(
+            DeliveryDatabase
+                .Configure(new DbContextOptionsBuilder<DeliveryDbContext>(), connectionString)
                 .Options
         );
 

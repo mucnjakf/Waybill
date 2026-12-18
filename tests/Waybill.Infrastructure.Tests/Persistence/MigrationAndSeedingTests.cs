@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Domain;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Pricing.Domain;
 
@@ -20,7 +20,9 @@ public sealed class MigrationAndSeedingTests(PostgresFixture postgres)
         (await system.QueryPricingAsync(db => db.Tariffs.CountAsync()))
             .Should()
             .Be(TariffCatalog.Default().Count);
-        (await system.QueryAsync(db => db.PickupSlots.CountAsync())).Should().Be(SlotsInWindow);
+        (await system.QueryDeliveryAsync(db => db.PickupSlots.CountAsync()))
+            .Should()
+            .Be(SlotsInWindow);
     }
 
     [Fact]
@@ -36,7 +38,9 @@ public sealed class MigrationAndSeedingTests(PostgresFixture postgres)
         (await system.QueryPricingAsync(db => db.Tariffs.CountAsync()))
             .Should()
             .Be(TariffCatalog.Default().Count);
-        (await system.QueryAsync(db => db.PickupSlots.CountAsync())).Should().Be(SlotsInWindow);
+        (await system.QueryDeliveryAsync(db => db.PickupSlots.CountAsync()))
+            .Should()
+            .Be(SlotsInWindow);
     }
 
     [Fact]

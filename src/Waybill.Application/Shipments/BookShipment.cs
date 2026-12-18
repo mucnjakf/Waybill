@@ -1,7 +1,6 @@
 using Waybill.Application.Common;
-using Waybill.Application.Delivery;
 using Waybill.Billing.Contracts;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Contracts;
 using Waybill.Domain.Shipments;
 using Waybill.Pricing.Contracts;
 using Waybill.SharedKernel;
@@ -9,28 +8,28 @@ using Waybill.SharedKernel;
 namespace Waybill.Application.Shipments;
 
 /// <summary>
-/// O3: books a shipment. In the monolith the whole saga runs within the request, calling each
-/// context's step in process:
+/// O3: books a shipment. In the modular monolith the booking still runs within the request, asking
+/// each module for its step through its contract:
 /// <list type="number">
-/// <item>Pricing quotes the shipment, through its contract, and the shipment is created as pending;</item>
-/// <item>Billing authorises the payment with the provider, through its contract, and saves it in its
-/// own transaction;</item>
-/// <item>in one transaction, Delivery reserves the pickup slot and schedules the delivery job, and
-/// the shipment is confirmed; the events are dispatched after the commit.</item>
+/// <item>Delivery checks that the pickup slot exists and serves the sender's address;</item>
+/// <item>Pricing quotes the shipment, and the shipment is created as pending;</item>
+/// <item>Billing authorises the payment with the provider and saves it in its own transaction;</item>
+/// <item>Delivery reserves the pickup and schedules the delivery job in its own transaction;</item>
+/// <item>the shipment is confirmed and saved; its events are published after the commit.</item>
 /// </list>
 /// A declined or failed authorisation rejects the shipment; a full slot voids the authorisation and
 /// rejects it. A rejected shipment is saved and returned too, because rejection is a booking outcome.
 /// </summary>
 /// <remarks>
-/// The payment and the shipment are saved in separate transactions. If the shipment cannot be saved
-/// after the payment was authorised, booking voids the authorisation before the failure propagates.
-/// A crash between the two still leaves an authorised payment without a shipment, which expires at
-/// the provider; the booking saga (S1-08) closes that gap.
+/// The payment, the pickup and the shipment are saved in separate transactions. If a later step
+/// fails, booking undoes the earlier ones before the failure propagates: it cancels the pickup and
+/// voids the authorisation. A crash between the saves still leaves a reserved pickup or an authorised
+/// payment without a shipment; the booking saga (S1-08) closes that gap.
 /// </remarks>
 public sealed class BookShipment(
     IPricing pricing,
     IBilling billing,
-    PickupScheduler pickupScheduler,
+    IDelivery delivery,
     IShipmentRepository shipments,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider
@@ -44,35 +43,27 @@ public sealed class BookShipment(
         BookShipmentCommand command,
         CancellationToken cancellationToken
     ) =>
-        await pickupScheduler.FindSlotAsync(
-            command.PickupSlotId,
-            command.Sender.Address.PostalCode,
+        await delivery.FindSlotAsync(
+            new FindPickupSlot(command.PickupSlotId, command.Sender.Address.PostalCode),
             cancellationToken
         ) switch
         {
-            PickupSlot pickupSlot => await QuoteAsync(command, pickupSlot, cancellationToken),
+            PickupSlotFound => await QuoteAsync(command, cancellationToken),
             RuleViolation violation => violation,
         };
 
     private async Task<Result<Shipment>> QuoteAsync(
         BookShipmentCommand command,
-        PickupSlot pickupSlot,
         CancellationToken cancellationToken
     ) =>
         await pricing.QuoteAsync(QuoteRequest(command), cancellationToken) switch
         {
-            ShipmentQuote quote => await BookAsync(
-                command,
-                pickupSlot,
-                quote.Total,
-                cancellationToken
-            ),
+            ShipmentQuote quote => await BookAsync(command, quote.Total, cancellationToken),
             RuleViolation violation => violation,
         };
 
     private async Task<Shipment> BookAsync(
         BookShipmentCommand command,
-        PickupSlot pickupSlot,
         Money price,
         CancellationToken cancellationToken
     )
@@ -95,7 +86,11 @@ public sealed class BookShipment(
         await (
             authorization switch
             {
-                PaymentAuthorized => ScheduleAsync(shipment, pickupSlot, cancellationToken),
+                PaymentAuthorized => ScheduleAsync(
+                    shipment,
+                    command.PickupSlotId,
+                    cancellationToken
+                ),
                 RuleViolation refusal => RejectAsync(shipment, refusal, cancellationToken),
             }
         );
@@ -104,33 +99,40 @@ public sealed class BookShipment(
 
     private async Task ScheduleAsync(
         Shipment shipment,
-        PickupSlot pickupSlot,
+        PickupSlotId pickupSlotId,
         CancellationToken cancellationToken
     )
     {
-        var scheduling = await ScheduleOrReleaseAsync(shipment, pickupSlot, cancellationToken);
+        var scheduling = await ScheduleOrReleasePaymentAsync(
+            shipment,
+            pickupSlotId,
+            cancellationToken
+        );
         await (
             scheduling switch
             {
-                DeliveryJob => Task.CompletedTask,
+                PickupScheduled => ConfirmOrReleaseAsync(shipment, cancellationToken),
                 RuleViolation refusal => CompensateAsync(shipment, refusal, cancellationToken),
             }
         );
     }
 
     /// <summary>
-    /// Billing has already saved the authorised payment. If the booking then fails to save, the
+    /// Billing has already saved the authorised payment. If the pickup cannot be requested, the
     /// authorisation is voided before the failure propagates.
     /// </summary>
-    private async Task<Result<DeliveryJob>> ScheduleOrReleaseAsync(
+    private async Task<Result<PickupScheduled>> ScheduleOrReleasePaymentAsync(
         Shipment shipment,
-        PickupSlot pickupSlot,
+        PickupSlotId pickupSlotId,
         CancellationToken cancellationToken
     )
     {
         try
         {
-            return await ScheduleAndConfirmAsync(shipment, pickupSlot, cancellationToken);
+            return await delivery.ScheduleAsync(
+                new SchedulePickup(shipment.Id, shipment.TrackingNumber, pickupSlotId),
+                cancellationToken
+            );
         }
         catch
         {
@@ -140,40 +142,22 @@ public sealed class BookShipment(
     }
 
     /// <summary>
-    /// Reserves the pickup and confirms the shipment in one transaction. If the slot is full, the
-    /// transaction is rolled back when it is disposed, before the compensation calls the provider.
+    /// Billing and Delivery have already saved the payment and the pickup. If the confirmed shipment
+    /// cannot be saved, both are released before the failure propagates.
     /// </summary>
-    private async Task<Result<DeliveryJob>> ScheduleAndConfirmAsync(
-        Shipment shipment,
-        PickupSlot pickupSlot,
-        CancellationToken cancellationToken
-    )
+    private async Task ConfirmOrReleaseAsync(Shipment shipment, CancellationToken cancellationToken)
     {
-        await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
-        var scheduling = await pickupScheduler.ScheduleAsync(
-            shipment.Id,
-            shipment.TrackingNumber,
-            pickupSlot,
-            cancellationToken
-        );
-        await (
-            scheduling switch
-            {
-                DeliveryJob => ConfirmAsync(shipment, transaction, cancellationToken),
-                RuleViolation => Task.CompletedTask,
-            }
-        );
-        return scheduling;
-    }
-
-    private Task ConfirmAsync(
-        Shipment shipment,
-        IUnitOfWorkTransaction transaction,
-        CancellationToken cancellationToken
-    )
-    {
-        shipment.Confirm(timeProvider.GetUtcNow());
-        return transaction.CommitAsync(cancellationToken);
+        try
+        {
+            shipment.Confirm(timeProvider.GetUtcNow());
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            await ReleasePickupAsync(shipment);
+            await ReleasePaymentAsync(shipment);
+            throw;
+        }
     }
 
     private async Task CompensateAsync(
@@ -185,6 +169,14 @@ public sealed class BookShipment(
         await ReleasePaymentAsync(shipment);
         await RejectAsync(shipment, refusal, cancellationToken);
     }
+
+    /// <summary>
+    /// Releasing a pickup goes ahead even when the request was cancelled: a pickup left reserved takes
+    /// the capacity of another booking. Delivery's answer is not needed, since the job is still
+    /// awaiting pickup.
+    /// </summary>
+    private async Task ReleasePickupAsync(Shipment shipment) =>
+        await delivery.CancelAsync(new CancelPickup(shipment.Id), CancellationToken.None);
 
     /// <summary>
     /// Releasing a payment goes ahead even when the request was cancelled: an authorisation left

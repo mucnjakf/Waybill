@@ -1,7 +1,7 @@
-using Waybill.Application.Delivery;
 using Waybill.Application.Tests.Support;
-using Waybill.Domain.Delivery;
-using Waybill.Domain.Delivery.Events;
+using Waybill.Delivery.Application;
+using Waybill.Delivery.Domain;
+using Waybill.Delivery.Domain.Events;
 using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Delivery;
@@ -28,7 +28,7 @@ public sealed class ConfirmPickupTests
         deliveryJob.Status.Should().Be(DeliveryStatus.PickedUp);
         deliveryJob.PickedUpBy.Should().Be(courier);
         deliveryJob.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<ParcelPickedUp>();
-        _scenario.UnitOfWork.Saves.Should().Be(1);
+        _scenario.DeliveryUnitOfWork.Saves.Should().Be(1);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class ConfirmPickupTests
             await _scenario.ConfirmPickup().ExecuteAsync(command, CancellationToken.None)
         ).ShouldBeRefused();
 
-        _scenario.UnitOfWork.Saves.Should().Be(1);
+        _scenario.DeliveryUnitOfWork.Saves.Should().Be(1);
     }
 
     [Fact]

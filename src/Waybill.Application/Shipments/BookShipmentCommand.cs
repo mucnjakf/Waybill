@@ -1,4 +1,4 @@
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Contracts;
 using Waybill.Domain.Shipments;
 using Waybill.SharedKernel;
 

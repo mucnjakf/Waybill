@@ -27,7 +27,7 @@ partial class _20261218132002_HandOverPaymentsToBilling
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("Waybill.Domain.Delivery.DeliveryJob", b =>
+        modelBuilder.Entity("Waybill.Delivery.Domain.DeliveryJob", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid")
@@ -76,7 +76,7 @@ partial class _20261218132002_HandOverPaymentsToBilling
                     .HasColumnType("text")
                     .HasColumnName("tracking_number");
 
-                b.ComplexCollection(typeof(List<Dictionary<string, object>>), "_attempts", "Waybill.Domain.Delivery.DeliveryJob._attempts#DeliveryAttempt", b1 =>
+                b.ComplexCollection(typeof(List<Dictionary<string, object>>), "_attempts", "Waybill.Delivery.Domain.DeliveryJob._attempts#DeliveryAttempt", b1 =>
                     {
                         b1.IsRequired();
 
@@ -106,7 +106,7 @@ partial class _20261218132002_HandOverPaymentsToBilling
                 b.ToTable("delivery_jobs", "waybill");
             });
 
-        modelBuilder.Entity("Waybill.Domain.Delivery.PickupSlot", b =>
+        modelBuilder.Entity("Waybill.Delivery.Domain.PickupSlot", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid")
@@ -330,9 +330,9 @@ partial class _20261218132002_HandOverPaymentsToBilling
                 b.ToTable("shipments", "waybill");
             });
 
-        modelBuilder.Entity("Waybill.Domain.Delivery.DeliveryJob", b =>
+        modelBuilder.Entity("Waybill.Delivery.Domain.DeliveryJob", b =>
             {
-                b.HasOne("Waybill.Domain.Delivery.PickupSlot", null)
+                b.HasOne("Waybill.Delivery.Domain.PickupSlot", null)
                     .WithMany()
                     .HasForeignKey("PickupSlotId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -341,7 +341,7 @@ partial class _20261218132002_HandOverPaymentsToBilling
 
                 b.HasOne("Waybill.Domain.Shipments.Shipment", null)
                     .WithOne()
-                    .HasForeignKey("Waybill.Domain.Delivery.DeliveryJob", "ShipmentId")
+                    .HasForeignKey("Waybill.Delivery.Domain.DeliveryJob", "ShipmentId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("fk_delivery_jobs_shipments_shipment_id");

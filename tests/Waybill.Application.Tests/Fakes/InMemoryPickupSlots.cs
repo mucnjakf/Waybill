@@ -1,5 +1,6 @@
-using Waybill.Application.Delivery;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Application;
+using Waybill.Delivery.Contracts;
+using Waybill.Delivery.Domain;
 
 namespace Waybill.Application.Tests.Fakes;
 

@@ -10,15 +10,6 @@ namespace Waybill.Application.Common;
 /// </remarks>
 public interface IUnitOfWork
 {
-    /// <summary>
-    /// Saves the pending changes. Outside an explicit transaction this commits them together with
-    /// their events; inside one, the events are stored when the transaction is committed.
-    /// </summary>
+    /// <summary>Saves the pending changes together with their events, in one transaction.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken);
-
-    /// <summary>
-    /// Starts an explicit transaction, for a change that combines atomic storage operations, such as
-    /// a pickup-slot reservation, with saved aggregates. Disposing it without committing rolls it back.
-    /// </summary>
-    Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken);
 }

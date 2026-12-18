@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Waybill.Application.Common;
-using Waybill.Application.Delivery;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Application;
+using Waybill.Delivery.Contracts;
 using Waybill.Infrastructure.Tests.Support;
 
 namespace Waybill.Infrastructure.Tests.Persistence;
@@ -66,7 +65,7 @@ public sealed class PickupSlotReservationTests(PostgresFixture postgres)
         await system.InScopeAsync(async provider =>
         {
             await using var transaction = await provider
-                .GetRequiredService<IUnitOfWork>()
+                .GetRequiredService<IDeliveryUnitOfWork>()
                 .BeginTransactionAsync(CancellationToken.None);
             await provider
                 .GetRequiredService<IPickupSlotRepository>()
@@ -99,7 +98,7 @@ public sealed class PickupSlotReservationTests(PostgresFixture postgres)
         );
 
     private static Task<int> ReservedAsync(TestSystem system, PickupSlotId slotId) =>
-        system.QueryAsync(db =>
+        system.QueryDeliveryAsync(db =>
             db.PickupSlots.Where(s => s.Id == slotId).Select(s => s.Reserved).SingleAsync()
         );
 }

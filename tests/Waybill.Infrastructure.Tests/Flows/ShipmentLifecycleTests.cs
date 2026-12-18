@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.Billing.Application;
 using Waybill.Billing.Domain;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Application;
+using Waybill.Delivery.Contracts;
+using Waybill.Delivery.Domain;
 using Waybill.Domain.Shipments;
 using Waybill.Infrastructure.Tests.Persistence;
 using Waybill.Infrastructure.Tests.Support;
@@ -38,7 +39,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         (await system.QueryBillingAsync(db => db.Payments.SingleAsync()))
             .Status.Should()
             .Be(PaymentStatus.Authorized);
-        (await system.QueryAsync(db => db.DeliveryJobs.SingleAsync()))
+        (await system.QueryDeliveryAsync(db => db.DeliveryJobs.SingleAsync()))
             .PickupSlotId.Should()
             .Be(slot.Id);
         (await ReservedAsync(system, slot.Id)).Should().Be(1);
@@ -68,7 +69,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         )
             .Status.Should()
             .Be(PaymentStatus.Voided);
-        (await system.QueryAsync(db => db.DeliveryJobs.CountAsync())).Should().Be(1);
+        (await system.QueryDeliveryAsync(db => db.DeliveryJobs.CountAsync())).Should().Be(1);
         (await ReservedAsync(system, slot.Id)).Should().Be(1);
     }
 
@@ -144,7 +145,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         (await system.QueryAsync(db => db.Shipments.SingleAsync()))
             .Status.Should()
             .Be(ShipmentStatus.Cancelled);
-        (await system.QueryAsync(db => db.DeliveryJobs.SingleAsync()))
+        (await system.QueryDeliveryAsync(db => db.DeliveryJobs.SingleAsync()))
             .Status.Should()
             .Be(DeliveryStatus.Cancelled);
         (await system.QueryBillingAsync(db => db.Payments.SingleAsync()))
@@ -189,7 +190,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         );
 
     private static Task<int> ReservedAsync(TestSystem system, PickupSlotId slotId) =>
-        system.QueryAsync(db =>
+        system.QueryDeliveryAsync(db =>
             db.PickupSlots.Where(s => s.Id == slotId).Select(s => s.Reserved).SingleAsync()
         );
 }

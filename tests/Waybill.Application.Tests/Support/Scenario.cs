@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
-using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Billing.Application;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Application;
+using Waybill.Delivery.Domain;
 using Waybill.Domain.Shipments;
 using Waybill.Notifications.Application;
 using Waybill.Tracking.Application;
@@ -36,18 +36,21 @@ internal sealed class Scenario
 
     public FakeUnitOfWork UnitOfWork { get; } = new();
 
+    public FakeDeliveryUnitOfWork DeliveryUnitOfWork { get; } = new();
+
     public FakeBillingUnitOfWork BillingUnitOfWork { get; } = new();
 
     public FakeNotificationsUnitOfWork NotificationsUnitOfWork { get; } = new();
 
     public BookShipment BookShipment() =>
-        new(new InProcessPricing(), Billing(), PickupScheduler(), Shipments, UnitOfWork, Clock);
+        new(new InProcessPricing(), Billing(), Delivery(), Shipments, UnitOfWork, Clock);
 
-    public CancelShipment CancelShipment() => new(Shipments, PickupScheduler(), UnitOfWork, Clock);
+    public CancelShipment CancelShipment() => new(Shipments, Delivery(), UnitOfWork, Clock);
 
-    public ConfirmPickup ConfirmPickup() => new(DeliveryJobs, UnitOfWork, Clock);
+    public ConfirmPickup ConfirmPickup() => new(DeliveryJobs, DeliveryUnitOfWork, Clock);
 
-    public RecordDeliveryAttempt RecordDeliveryAttempt() => new(DeliveryJobs, UnitOfWork, Clock);
+    public RecordDeliveryAttempt RecordDeliveryAttempt() =>
+        new(DeliveryJobs, DeliveryUnitOfWork, Clock);
 
     public PaymentSettlement PaymentSettlement() =>
         new(
@@ -98,7 +101,9 @@ internal sealed class Scenario
         }
 
         PaymentProvider.Calls.Clear();
+        UnitOfWork.Forget();
         BillingUnitOfWork.Forget();
+        DeliveryUnitOfWork.Forget();
         return shipment;
     }
 
@@ -107,6 +112,16 @@ internal sealed class Scenario
             new AuthorizePaymentHandler(PaymentAuthorizer(), BillingUnitOfWork),
             new VoidPaymentHandler(Payments, PaymentAuthorizer(), BillingUnitOfWork)
         );
+
+    private InProcessDelivery Delivery()
+    {
+        var pickupScheduler = PickupScheduler();
+        return new(
+            new FindPickupSlotHandler(pickupScheduler),
+            new SchedulePickupHandler(PickupSlots, pickupScheduler, DeliveryUnitOfWork),
+            new CancelPickupHandler(pickupScheduler, DeliveryUnitOfWork)
+        );
+    }
 
     private PaymentAuthorizer PaymentAuthorizer() =>
         new(Payments, PaymentProvider, Clock, NullLogger<PaymentAuthorizer>.Instance);

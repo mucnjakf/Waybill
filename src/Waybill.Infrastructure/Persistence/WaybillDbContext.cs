@@ -1,13 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
-using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 
 namespace Waybill.Infrastructure.Persistence;
 
 /// <summary>
-/// The database context of the contexts not yet extracted into modules: they share one schema and
-/// one transaction.
+/// The database context of Shipments, the context not yet extracted into a module; it owns the
+/// <c>waybill</c> schema.
 /// </summary>
 public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     : DbContext(options)
@@ -15,10 +14,6 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     public const string Schema = "waybill";
 
     public DbSet<Shipment> Shipments => Set<Shipment>();
-
-    public DbSet<DeliveryJob> DeliveryJobs => Set<DeliveryJob>();
-
-    public DbSet<PickupSlot> PickupSlots => Set<PickupSlot>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

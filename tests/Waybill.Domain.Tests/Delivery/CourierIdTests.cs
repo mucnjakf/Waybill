@@ -1,4 +1,4 @@
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Domain;
 using Waybill.Domain.Tests.Support;
 
 namespace Waybill.Domain.Tests.Delivery;

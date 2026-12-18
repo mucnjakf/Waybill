@@ -1,8 +1,7 @@
-using Waybill.Application.Common;
-using Waybill.Application.Delivery;
 using Waybill.Application.Tests.Support;
-using Waybill.Domain.Delivery;
-using Waybill.Domain.Delivery.Events;
+using Waybill.Delivery.Application;
+using Waybill.Delivery.Domain;
+using Waybill.Delivery.Domain.Events;
 using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Delivery;
@@ -26,7 +25,9 @@ public sealed class RecordDeliveryAttemptTests
             .ContainSingle()
             .Which.Should()
             .BeOfType<ParcelDelivered>();
-        _scenario.UnitOfWork.Saves.Should().Be(2, "one for the pickup, one for the delivery");
+        _scenario
+            .DeliveryUnitOfWork.Saves.Should()
+            .Be(2, "one for the pickup, one for the delivery");
     }
 
     [Fact]
@@ -58,7 +59,7 @@ public sealed class RecordDeliveryAttemptTests
 
         (await RecordAsync(shipment.Id, new SuccessfulAttempt("Ivo Ivić"))).ShouldBeRefused();
 
-        _scenario.UnitOfWork.Saves.Should().Be(0);
+        _scenario.DeliveryUnitOfWork.Saves.Should().Be(0);
     }
 
     [Fact]

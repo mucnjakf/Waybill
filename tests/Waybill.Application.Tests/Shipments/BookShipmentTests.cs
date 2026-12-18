@@ -1,10 +1,10 @@
-using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Support;
 using Waybill.Billing.Application;
 using Waybill.Billing.Domain;
 using Waybill.BuildingBlocks.Application.Providers;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Application;
+using Waybill.Delivery.Domain;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Shipments.Events;
 using Waybill.SharedKernel;
@@ -33,8 +33,8 @@ public sealed class BookShipmentTests
             .Which.Status.Should()
             .Be(PaymentStatus.Authorized);
         _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(1);
-        _scenario.UnitOfWork.Commits.Should().Be(1);
-        _scenario.UnitOfWork.Saves.Should().Be(0);
+        _scenario.DeliveryUnitOfWork.Commits.Should().Be(1);
+        _scenario.UnitOfWork.Saves.Should().Be(1);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class BookShipmentTests
         _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(0);
         _scenario.DeliveryJobs.All.Should().BeEmpty();
         _scenario.UnitOfWork.Saves.Should().Be(1);
-        _scenario.UnitOfWork.Commits.Should().Be(0);
+        _scenario.DeliveryUnitOfWork.Commits.Should().Be(0);
     }
 
     [Fact]
@@ -104,9 +104,9 @@ public sealed class BookShipmentTests
             .Be(PaymentStatus.Voided);
         _scenario.PaymentProvider.Calls.Should().Equal("authorize 6.00", "void AUTH-1");
         _scenario.DeliveryJobs.All.Should().BeEmpty();
-        _scenario.UnitOfWork.Rollbacks.Should().Be(1);
-        _scenario.UnitOfWork.Commits.Should().Be(0);
-        _scenario.UnitOfWork.Saves.Should().Be(1, "the rejection is saved after the rollback");
+        _scenario.DeliveryUnitOfWork.Rollbacks.Should().Be(1);
+        _scenario.DeliveryUnitOfWork.Commits.Should().Be(0);
+        _scenario.UnitOfWork.Saves.Should().Be(1, "the rejection is saved after Delivery refused");
     }
 
     [Fact]
@@ -126,10 +126,10 @@ public sealed class BookShipmentTests
     }
 
     [Fact]
-    public async Task A_booking_that_fails_to_save_voids_the_authorisation_and_fails()
+    public async Task A_booking_that_fails_to_save_releases_the_pickup_and_the_authorisation_and_fails()
     {
         var slot = _scenario.OpenSlot();
-        _scenario.UnitOfWork.NextCommitFailure = new InvalidOperationException(
+        _scenario.UnitOfWork.NextSaveFailure = new InvalidOperationException(
             "The database is down."
         );
 
@@ -139,6 +139,12 @@ public sealed class BookShipmentTests
             .ThrowAsync<InvalidOperationException>()
             .WithMessage("The database is down.");
         _scenario
+            .DeliveryJobs.All.Should()
+            .ContainSingle()
+            .Which.Status.Should()
+            .Be(DeliveryStatus.Cancelled);
+        _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(0);
+        _scenario
             .Payments.All.Should()
             .ContainSingle()
             .Which.Status.Should()
@@ -147,15 +153,33 @@ public sealed class BookShipmentTests
     }
 
     [Fact]
-    public async Task A_booking_cancelled_at_the_commit_still_voids_the_authorisation()
+    public async Task A_booking_cancelled_at_the_save_still_releases_the_pickup_and_the_authorisation()
     {
         var slot = _scenario.OpenSlot();
-        _scenario.UnitOfWork.NextCommitFailure = new OperationCanceledException();
+        _scenario.UnitOfWork.NextSaveFailure = new OperationCanceledException();
 
         var act = () => BookAsync(Scenario.BookingIn(slot));
 
         await act.Should().ThrowAsync<OperationCanceledException>();
+        _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(0);
         _scenario.Payments.All.Single().Status.Should().Be(PaymentStatus.Voided);
+    }
+
+    [Fact]
+    public async Task A_pickup_that_fails_to_save_voids_the_authorisation_and_fails()
+    {
+        var slot = _scenario.OpenSlot();
+        _scenario.DeliveryUnitOfWork.NextCommitFailure = new InvalidOperationException(
+            "The database is down."
+        );
+
+        var act = () => BookAsync(Scenario.BookingIn(slot));
+
+        await act.Should()
+            .ThrowAsync<InvalidOperationException>()
+            .WithMessage("The database is down.");
+        _scenario.Payments.All.Single().Status.Should().Be(PaymentStatus.Voided);
+        _scenario.UnitOfWork.Saves.Should().Be(0, "the shipment is never saved");
     }
 
     [Fact]
@@ -188,6 +212,6 @@ public sealed class BookShipmentTests
         _scenario.Payments.All.Should().BeEmpty();
         _scenario.PaymentProvider.Calls.Should().BeEmpty();
         _scenario.UnitOfWork.Saves.Should().Be(0);
-        _scenario.UnitOfWork.Commits.Should().Be(0);
+        _scenario.DeliveryUnitOfWork.Commits.Should().Be(0);
     }
 }

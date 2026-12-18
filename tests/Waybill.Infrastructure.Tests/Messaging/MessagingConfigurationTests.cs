@@ -5,7 +5,9 @@ using Waybill.Billing.Application;
 using Waybill.Billing.Infrastructure;
 using Waybill.BuildingBlocks.Application;
 using Waybill.BuildingBlocks.Infrastructure.Messaging;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Application;
+using Waybill.Delivery.Contracts;
+using Waybill.Delivery.Domain;
 using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Notifications.Application;
@@ -14,7 +16,7 @@ using Waybill.SharedKernel;
 using Waybill.Tracking.Application;
 using Waybill.Tracking.Infrastructure;
 using DeliveryContracts = Waybill.Delivery.Contracts;
-using DeliveryEvents = Waybill.Domain.Delivery.Events;
+using DeliveryEvents = Waybill.Delivery.Domain.Events;
 using ShipmentsContracts = Waybill.Shipments.Contracts;
 using ShipmentsEvents = Waybill.Domain.Shipments.Events;
 
@@ -51,10 +53,10 @@ public sealed class MessagingConfigurationTests
         ];
 
     /// <summary>
-    /// One domain event of every type, and the integration event it is published as: none for the
-    /// events that no other context consumes.
+    /// One domain event of every type Shipments raises, and the integration event it is published as:
+    /// none for the events that no other context consumes.
     /// </summary>
-    public static TheoryData<IDomainEvent, IIntegrationEvent?> Publications =>
+    public static TheoryData<IDomainEvent, IIntegrationEvent?> ShipmentsPublications =>
         new()
         {
             {
@@ -80,6 +82,12 @@ public sealed class MessagingConfigurationTests
                 new ShipmentsEvents.ShipmentCancelled(Shipment, Tracking, TestData.Now),
                 new ShipmentsContracts.ShipmentCancelled(Shipment, Tracking, TestData.Now)
             },
+        };
+
+    /// <summary>The same for the domain events Delivery raises.</summary>
+    public static TheoryData<IDomainEvent, IIntegrationEvent?> DeliveryPublications =>
+        new()
+        {
             {
                 new DeliveryEvents.ParcelPickedUp(Shipment, Tracking, Courier, TestData.Now),
                 new DeliveryContracts.ParcelPickedUp(
@@ -143,23 +151,32 @@ public sealed class MessagingConfigurationTests
             );
 
     [Fact]
-    public void The_publications_cover_every_domain_event_type() =>
-        Publications
-            .Select(row => row.Data.Item1.GetType())
-            .Should()
-            .BeEquivalentTo(
-                ConcreteTypesAssignableTo(
-                    typeof(IDomainEvent),
-                    typeof(ShipmentsEvents.ShipmentConfirmed).Assembly
-                )
-            );
+    public void The_shipments_publications_cover_every_domain_event_of_shipments() =>
+        ShouldCoverEveryDomainEvent(
+            ShipmentsPublications,
+            typeof(ShipmentsEvents.ShipmentConfirmed).Assembly
+        );
+
+    [Fact]
+    public void The_delivery_publications_cover_every_domain_event_of_delivery() =>
+        ShouldCoverEveryDomainEvent(
+            DeliveryPublications,
+            typeof(DeliveryEvents.ParcelPickedUp).Assembly
+        );
 
     [Theory]
-    [MemberData(nameof(Publications))]
-    public void A_domain_event_is_published_as_its_integration_event(
+    [MemberData(nameof(ShipmentsPublications))]
+    public void Shipments_publishes_a_domain_event_as_its_integration_event(
         IDomainEvent domainEvent,
         IIntegrationEvent? integrationEvent
     ) => IntegrationEvents.From(domainEvent).Should().Be(integrationEvent);
+
+    [Theory]
+    [MemberData(nameof(DeliveryPublications))]
+    public void Delivery_publishes_a_domain_event_as_its_integration_event(
+        IDomainEvent domainEvent,
+        IIntegrationEvent? integrationEvent
+    ) => DeliveryIntegrationEvents.From(domainEvent).Should().Be(integrationEvent);
 
     [Theory]
     [MemberData(nameof(IntegrationEventSamples))]
@@ -207,6 +224,15 @@ public sealed class MessagingConfigurationTests
     [Fact]
     public void Every_consumer_has_its_own_queue() =>
         Consumers.Select(consumer => consumer.Queue).Should().OnlyHaveUniqueItems();
+
+    private static void ShouldCoverEveryDomainEvent(
+        TheoryData<IDomainEvent, IIntegrationEvent?> publications,
+        System.Reflection.Assembly domainAssembly
+    ) =>
+        publications
+            .Select(row => row.Data.Item1.GetType())
+            .Should()
+            .BeEquivalentTo(ConcreteTypesAssignableTo(typeof(IDomainEvent), domainAssembly));
 
     private static IEnumerable<Type> ConcreteTypesAssignableTo(
         Type type,

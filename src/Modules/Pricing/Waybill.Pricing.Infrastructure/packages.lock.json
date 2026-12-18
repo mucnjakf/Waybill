@@ -362,10 +362,36 @@
           "System.Composition.Runtime": "10.0.1"
         }
       },
+      "Weasel.Core": {
+        "type": "Transitive",
+        "resolved": "10.2.0",
+        "contentHash": "E7KSyFFOGheeoDYMmjhO5COy11UmQGs8s2WaJmJr3PFJD4XN1zrninI26c18hLbXnao2VmKjIdi8uc8k/n1tRA==",
+        "dependencies": {
+          "JasperFx": "3.20.1"
+        }
+      },
+      "Weasel.EntityFrameworkCore": {
+        "type": "Transitive",
+        "resolved": "10.2.0",
+        "contentHash": "sA2rWfr0SAh4pCtoveNp0cdpzyYr49jEspSdlJx6NyBzwb4Ptm0jQKQ9YFaQOG2Q1c2bcaSpTPnZRZSmJ/LCIw==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.0",
+          "Weasel.Core": "10.2.0"
+        }
+      },
       "WolverineFx.Analyzers": {
         "type": "Transitive",
         "resolved": "7.2.0",
         "contentHash": "VTWqTfwp49nY1K0aqXwVXN/oook1HQUBcQ4T9+GTwOAx+1KOD3pVwzQuvJriQ3hYFyMNgZBaopwWg3tkaACrag=="
+      },
+      "WolverineFx.RDBMS": {
+        "type": "Transitive",
+        "resolved": "7.2.0",
+        "contentHash": "cC9ikt2qx30oWSX9wnhRdx25JPMEkbeYlGvrwA6DhbNJcOpciWCgv4TQT4ojuXkAozOsPJih21iu9d8GmJ4HBQ==",
+        "dependencies": {
+          "Weasel.Core": "10.2.0",
+          "WolverineFx": "7.2.0"
+        }
       },
       "waybill.buildingblocks.application": {
         "type": "Project",
@@ -381,7 +407,8 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
           "Waybill.BuildingBlocks.Application": "[1.0.0, )",
           "Waybill.SharedKernel": "[1.0.0, )",
-          "WolverineFx": "[7.2.0, )"
+          "WolverineFx": "[7.2.0, )",
+          "WolverineFx.EntityFrameworkCore": "[7.2.0, )"
         }
       },
       "waybill.pricing.application": {
@@ -445,6 +472,21 @@
           "Microsoft.EntityFrameworkCore": "[11.0.0, 12.0.0)",
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, 12.0.0)",
           "Npgsql": "11.0.0"
+        }
+      },
+      "WolverineFx.EntityFrameworkCore": {
+        "type": "CentralTransitive",
+        "requested": "[7.2.0, )",
+        "resolved": "7.2.0",
+        "contentHash": "TTeFpxkj3IMZpXKKdS3SkvYhJ3fcpsRzTT76qksRhM1jof8wXjIXFvzOCYc34bCIr9KZlbSzFEM484/s4AYz7w==",
+        "dependencies": {
+          "Microsoft.CodeAnalysis.CSharp.Workspaces": "5.9.0",
+          "Microsoft.CodeAnalysis.Workspaces.MSBuild": "5.9.0",
+          "Microsoft.EntityFrameworkCore": "11.0.0",
+          "Microsoft.EntityFrameworkCore.Design": "11.0.0",
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.0",
+          "Weasel.EntityFrameworkCore": "10.2.0",
+          "WolverineFx.RDBMS": "7.2.0"
         }
       }
     },

@@ -3,7 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Waybill.Application.Common;
 using Waybill.Application.Shipments;
+using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Domain.Shipments.Events;
+using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Notifications.Application;
 using Waybill.Tracking.Domain;
@@ -11,9 +13,10 @@ using Waybill.Tracking.Domain;
 namespace Waybill.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// The unit of work stores the events of a change in the outbox, in the change's transaction, and
-/// the consumers receive them once it is committed. A confirmed shipment is used as the change: its
-/// <see cref="ShipmentConfirmed"/> event starts the timeline.
+/// The outbox unit of work every context saves through stores the events of a change in the outbox,
+/// in the change's transaction, and the consumers receive them once it is committed. Shipments' unit
+/// of work is used, with a confirmed shipment as the change: its <see cref="ShipmentConfirmed"/> event
+/// starts the timeline.
 /// </summary>
 public sealed class UnitOfWorkTests(PostgresFixture postgres)
 {
@@ -46,7 +49,7 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
 
         await system.InScopeAsync(async provider =>
         {
-            var unitOfWork = provider.GetRequiredService<IUnitOfWork>();
+            var unitOfWork = OutboxUnitOfWork(provider);
             await using var transaction = await unitOfWork.BeginTransactionAsync(
                 CancellationToken.None
             );
@@ -70,7 +73,7 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
 
         var session = await system.TrackAsync(async provider =>
         {
-            var unitOfWork = provider.GetRequiredService<IUnitOfWork>();
+            var unitOfWork = OutboxUnitOfWork(provider);
             await using var transaction = await unitOfWork.BeginTransactionAsync(
                 CancellationToken.None
             );
@@ -82,6 +85,10 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
         (await system.QueryAsync(db => db.Shipments.CountAsync())).Should().Be(0);
         (await system.QueryTrackingAsync(db => db.TrackingEvents.CountAsync())).Should().Be(0);
     }
+
+    /// <summary>Shipments' unit of work, as the building block that opens explicit transactions.</summary>
+    private static OutboxUnitOfWork<WaybillDbContext> OutboxUnitOfWork(IServiceProvider provider) =>
+        (OutboxUnitOfWork<WaybillDbContext>)provider.GetRequiredService<IUnitOfWork>();
 
     private Task<TestSystem> StartAsync() =>
         TestSystem.StartAsync(postgres, services =>

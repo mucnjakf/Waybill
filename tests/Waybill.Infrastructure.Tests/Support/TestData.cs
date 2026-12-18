@@ -1,5 +1,6 @@
 using Waybill.Application.Shipments;
-using Waybill.Domain.Delivery;
+using Waybill.Delivery.Contracts;
+using Waybill.Delivery.Domain;
 using Waybill.Domain.Shipments;
 using Waybill.SharedKernel;
 
