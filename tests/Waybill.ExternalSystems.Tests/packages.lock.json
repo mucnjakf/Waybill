@@ -796,11 +796,23 @@
       "waybill.application": {
         "type": "Project",
         "dependencies": {
-          "Waybill.Domain": "[1.0.0, )"
+          "Waybill.Domain": "[1.0.0, )",
+          "Waybill.Pricing.Contracts": "[1.0.0, )"
+        }
+      },
+      "waybill.buildingblocks.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "EFCore.NamingConventions": "[11.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
+          "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
       "waybill.domain": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
       },
       "waybill.externalsystems": {
         "type": "Project",
@@ -818,10 +830,17 @@
           "Npgsql.OpenTelemetry": "[11.0.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",
           "Waybill.Application": "[1.0.0, )",
+          "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "Waybill.Domain": "[1.0.0, )",
           "WolverineFx": "[7.2.0, )",
           "WolverineFx.EntityFrameworkCore": "[7.2.0, )",
           "WolverineFx.Postgresql": "[7.2.0, )"
+        }
+      },
+      "waybill.pricing.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
       "waybill.servicedefaults": {
@@ -835,6 +854,9 @@
           "OpenTelemetry.Instrumentation.Http": "[1.21.0, )",
           "OpenTelemetry.Instrumentation.Runtime": "[1.21.0, )"
         }
+      },
+      "waybill.sharedkernel": {
+        "type": "Project"
       },
       "EFCore.NamingConventions": {
         "type": "CentralTransitive",

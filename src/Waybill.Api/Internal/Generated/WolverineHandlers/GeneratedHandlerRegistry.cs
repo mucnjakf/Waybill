@@ -9,7 +9,7 @@ namespace Internal.Generated.WolverineHandlers
     {
         public override System.Type[] HandlerTypes()
         {
-            return new System.Type[] { typeof(Waybill.Application.Billing.PaymentSettlement), typeof(Waybill.Application.Notifications.NotificationSender), typeof(Waybill.Application.Shipments.ShipmentProgress), typeof(Waybill.Application.Tracking.TrackingTimelineUpdater) };
+            return new System.Type[] { typeof(Waybill.Application.Billing.PaymentSettlement), typeof(Waybill.Application.Notifications.NotificationSender), typeof(Waybill.Application.Shipments.ShipmentProgress), typeof(Waybill.Application.Tracking.TrackingTimelineUpdater), typeof(Waybill.Pricing.Application.QuoteShipmentHandler) };
         }
 
         public override System.Type[] MessageTypes()
@@ -19,7 +19,7 @@ namespace Internal.Generated.WolverineHandlers
 
         public override System.Type[] RootedTypes()
         {
-            return new System.Type[] { typeof(Waybill.Application.Billing.PaymentSettlement), typeof(Waybill.Application.Notifications.NotificationSender), typeof(Waybill.Application.Shipments.ShipmentProgress), typeof(Waybill.Application.Tracking.TrackingTimelineUpdater), typeof(Waybill.Domain.Delivery.Events.DeliveryAttemptFailed), typeof(Waybill.Domain.Delivery.Events.ParcelDelivered), typeof(Waybill.Domain.Delivery.Events.ParcelPickedUp), typeof(Waybill.Domain.Shipments.Events.ShipmentCancelled), typeof(Waybill.Domain.Shipments.Events.ShipmentConfirmed) };
+            return new System.Type[] { typeof(Waybill.Application.Billing.PaymentSettlement), typeof(Waybill.Application.Notifications.NotificationSender), typeof(Waybill.Application.Shipments.ShipmentProgress), typeof(Waybill.Application.Tracking.TrackingTimelineUpdater), typeof(Waybill.Pricing.Application.QuoteShipmentHandler), typeof(Waybill.Domain.Delivery.Events.DeliveryAttemptFailed), typeof(Waybill.Domain.Delivery.Events.ParcelDelivered), typeof(Waybill.Domain.Delivery.Events.ParcelPickedUp), typeof(Waybill.Domain.Shipments.Events.ShipmentCancelled), typeof(Waybill.Domain.Shipments.Events.ShipmentConfirmed), typeof(Waybill.Pricing.Contracts.QuoteShipment) };
         }
     }
 
@@ -42,6 +42,7 @@ namespace Internal.Generated.WolverineHandlers
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUp1977308447_PaymentSettlementHandler1047388686))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUp1977308447_ShipmentProgressHandler1185241076))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUp1977308447_TrackingTimelineUpdaterHandler347511046))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.QuoteShipmentHandler1171481445))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentCancelled1112692925_NotificationSenderHandler1924276678))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentCancelled1112692925_PaymentSettlementHandler1047388686))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentCancelled1112692925_TrackingTimelineUpdaterHandler347511046))]
@@ -51,11 +52,13 @@ namespace Internal.Generated.WolverineHandlers
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Application.Notifications.NotificationSender))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Application.Shipments.ShipmentProgress))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Application.Tracking.TrackingTimelineUpdater))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Pricing.Application.QuoteShipmentHandler))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Domain.Delivery.Events.DeliveryAttemptFailed))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Domain.Delivery.Events.ParcelDelivered))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Domain.Delivery.Events.ParcelPickedUp))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Domain.Shipments.Events.ShipmentCancelled))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Domain.Shipments.Events.ShipmentConfirmed))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Pricing.Contracts.QuoteShipment))]
         public static void Pin()
         {
             // Intentionally empty. The [DynamicDependency] attributes above are the payload: they root the generated types for Native AOT, and [ModuleInitializer] guarantees this method is itself an ILC root.

@@ -1,5 +1,5 @@
-using Waybill.Application.Pricing;
-using Waybill.Domain.Pricing;
+using Waybill.Pricing.Application;
+using Waybill.Pricing.Domain;
 
 namespace Waybill.Application.Tests.Fakes;
 

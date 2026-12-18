@@ -1,5 +1,5 @@
-using Waybill.Domain.Common;
 using Waybill.Domain.Shipments.Events;
+using Waybill.SharedKernel;
 
 namespace Waybill.Domain.Shipments;
 

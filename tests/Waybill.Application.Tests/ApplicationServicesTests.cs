@@ -6,7 +6,6 @@ using Waybill.Application.Common;
 using Waybill.Application.Common.Events;
 using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
-using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Application.Tracking;
@@ -55,7 +54,7 @@ public sealed class ApplicationServicesTests
         services.AddScoped<IPaymentRepository, InMemoryPayments>();
         services.AddScoped<IDeliveryJobRepository, InMemoryDeliveryJobs>();
         services.AddScoped<IPickupSlotRepository, InMemoryPickupSlots>();
-        services.AddScoped<ITariffRepository, InMemoryTariffs>();
+        services.AddScoped<IPricing, InProcessPricing>();
         services.AddScoped<ITrackingEventRepository, InMemoryTrackingEvents>();
         services.AddScoped<INotificationRepository, InMemoryNotifications>();
         services.AddScoped<IPaymentProvider, FakePaymentProvider>();

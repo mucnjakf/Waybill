@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Waybill.Application;
 using Waybill.Infrastructure.Persistence;
+using Waybill.Pricing.Infrastructure;
+using Waybill.Pricing.Infrastructure.Persistence;
 using Wolverine;
 using Wolverine.Tracking;
 
@@ -28,7 +30,8 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
     public static async Task<TestSystem> StartAsync(
         PostgresFixture postgres,
         Action<IServiceCollection>? configure = null,
-        int slotCapacity = 10
+        int slotCapacity = 10,
+        string? connectionString = null
     )
     {
         // Development: the handlers are compiled at runtime here; the API runs generated code.
@@ -38,7 +41,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         builder.Configuration.AddInMemoryCollection(
             new Dictionary<string, string?>
             {
-                ["ConnectionStrings:waybill"] = postgres.NewDatabase(),
+                ["ConnectionStrings:waybill"] = connectionString ?? postgres.NewDatabase(),
                 ["Waybill:PickupSlots:FirstDate"] = "2027-01-04",
                 ["Waybill:PickupSlots:Days"] = $"{PickupDays}",
                 ["Waybill:PickupSlots:Capacity"] = $"{slotCapacity}",
@@ -49,6 +52,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         builder.Services.AddLogging();
         builder.Services.AddApplication();
         builder.Services.AddInfrastructure(builder.Configuration, typeof(TestSystem).Assembly);
+        builder.Services.AddPricingModule(builder.Configuration);
         builder.Services.AddWolverineRuntimeCompilation();
         configure?.Invoke(builder.Services);
         builder.ConfigureContainer(
@@ -104,6 +108,13 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
     {
         await using var scope = host.Services.CreateAsyncScope();
         return await query(scope.ServiceProvider.GetRequiredService<WaybillDbContext>());
+    }
+
+    /// <summary>Reads Pricing's schema with a fresh context.</summary>
+    public async Task<T> QueryPricingAsync<T>(Func<PricingDbContext, Task<T>> query)
+    {
+        await using var scope = host.Services.CreateAsyncScope();
+        return await query(scope.ServiceProvider.GetRequiredService<PricingDbContext>());
     }
 
     public async ValueTask DisposeAsync()

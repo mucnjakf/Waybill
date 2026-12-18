@@ -4,22 +4,22 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.DataGenerator;
 using Waybill.DataGenerator.Generation;
 using Waybill.DataGenerator.Loading;
-using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Persistence.Seeding;
 
 var builder = Host.CreateApplicationBuilder(
     new HostApplicationBuilderSettings { Args = args, ContentRootPath = AppContext.BaseDirectory }
 );
 var connectionString = builder.Configuration.GetConnectionString(
-    WaybillDatabase.ConnectionStringName
+    ModuleDatabase.ConnectionStringName
 );
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
-        $"Set ConnectionStrings:{WaybillDatabase.ConnectionStringName} to the database to seed."
+        $"Set ConnectionStrings:{ModuleDatabase.ConnectionStringName} to the database to seed."
     );
 }
 

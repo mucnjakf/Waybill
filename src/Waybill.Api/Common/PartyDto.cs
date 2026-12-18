@@ -1,3 +1,4 @@
+using Waybill.BuildingBlocks.Api;
 using Waybill.Domain.Shipments;
 
 namespace Waybill.Api.Common;

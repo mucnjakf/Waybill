@@ -1,5 +1,5 @@
-using Waybill.Domain.Common;
 using Waybill.Domain.Tracking;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tracking;
 

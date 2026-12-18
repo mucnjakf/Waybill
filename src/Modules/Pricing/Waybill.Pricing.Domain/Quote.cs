@@ -1,0 +1,13 @@
+using Waybill.SharedKernel;
+
+namespace Waybill.Pricing.Domain;
+
+/// <summary>The calculated price of a shipment, itemised per parcel.</summary>
+public sealed record Quote(
+    TariffZone Zone,
+    ServiceLevel ServiceLevel,
+    IReadOnlyList<QuoteLine> Lines
+)
+{
+    public Money Total => Lines.Aggregate(Money.Zero, (total, line) => total.Add(line.Amount));
+}

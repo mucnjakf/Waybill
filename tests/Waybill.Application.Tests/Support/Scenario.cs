@@ -3,7 +3,6 @@ using Microsoft.Extensions.Time.Testing;
 using Waybill.Application.Billing;
 using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
-using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Application.Tracking;
@@ -37,7 +36,7 @@ internal sealed class Scenario
 
     public BookShipment BookShipment() =>
         new(
-            new GetQuote(new InMemoryTariffs()),
+            new InProcessPricing(),
             PaymentAuthorizer(),
             PickupScheduler(),
             Shipments,
@@ -77,7 +76,7 @@ internal sealed class Scenario
             Sender = TestData.Sender,
             Recipient = TestData.Recipient,
             Parcels = [TestData.ParcelOf(2m)],
-            ServiceLevel = Domain.Common.ServiceLevel.Standard,
+            ServiceLevel = SharedKernel.ServiceLevel.Standard,
             PickupSlotId = slot.Id,
         };
 

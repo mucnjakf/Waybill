@@ -1,6 +1,6 @@
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Support;
 

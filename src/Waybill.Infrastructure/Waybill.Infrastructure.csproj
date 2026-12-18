@@ -10,6 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\Waybill.BuildingBlocks.Infrastructure\Waybill.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\Waybill.Application\Waybill.Application.csproj" />
     <ProjectReference Include="..\Waybill.Domain\Waybill.Domain.csproj" />
   </ItemGroup>

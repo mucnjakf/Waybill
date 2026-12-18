@@ -3,12 +3,12 @@ using Waybill.Application;
 using Waybill.Application.Common.Events;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Billing.Events;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Delivery.Events;
 using Waybill.Domain.Shipments.Events;
 using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Tests.Messaging;
 
@@ -48,7 +48,7 @@ public sealed class MessagingConfigurationTests
             .Select(row => row.Data.GetType())
             .Should()
             .BeEquivalentTo(
-                typeof(IDomainEvent)
+                typeof(ShipmentConfirmed)
                     .Assembly.GetTypes()
                     .Where(type => type is { IsClass: true, IsAbstract: false })
                     .Where(type => type.IsAssignableTo(typeof(IDomainEvent)))

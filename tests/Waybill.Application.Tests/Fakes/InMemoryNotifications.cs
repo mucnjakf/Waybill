@@ -1,6 +1,6 @@
 using Waybill.Application.Notifications;
-using Waybill.Domain.Common;
 using Waybill.Domain.Notifications;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Fakes;
 

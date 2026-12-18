@@ -7,10 +7,24 @@
     <Project Path="src/Waybill.Gateway/Waybill.Gateway.csproj" />
     <Project Path="src/Waybill.Infrastructure/Waybill.Infrastructure.csproj" />
     <Project Path="src/Waybill.ServiceDefaults/Waybill.ServiceDefaults.csproj" />
+    <Project Path="src/Waybill.SharedKernel/Waybill.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Api/Waybill.BuildingBlocks.Api.csproj" />
+    <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Infrastructure/Waybill.BuildingBlocks.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Pricing/">
+    <Project Path="src/Modules/Pricing/Waybill.Pricing.Api/Waybill.Pricing.Api.csproj" />
+    <Project Path="src/Modules/Pricing/Waybill.Pricing.Application/Waybill.Pricing.Application.csproj" />
+    <Project Path="src/Modules/Pricing/Waybill.Pricing.Contracts/Waybill.Pricing.Contracts.csproj" />
+    <Project Path="src/Modules/Pricing/Waybill.Pricing.Domain/Waybill.Pricing.Domain.csproj" />
+    <Project Path="src/Modules/Pricing/Waybill.Pricing.Infrastructure/Waybill.Pricing.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Waybill.AcceptanceTests/Waybill.AcceptanceTests.csproj" />
     <Project Path="tests/Waybill.Api.Tests/Waybill.Api.Tests.csproj" />
+    <Project Path="tests/Waybill.ArchitectureTests/Waybill.ArchitectureTests.csproj" />
     <Project Path="tests/Waybill.Application.Tests/Waybill.Application.Tests.csproj" />
     <Project Path="tests/Waybill.DataGenerator.Tests/Waybill.DataGenerator.Tests.csproj" />
     <Project Path="tests/Waybill.Domain.Tests/Waybill.Domain.Tests.csproj" />

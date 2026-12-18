@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Domain.Delivery;
 

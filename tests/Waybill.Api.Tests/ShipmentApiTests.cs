@@ -4,8 +4,8 @@ using Waybill.Api.Billing;
 using Waybill.Api.Shipments;
 using Waybill.Api.Tests.Support;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
 using Waybill.Domain.Shipments;
+using Waybill.SharedKernel;
 
 namespace Waybill.Api.Tests;
 
@@ -25,7 +25,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
         var shipment = await ApiClient.ReadAsync<ShipmentResponse>(response);
         shipment.Status.Should().Be(ShipmentStatus.Confirmed);
         shipment.TrackingNumber.Should().StartWith("WB");
-        shipment.Price.Should().Be(new Common.MoneyDto(6.00m, "EUR"));
+        shipment.Price.Should().Be(new BuildingBlocks.Api.MoneyDto(6.00m, "EUR"));
         response
             .Headers.Location.Should()
             .Be(new Uri($"/api/shipments/{shipment.Id}", UriKind.Relative));

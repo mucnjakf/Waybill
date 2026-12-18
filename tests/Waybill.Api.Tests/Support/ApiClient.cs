@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Waybill.Api.Delivery;
 using Waybill.Api.Shipments;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Api.Tests.Support;
 

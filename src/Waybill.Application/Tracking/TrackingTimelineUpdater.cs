@@ -1,9 +1,9 @@
 using Waybill.Application.Common;
 using Waybill.Application.Common.Events;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery.Events;
 using Waybill.Domain.Shipments.Events;
 using Waybill.Domain.Tracking;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tracking;
 

@@ -9,10 +9,11 @@ using Waybill.Application.Billing;
 using Waybill.Application.Common;
 using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
-using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tracking;
+using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Infrastructure.Messaging;
+using Waybill.Infrastructure.Modules;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Persistence.Repositories;
 using Waybill.Infrastructure.Persistence.Seeding;
@@ -41,12 +42,7 @@ public static class InfrastructureServices
             Assembly hostAssembly
         )
         {
-            var connectionString = configuration.GetConnectionString(
-                WaybillDatabase.ConnectionStringName
-            )
-                ?? throw new InvalidOperationException(
-                    $"The connection string '{WaybillDatabase.ConnectionStringName}' is not configured."
-                );
+            var connectionString = ModuleDatabase.ConnectionString(configuration);
 
             services.AddPersistence(connectionString);
             services.AddMessaging(connectionString, hostAssembly);
@@ -82,16 +78,16 @@ public static class InfrastructureServices
                         )
             );
             services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new DatabaseTimeProvider()));
-            services.AddHostedService<DatabaseMigrator>();
+            services.AddHostedService<DatabaseMigrator<WaybillDbContext>>();
             services.AddHealthChecks().AddDbContextCheck<WaybillDbContext>();
             services.AddOpenTelemetry().WithTracing(tracing => tracing.AddNpgsql());
 
             services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             services.AddScoped<IShipmentRepository, ShipmentRepository>();
+            services.AddScoped<IPricing, PricingRequests>();
             services.AddScoped<IPaymentRepository, PaymentRepository>();
             services.AddScoped<IDeliveryJobRepository, DeliveryJobRepository>();
             services.AddScoped<IPickupSlotRepository, PickupSlotRepository>();
-            services.AddScoped<ITariffRepository, TariffRepository>();
             services.AddScoped<ITrackingEventRepository, TrackingEventRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
         }

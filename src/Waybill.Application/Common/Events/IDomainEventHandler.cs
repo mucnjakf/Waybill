@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Common.Events;
 

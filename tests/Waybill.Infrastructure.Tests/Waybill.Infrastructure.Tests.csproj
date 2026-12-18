@@ -4,6 +4,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\Pricing\Waybill.Pricing.Infrastructure\Waybill.Pricing.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
   </ItemGroup>
 

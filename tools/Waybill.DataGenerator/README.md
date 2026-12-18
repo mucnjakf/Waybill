@@ -1,6 +1,6 @@
 # Data generator
 
-Creates the seed state every trial starts from (preregistration §5.1): the monolith's schema, the tariff table, all pickup slots, and 100,000 shipments with their payments, delivery jobs, tracking events and notifications.
+Creates the seed state every trial starts from (preregistration §5.1): every schema, migrated in the order the API migrates them, Pricing's tariff table, all pickup slots, and 100,000 shipments with their payments, delivery jobs, tracking events and notifications.
 
 ## Run
 

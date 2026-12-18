@@ -2,7 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Http;
 using Waybill.Api.Common;
 using Waybill.Api.Tests.Support;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Api.Tests;
 
@@ -86,11 +86,11 @@ public sealed class ValidationApiTests(ApiFactory factory)
     {
         var errors = await InvalidAsync(
             "/api/pricing/quotes",
-            new Pricing.QuoteRequest(
-                new Pricing.RouteEndpointDto("10000", "Croatia"),
-                new Pricing.RouteEndpointDto("21000", "HR"),
+            new Pricing.Api.QuoteRequest(
+                new Pricing.Api.RouteEndpointDto("10000", "Croatia"),
+                new Pricing.Api.RouteEndpointDto("21000", "HR"),
                 ServiceLevel.Economy,
-                [new ParcelDto(1m, 10, 10, 10)]
+                [new Pricing.Api.QuoteParcelDto(1m, 10, 10, 10)]
             )
         );
 

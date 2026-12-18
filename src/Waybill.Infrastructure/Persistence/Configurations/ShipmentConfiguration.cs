@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Domain.Shipments;
 
 namespace Waybill.Infrastructure.Persistence.Configurations;

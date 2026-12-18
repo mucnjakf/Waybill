@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Waybill.Api.Common;
 using Waybill.Application.Billing;
-using Waybill.Domain.Common;
+using Waybill.BuildingBlocks.Api;
+using Waybill.SharedKernel;
 
 namespace Waybill.Api.Billing;
 

@@ -1,32 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Pricing;
 
 namespace Waybill.Infrastructure.Persistence.Seeding;
 
 /// <summary>
-/// Adds the reference data every stage starts from: the tariff table and the pickup slots of the
-/// configured window. Runs after the migrations and is idempotent, so it can run on every start.
+/// Adds the reference data every stage starts from that is still in this schema: the pickup slots of
+/// the configured window. Runs after the migrations and is idempotent, so it can run on every start.
 /// </summary>
 internal sealed class DatabaseSeeder(PickupSlotOptions pickupSlots, TimeProvider timeProvider)
 {
     public async Task SeedAsync(DbContext context, CancellationToken cancellationToken)
     {
         var dbContext = (WaybillDbContext)context;
-        await SeedTariffsAsync(dbContext, cancellationToken);
         await SeedPickupSlotsAsync(dbContext, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    private static async Task SeedTariffsAsync(
-        WaybillDbContext dbContext,
-        CancellationToken cancellationToken
-    )
-    {
-        if (!await dbContext.Tariffs.AnyAsync(cancellationToken))
-        {
-            dbContext.Tariffs.AddRange(TariffCatalog.Default());
-        }
     }
 
     private async Task SeedPickupSlotsAsync(

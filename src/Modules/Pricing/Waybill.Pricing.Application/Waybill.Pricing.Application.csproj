@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Waybill.Pricing.Contracts\Waybill.Pricing.Contracts.csproj" />
+    <ProjectReference Include="..\Waybill.Pricing.Domain\Waybill.Pricing.Domain.csproj" />
+  </ItemGroup>
+</Project>

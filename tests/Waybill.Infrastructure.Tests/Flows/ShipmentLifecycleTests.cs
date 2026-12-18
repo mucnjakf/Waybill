@@ -6,13 +6,13 @@ using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Tracking;
 using Waybill.Infrastructure.Tests.Persistence;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Tests.Flows;
 

@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Waybill.Api.Common;
 using Waybill.Application.Common;
 using Waybill.Application.Delivery;
-using Waybill.Domain.Common;
+using Waybill.BuildingBlocks.Api;
 using Waybill.Domain.Delivery;
-using MissingResource = Waybill.Application.Common.NotFound;
+using Waybill.SharedKernel;
+using MissingResource = Waybill.SharedKernel.NotFound;
 
 namespace Waybill.Api.Delivery;
 

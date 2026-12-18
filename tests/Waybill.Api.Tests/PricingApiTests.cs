@@ -1,9 +1,8 @@
 using System.Net;
-using Waybill.Api.Common;
-using Waybill.Api.Pricing;
 using Waybill.Api.Tests.Support;
-using Waybill.Domain.Common;
-using Waybill.Domain.Pricing;
+using Waybill.Pricing.Api;
+using Waybill.Pricing.Domain;
+using Waybill.SharedKernel;
 
 namespace Waybill.Api.Tests;
 
@@ -20,7 +19,7 @@ public sealed class PricingApiTests(ApiFactory factory)
                 new RouteEndpointDto("10000", "HR"),
                 new RouteEndpointDto("10430", "HR"),
                 ServiceLevel.Economy,
-                [new ParcelDto(0.5m, 10, 10, 10), new ParcelDto(4m, 40, 30, 20)]
+                [new QuoteParcelDto(0.5m, 10, 10, 10), new QuoteParcelDto(4m, 40, 30, 20)]
             )
         );
 
@@ -28,7 +27,7 @@ public sealed class PricingApiTests(ApiFactory factory)
         var quote = await ApiClient.ReadAsync<QuoteResponse>(response);
         quote.Zone.Should().Be(TariffZone.Local);
         quote.Lines.Select(l => l.Amount.Amount).Should().Equal(2.98m, 5.53m);
-        quote.Total.Should().Be(new MoneyDto(8.51m, "EUR"));
+        quote.Total.Should().Be(new BuildingBlocks.Api.MoneyDto(8.51m, "EUR"));
     }
 
     [Fact]

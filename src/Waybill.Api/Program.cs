@@ -5,11 +5,12 @@ using Waybill.Api.Billing;
 using Waybill.Api.Common;
 using Waybill.Api.Delivery;
 using Waybill.Api.Notifications;
-using Waybill.Api.Pricing;
 using Waybill.Api.Shipments;
 using Waybill.Api.Tracking;
 using Waybill.Application;
 using Waybill.Infrastructure;
+using Waybill.Pricing.Api;
+using Waybill.Pricing.Infrastructure;
 using Waybill.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,9 @@ builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(ApiJson.Configure);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration, typeof(Program).Assembly);
+
+// The modules come after the contexts not yet extracted, whose schema they take their tables from.
+builder.Services.AddPricingModule(builder.Configuration);
 
 // Every environment runs the handler code generated ahead of time (Internal/Generated, written by
 // `dotnet run -- codegen write`), which is what the measured builds run.

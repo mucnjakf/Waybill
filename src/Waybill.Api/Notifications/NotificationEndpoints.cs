@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Waybill.Application.Notifications;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Api.Notifications;
 

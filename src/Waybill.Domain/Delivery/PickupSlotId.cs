@@ -1,4 +1,4 @@
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Domain.Delivery;
 

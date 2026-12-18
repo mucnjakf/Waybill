@@ -1,12 +1,11 @@
 using Waybill.Application.Billing;
 using Waybill.Application.Common;
 using Waybill.Application.Delivery;
-using Waybill.Application.Pricing;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Pricing;
 using Waybill.Domain.Shipments;
+using Waybill.Pricing.Contracts;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Shipments;
 
@@ -14,7 +13,7 @@ namespace Waybill.Application.Shipments;
 /// O3: books a shipment. In the monolith the whole saga runs within the request, calling each
 /// context's step in process:
 /// <list type="number">
-/// <item>Pricing quotes the shipment, which is created as pending;</item>
+/// <item>Pricing quotes the shipment, through its contract, and the shipment is created as pending;</item>
 /// <item>Billing authorises the payment with the provider, outside any database transaction;</item>
 /// <item>in one transaction, Delivery reserves the pickup slot and schedules the delivery job, and
 /// the shipment is confirmed; the events are dispatched after the commit.</item>
@@ -23,7 +22,7 @@ namespace Waybill.Application.Shipments;
 /// rejects it. A rejected shipment is saved and returned too, because rejection is a booking outcome.
 /// </summary>
 public sealed class BookShipment(
-    GetQuote getQuote,
+    IPricing pricing,
     PaymentAuthorizer paymentAuthorizer,
     PickupScheduler pickupScheduler,
     IShipmentRepository shipments,
@@ -54,9 +53,14 @@ public sealed class BookShipment(
         PickupSlot pickupSlot,
         CancellationToken cancellationToken
     ) =>
-        await getQuote.ExecuteAsync(QuoteQuery(command), cancellationToken) switch
+        await pricing.QuoteAsync(QuoteRequest(command), cancellationToken) switch
         {
-            Quote quote => await BookAsync(command, pickupSlot, quote.Total, cancellationToken),
+            ShipmentQuote quote => await BookAsync(
+                command,
+                pickupSlot,
+                quote.Total,
+                cancellationToken
+            ),
             RuleViolation violation => violation,
         };
 
@@ -173,26 +177,18 @@ public sealed class BookShipment(
         return unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    private static GetQuoteQuery QuoteQuery(BookShipmentCommand command) =>
-        new()
-        {
-            From = new RouteEndpoint(
-                command.Sender.Address.PostalCode,
-                command.Sender.Address.Country
-            ),
-            To = new RouteEndpoint(
-                command.Recipient.Address.PostalCode,
-                command.Recipient.Address.Country
-            ),
-            ServiceLevel = command.ServiceLevel,
-            Parcels =
+    private static QuoteShipment QuoteRequest(BookShipmentCommand command) =>
+        new(
+            new RoutePoint(command.Sender.Address.PostalCode, command.Sender.Address.Country),
+            new RoutePoint(command.Recipient.Address.PostalCode, command.Recipient.Address.Country),
+            command.ServiceLevel,
             [
-                .. command.Parcels.Select(parcel => new ParcelSpec(
+                .. command.Parcels.Select(parcel => new ParcelMeasurements(
                     parcel.WeightKg,
                     parcel.LengthCm,
                     parcel.WidthCm,
                     parcel.HeightCm
                 )),
-            ],
-        };
+            ]
+        );
 }

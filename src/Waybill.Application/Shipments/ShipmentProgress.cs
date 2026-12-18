@@ -1,8 +1,8 @@
 using Waybill.Application.Common;
 using Waybill.Application.Common.Events;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery.Events;
 using Waybill.Domain.Shipments;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Shipments;
 

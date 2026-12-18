@@ -1,4 +1,4 @@
-using Waybill.Api.Common;
+using Waybill.BuildingBlocks.Api;
 using Waybill.Domain.Billing;
 
 namespace Waybill.Api.Billing;

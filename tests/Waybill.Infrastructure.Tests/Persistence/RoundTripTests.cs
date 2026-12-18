@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Tracking;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Tests.Persistence;
 

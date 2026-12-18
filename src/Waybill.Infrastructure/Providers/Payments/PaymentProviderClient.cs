@@ -1,7 +1,7 @@
 using System.Net;
 using Waybill.Application.Billing;
 using Waybill.Application.Common.Providers;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Providers.Payments;
 

@@ -2,11 +2,11 @@ using System.Text.Json;
 using Waybill.DataGenerator.Rows;
 using Waybill.DataGenerator.Tests.Support;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Tracking;
+using Waybill.SharedKernel;
 
 namespace Waybill.DataGenerator.Tests;
 

@@ -4,7 +4,7 @@ using JasperFx;
 using JasperFx.CodeGeneration.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 using Wolverine;
 using Wolverine.Configuration;
 using Wolverine.EntityFrameworkCore;
@@ -43,9 +43,8 @@ internal static class MessagingServices
         /// <param name="connectionString">The database of the message store.</param>
         /// <param name="hostAssembly">The assembly holding the generated handler code.</param>
         public void AddMessaging(string connectionString, Assembly hostAssembly) =>
-            services.AddWolverine(
-                ExtensionDiscovery.ManualOnly,
-                options => Configure(options, connectionString, hostAssembly)
+            services.AddWolverine(ExtensionDiscovery.ManualOnly, options =>
+                Configure(options, connectionString, hostAssembly)
             );
     }
 

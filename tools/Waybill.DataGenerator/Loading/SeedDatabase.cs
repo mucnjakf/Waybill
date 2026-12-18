@@ -1,14 +1,17 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using Waybill.DataGenerator.Rows;
-using Waybill.Domain.Pricing;
 using Waybill.Infrastructure.Persistence;
+using Waybill.Pricing.Domain;
+using Waybill.Pricing.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
 
 /// <summary>
-/// Creates the seed state of a database: the monolith's schema, the tariff table, and the generated
-/// data set, all in one transaction, then fresh planner statistics.
+/// Creates the seed state of a database: every schema, migrated in the order the application migrates
+/// them, the tariff table, and the generated data set, all in one transaction, then fresh planner
+/// statistics.
 /// </summary>
 internal static class SeedDatabase
 {
@@ -23,20 +26,29 @@ internal static class SeedDatabase
                 .Configure(new DbContextOptionsBuilder<WaybillDbContext>(), connectionString)
                 .Options
         );
+        await using var pricing = new PricingDbContext(
+            PricingDatabase
+                .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
+                .Options
+        );
         await dbContext.Database.MigrateAsync(cancellationToken);
-        await EnsureEmptyAsync(dbContext, cancellationToken);
+        await pricing.Database.MigrateAsync(cancellationToken);
+        await EnsureEmptyAsync(dbContext, pricing, cancellationToken);
 
         await using (
             var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken)
         )
         {
-            dbContext.Tariffs.AddRange(TariffCatalog.Default());
-            await dbContext.SaveChangesAsync(cancellationToken);
-            await DataSetLoader.LoadAsync(
-                (NpgsqlConnection)dbContext.Database.GetDbConnection(),
-                dataSet,
+            var connection = (NpgsqlConnection)dbContext.Database.GetDbConnection();
+            pricing.Database.SetDbConnection(connection);
+            await pricing.Database.UseTransactionAsync(
+                transaction.GetDbTransaction(),
                 cancellationToken
             );
+            pricing.Tariffs.AddRange(TariffCatalog.Default());
+            await pricing.SaveChangesAsync(cancellationToken);
+
+            await DataSetLoader.LoadAsync(connection, dataSet, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
 
@@ -49,11 +61,12 @@ internal static class SeedDatabase
     /// </summary>
     private static async Task EnsureEmptyAsync(
         WaybillDbContext dbContext,
+        PricingDbContext pricing,
         CancellationToken cancellationToken
     )
     {
         if (
-            await dbContext.Tariffs.AnyAsync(cancellationToken)
+            await pricing.Tariffs.AnyAsync(cancellationToken)
             || await dbContext.PickupSlots.AnyAsync(cancellationToken)
             || await dbContext.Shipments.AnyAsync(cancellationToken)
         )

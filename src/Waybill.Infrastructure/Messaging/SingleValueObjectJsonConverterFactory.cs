@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Messaging;
 

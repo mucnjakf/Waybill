@@ -1,6 +1,6 @@
-using Waybill.Domain.Common;
-using Waybill.Domain.Pricing;
 using Waybill.Domain.Tests.Support;
+using Waybill.Pricing.Domain;
+using Waybill.SharedKernel;
 
 namespace Waybill.Domain.Tests.Pricing;
 
@@ -11,7 +11,7 @@ public sealed class PriceCalculatorTests
     [Fact]
     public void A_quote_has_one_line_per_parcel_and_their_sum_as_total()
     {
-        ParcelSpec[] parcels = [new(0.5m, 20, 15, 5), new(4m, 40, 30, 20)];
+        ParcelSpec[] parcels = [Spec(0.5m, 20, 15, 5), Spec(4m, 40, 30, 20)];
 
         var quote = PriceCalculator
             .Calculate(Tariffs, ServiceLevel.Standard, TariffZone.Regional, parcels)
@@ -24,15 +24,18 @@ public sealed class PriceCalculatorTests
     }
 
     [Fact]
-    public void A_parcel_heavier_than_any_tariff_is_refused()
+    public void A_parcel_no_tariff_covers_is_refused()
     {
-        ParcelSpec[] parcels = [new(31m, 40, 30, 20)];
+        ParcelSpec[] parcels = [Spec(20m, 40, 30, 20)];
+        var withoutHeaviestBand = Tariffs
+            .Where(t => t.MaxWeightKg < TariffCatalog.MaxParcelWeightKg)
+            .ToList();
 
         PriceCalculator
-            .Calculate(Tariffs, ServiceLevel.Standard, TariffZone.Local, parcels)
+            .Calculate(withoutHeaviestBand, ServiceLevel.Standard, TariffZone.Local, parcels)
             .ShouldBeRefused()
             .Reason.Should()
-            .Contain("31");
+            .Contain("20");
     }
 
     [Fact]
@@ -40,4 +43,7 @@ public sealed class PriceCalculatorTests
         PriceCalculator
             .Calculate(Tariffs, ServiceLevel.Standard, TariffZone.Local, [])
             .ShouldBeRefused();
+
+    private static ParcelSpec Spec(decimal weightKg, int lengthCm, int widthCm, int heightCm) =>
+        ParcelSpec.Create(weightKg, lengthCm, widthCm, heightCm).ShouldSucceed();
 }

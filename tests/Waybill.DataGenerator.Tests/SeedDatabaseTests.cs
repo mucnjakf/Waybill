@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.DataGenerator.Loading;
 using Waybill.DataGenerator.Tests.Support;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Infrastructure.Persistence;
+using Waybill.Pricing.Infrastructure.Persistence;
+using Waybill.SharedKernel;
 
 namespace Waybill.DataGenerator.Tests;
 
@@ -37,7 +38,8 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             .Sum(s => s.Reserved)
             .Should()
             .Be(dataSet.PickupSlots.Sum(s => s.Reserved));
-        (await dbContext.Tariffs.CountAsync(Cancellation)).Should().Be(60);
+        await using var pricing = OpenPricing(connectionString);
+        (await pricing.Tariffs.CountAsync(Cancellation)).Should().Be(60);
     }
 
     [Fact]
@@ -103,6 +105,13 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         new(
             WaybillDatabase
                 .Configure(new DbContextOptionsBuilder<WaybillDbContext>(), connectionString)
+                .Options
+        );
+
+    private static PricingDbContext OpenPricing(string connectionString) =>
+        new(
+            PricingDatabase
+                .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
                 .Options
         );
 }

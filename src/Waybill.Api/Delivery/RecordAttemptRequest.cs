@@ -1,6 +1,6 @@
-using Waybill.Api.Common;
 using Waybill.Application.Delivery;
-using Waybill.Domain.Common;
+using Waybill.BuildingBlocks.Api;
+using Waybill.SharedKernel;
 
 namespace Waybill.Api.Delivery;
 

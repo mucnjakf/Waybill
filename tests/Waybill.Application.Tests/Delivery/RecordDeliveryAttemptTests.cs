@@ -1,9 +1,9 @@
 using Waybill.Application.Common;
 using Waybill.Application.Delivery;
 using Waybill.Application.Tests.Support;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Delivery.Events;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Delivery;
 

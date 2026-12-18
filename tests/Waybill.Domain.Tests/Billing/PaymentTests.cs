@@ -1,7 +1,7 @@
 using Waybill.Domain.Billing;
 using Waybill.Domain.Billing.Events;
-using Waybill.Domain.Common;
 using Waybill.Domain.Tests.Support;
+using Waybill.SharedKernel;
 
 namespace Waybill.Domain.Tests.Billing;
 

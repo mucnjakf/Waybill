@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.Application.Tracking;
-using Waybill.Domain.Common;
 using Waybill.Domain.Tracking;
+using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Persistence.Repositories;
 

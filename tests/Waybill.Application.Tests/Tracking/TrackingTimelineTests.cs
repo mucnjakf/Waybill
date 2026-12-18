@@ -1,10 +1,10 @@
 using Waybill.Application.Tests.Support;
 using Waybill.Application.Tracking;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Delivery.Events;
 using Waybill.Domain.Shipments.Events;
 using Waybill.Domain.Tracking;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Tracking;
 

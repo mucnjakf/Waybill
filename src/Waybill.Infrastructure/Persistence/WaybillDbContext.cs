@@ -1,17 +1,16 @@
 using Microsoft.EntityFrameworkCore;
+using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
-using Waybill.Domain.Pricing;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Tracking;
-using Waybill.Infrastructure.Persistence.Conversions;
 
 namespace Waybill.Infrastructure.Persistence;
 
 /// <summary>
-/// The monolith's single database context: all six contexts share one schema and one transaction.
+/// The database context of the contexts not yet extracted into modules: they share one schema and
+/// one transaction.
 /// </summary>
 public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     : DbContext(options)
@@ -26,8 +25,6 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
 
     public DbSet<PickupSlot> PickupSlots => Set<PickupSlot>();
 
-    public DbSet<Tariff> Tariffs => Set<Tariff>();
-
     public DbSet<TrackingEvent> TrackingEvents => Set<TrackingEvent>();
 
     public DbSet<Notification> Notifications => Set<Notification>();
@@ -38,14 +35,6 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(WaybillDbContext).Assembly);
     }
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
-    {
-        configurationBuilder.Properties<Enum>().HaveConversion<string>();
-        foreach (var valueObject in SingleValueObjectType.In(typeof(ShipmentId).Assembly))
-        {
-            configurationBuilder
-                .Properties(valueObject.Type)
-                .HaveConversion(valueObject.ConverterType);
-        }
-    }
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        ModelConventions.Apply(configurationBuilder, typeof(Shipment).Assembly);
 }

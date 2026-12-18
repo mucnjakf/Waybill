@@ -1,5 +1,5 @@
-using Waybill.Domain.Common;
 using Waybill.Domain.Tests.Support;
+using Waybill.SharedKernel;
 
 namespace Waybill.Domain.Tests.Common;
 

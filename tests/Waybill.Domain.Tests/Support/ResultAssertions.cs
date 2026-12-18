@@ -1,4 +1,4 @@
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 using Xunit.Sdk;
 
 namespace Waybill.Domain.Tests.Support;

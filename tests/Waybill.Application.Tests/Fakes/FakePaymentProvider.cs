@@ -1,6 +1,6 @@
 using Waybill.Application.Billing;
 using Waybill.Application.Common.Providers;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Fakes;
 

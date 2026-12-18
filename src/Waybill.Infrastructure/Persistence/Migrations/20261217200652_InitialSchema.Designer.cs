@@ -260,7 +260,7 @@ partial class _20261217200652_InitialSchema
                 b.ToTable("notifications", "waybill");
             });
 
-        modelBuilder.Entity("Waybill.Domain.Pricing.Tariff", b =>
+        modelBuilder.Entity("Waybill.Pricing.Domain.Tariff", b =>
             {
                 b.Property<int>("Id")
                     .HasColumnType("integer")
@@ -286,7 +286,7 @@ partial class _20261217200652_InitialSchema
                     .HasColumnType("text")
                     .HasColumnName("zone");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Price", "Waybill.Domain.Pricing.Tariff.Price#Money", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Price", "Waybill.Pricing.Domain.Tariff.Price#Money", b1 =>
                     {
                         b1.IsRequired();
 

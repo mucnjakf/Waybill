@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.Application.Notifications;
-using Waybill.Domain.Common;
 using Waybill.Domain.Notifications;
+using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Persistence.Repositories;
 

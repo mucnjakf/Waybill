@@ -3,10 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Waybill.Application.Billing;
 using Waybill.Application.Common.Providers;
 using Waybill.Application.Notifications;
-using Waybill.Domain.Common;
 using Waybill.Domain.Notifications;
 using Waybill.ExternalSystems.Simulation;
 using Waybill.ExternalSystems.Tests.Support;
+using Waybill.SharedKernel;
 
 namespace Waybill.ExternalSystems.Tests;
 

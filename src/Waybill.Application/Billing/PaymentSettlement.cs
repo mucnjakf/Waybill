@@ -3,9 +3,9 @@ using Waybill.Application.Common;
 using Waybill.Application.Common.Events;
 using Waybill.Application.Common.Providers;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery.Events;
 using Waybill.Domain.Shipments.Events;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Billing;
 

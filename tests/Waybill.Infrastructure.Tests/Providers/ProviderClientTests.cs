@@ -6,11 +6,11 @@ using Waybill.Application;
 using Waybill.Application.Billing;
 using Waybill.Application.Common.Providers;
 using Waybill.Application.Notifications;
-using Waybill.Domain.Common;
 using Waybill.Domain.Notifications;
 using Waybill.Infrastructure.Providers;
 using Waybill.Infrastructure.Providers.Notifications;
 using Waybill.Infrastructure.Providers.Payments;
+using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Tests.Providers;
 

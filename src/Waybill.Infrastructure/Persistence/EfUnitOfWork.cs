@@ -1,5 +1,5 @@
 using Waybill.Application.Common;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 using Wolverine.EntityFrameworkCore;
 
 namespace Waybill.Infrastructure.Persistence;

@@ -1,5 +1,5 @@
-using Waybill.Domain.Common;
-using Waybill.Domain.Pricing;
+using Waybill.Pricing.Domain;
+using Waybill.SharedKernel;
 
 namespace Waybill.Domain.Tests.Pricing;
 

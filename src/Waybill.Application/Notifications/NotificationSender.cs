@@ -2,11 +2,11 @@ using Waybill.Application.Common;
 using Waybill.Application.Common.Events;
 using Waybill.Application.Common.Providers;
 using Waybill.Application.Shipments;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery.Events;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Shipments.Events;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Notifications;
 

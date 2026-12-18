@@ -1,6 +1,7 @@
 using Waybill.Api.Common;
-using Waybill.Domain.Common;
+using Waybill.BuildingBlocks.Api;
 using Waybill.Domain.Shipments;
+using Waybill.SharedKernel;
 
 namespace Waybill.Api.Shipments;
 

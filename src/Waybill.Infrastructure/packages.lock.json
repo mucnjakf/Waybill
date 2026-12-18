@@ -526,10 +526,31 @@
       "waybill.application": {
         "type": "Project",
         "dependencies": {
-          "Waybill.Domain": "[1.0.0, )"
+          "Waybill.Domain": "[1.0.0, )",
+          "Waybill.Pricing.Contracts": "[1.0.0, )"
+        }
+      },
+      "waybill.buildingblocks.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "EFCore.NamingConventions": "[11.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
+          "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
       "waybill.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.pricing.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.sharedkernel": {
         "type": "Project"
       },
       "Microsoft.EntityFrameworkCore": {

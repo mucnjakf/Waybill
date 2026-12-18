@@ -4,10 +4,10 @@ using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Support;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Shipments.Events;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Shipments;
 

@@ -1,5 +1,5 @@
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Billing;
 

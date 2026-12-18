@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.Application.Billing;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
+using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Persistence.Repositories;
 

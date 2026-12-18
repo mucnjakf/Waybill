@@ -1,4 +1,5 @@
-using Waybill.Domain.Common;
+using Waybill.BuildingBlocks.Api;
+using Waybill.SharedKernel;
 
 namespace Waybill.Api.Common;
 
@@ -13,7 +14,7 @@ public sealed record AddressDto(string Street, string City, string PostalCode, s
         var city = errors.Text($"{field}.city", City);
         var postalCode = errors.Valid(
             $"{field}.postalCode",
-            Domain.Common.PostalCode.Create(PostalCode)
+            SharedKernel.PostalCode.Create(PostalCode)
         );
         var country = errors.Valid($"{field}.country", CountryCode.Create(Country));
         return (street, city, postalCode, country) is ({ } s, { } c, { } p, { } k)

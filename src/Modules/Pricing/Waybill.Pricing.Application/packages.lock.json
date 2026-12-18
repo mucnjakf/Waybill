@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0": {
+      "waybill.pricing.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.pricing.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.sharedkernel": {
+        "type": "Project"
+      }
+    },
+    "net11.0/linux-arm64": {},
+    "net11.0/linux-x64": {}
+  }
+}

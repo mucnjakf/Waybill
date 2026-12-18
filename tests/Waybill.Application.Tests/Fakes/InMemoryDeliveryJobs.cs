@@ -1,6 +1,6 @@
 using Waybill.Application.Delivery;
-using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
+using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Fakes;
 
