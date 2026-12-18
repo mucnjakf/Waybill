@@ -1,12 +1,15 @@
 using Microsoft.EntityFrameworkCore;
+using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.SharedKernel;
 using Waybill.Tracking.Application;
 using Waybill.Tracking.Domain;
 
 namespace Waybill.Tracking.Infrastructure.Persistence;
 
-internal sealed class TrackingEventRepository(TrackingDbContext dbContext)
-    : ITrackingEventRepository
+internal sealed class TrackingEventRepository(
+    TrackingDbContext dbContext,
+    InboxUnitOfWork<TrackingDbContext> unitOfWork
+) : ITrackingEventRepository
 {
     public async Task<IReadOnlyList<TrackingEvent>> ListAsync(
         TrackingNumber trackingNumber,
@@ -22,6 +25,6 @@ internal sealed class TrackingEventRepository(TrackingDbContext dbContext)
     public async Task AddAsync(TrackingEvent trackingEvent, CancellationToken cancellationToken)
     {
         dbContext.TrackingEvents.Add(trackingEvent);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

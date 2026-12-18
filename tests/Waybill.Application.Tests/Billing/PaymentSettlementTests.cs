@@ -60,4 +60,52 @@ public sealed class PaymentSettlementTests
         _scenario.Payments.All.Single().Status.Should().Be(PaymentStatus.Voided);
         _scenario.PaymentProvider.Calls.Should().Equal("void AUTH-1");
     }
+
+    [Fact]
+    public async Task A_repeated_pickup_captures_the_payment_once()
+    {
+        var shipment = await _scenario.ConfirmedShipmentAsync();
+        var pickedUp = new ParcelPickedUp(
+            shipment.Id,
+            shipment.TrackingNumber,
+            "C11-1",
+            TestData.Now
+        );
+
+        await _scenario.PaymentSettlement().HandleAsync(pickedUp, CancellationToken.None);
+        await _scenario.PaymentSettlement().HandleAsync(pickedUp, CancellationToken.None);
+
+        _scenario.Payments.All.Single().Status.Should().Be(PaymentStatus.Captured);
+        _scenario.PaymentProvider.Calls.Should().Equal("capture AUTH-1");
+    }
+
+    [Fact]
+    public async Task A_repeated_cancellation_voids_the_payment_once()
+    {
+        var shipment = await _scenario.ConfirmedShipmentAsync();
+        var cancelled = new ShipmentCancelled(shipment.Id, shipment.TrackingNumber, TestData.Now);
+
+        await _scenario.PaymentSettlement().HandleAsync(cancelled, CancellationToken.None);
+        await _scenario.PaymentSettlement().HandleAsync(cancelled, CancellationToken.None);
+
+        _scenario.Payments.All.Single().Status.Should().Be(PaymentStatus.Voided);
+        _scenario.PaymentProvider.Calls.Should().Equal("void AUTH-1");
+    }
+
+    [Fact]
+    public async Task A_captured_payment_cannot_be_voided_by_a_cancellation()
+    {
+        var shipment = await _scenario.ConfirmedShipmentAsync();
+        _scenario.Payments.All.Single().Capture(TestData.Now).ShouldSucceed();
+
+        var act = () =>
+            _scenario
+                .PaymentSettlement()
+                .HandleAsync(
+                    new ShipmentCancelled(shipment.Id, shipment.TrackingNumber, TestData.Now),
+                    CancellationToken.None
+                );
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
 }

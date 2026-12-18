@@ -34,6 +34,7 @@ public static class TrackingModule
             );
             services.AddHostedService<DatabaseMigrator<TrackingDbContext>>();
             services.AddHealthChecks().AddDbContextCheck<TrackingDbContext>();
+            services.AddScoped<InboxUnitOfWork<TrackingDbContext>>();
             services.AddScoped<ITrackingEventRepository, TrackingEventRepository>();
             services.ConfigureWolverine(options => options.AddEventConsumer(EventConsumer));
             return services;

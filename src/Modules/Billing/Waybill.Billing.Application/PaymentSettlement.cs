@@ -13,6 +13,10 @@ namespace Waybill.Billing.Application;
 /// shipment is cancelled. If the provider fails, the payment stays authorised and the failure is
 /// logged; the authorisation then expires at the provider.
 /// </summary>
+/// <remarks>
+/// Events are delivered at least once. A payment that is already settled the way the event asks for is
+/// left as it is.
+/// </remarks>
 public sealed partial class PaymentSettlement(
     IPaymentRepository payments,
     IPaymentProvider paymentProvider,
@@ -27,7 +31,13 @@ public sealed partial class PaymentSettlement(
         CancellationToken cancellationToken
     )
     {
-        var payment = await AuthorizedPaymentAsync(integrationEvent.ShipmentId, cancellationToken);
+        var payment = await PaymentOfAsync(integrationEvent.ShipmentId, cancellationToken);
+        if (payment.Status == PaymentStatus.Captured)
+        {
+            return;
+        }
+
+        EnsureAuthorized(payment);
         var capture = await paymentProvider.CaptureAsync(
             payment.ProviderReference!,
             payment.Amount,
@@ -47,26 +57,33 @@ public sealed partial class PaymentSettlement(
         CancellationToken cancellationToken
     )
     {
-        var payment = await AuthorizedPaymentAsync(integrationEvent.ShipmentId, cancellationToken);
+        var payment = await PaymentOfAsync(integrationEvent.ShipmentId, cancellationToken);
+        if (payment.Status == PaymentStatus.Voided)
+        {
+            return;
+        }
+
+        EnsureAuthorized(payment);
         await paymentAuthorizer.VoidAsync(payment, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>A shipment that was confirmed has an authorised payment until it is settled.</summary>
-    private async Task<Payment> AuthorizedPaymentAsync(
+    private async Task<Payment> PaymentOfAsync(
         ShipmentId shipmentId,
         CancellationToken cancellationToken
-    )
+    ) =>
+        await payments.FindByShipmentAsync(shipmentId, cancellationToken)
+        ?? throw new InvalidOperationException($"Confirmed shipment {shipmentId} has no payment.");
+
+    /// <summary>A shipment that was confirmed has an authorised payment until it is settled.</summary>
+    private static void EnsureAuthorized(Payment payment)
     {
-        var payment = await payments.FindByShipmentAsync(shipmentId, cancellationToken)
-            ?? throw new InvalidOperationException(
-                $"Confirmed shipment {shipmentId} has no payment."
+        if (payment.Status != PaymentStatus.Authorized)
+        {
+            throw new InvalidOperationException(
+                $"Payment {payment.Id} of shipment {payment.ShipmentId} is {payment.Status}, not authorised."
             );
-        return payment.Status == PaymentStatus.Authorized
-            ? payment
-            : throw new InvalidOperationException(
-                $"Payment {payment.Id} of shipment {shipmentId} is {payment.Status}, not authorised."
-            );
+        }
     }
 
     private Task CaptureAsync(Payment payment, CancellationToken cancellationToken)

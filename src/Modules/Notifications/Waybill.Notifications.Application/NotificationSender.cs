@@ -14,6 +14,11 @@ namespace Waybill.Notifications.Application;
 /// <remarks>
 /// The contact details arrive with the shipment's confirmation and are kept here; the later
 /// milestones carry only the shipment, so Notifications never asks Shipments for them.
+/// <para>
+/// A recorded notification is never sent again. If the process dies after the provider accepted a
+/// message and before it is recorded, the event is delivered again and the message is sent twice: the
+/// provider offers no way to recognise it.
+/// </para>
 /// </remarks>
 public sealed class NotificationSender(
     IShipmentContactsRepository shipmentContacts,
