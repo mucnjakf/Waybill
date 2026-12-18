@@ -290,7 +290,8 @@
         "dependencies": {
           "EFCore.NamingConventions": "[11.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
-          "Waybill.SharedKernel": "[1.0.0, )"
+          "Waybill.SharedKernel": "[1.0.0, )",
+          "WolverineFx": "[7.2.0, )"
         }
       },
       "waybill.pricing.application": {

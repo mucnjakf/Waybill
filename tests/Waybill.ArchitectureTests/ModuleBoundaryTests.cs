@@ -8,7 +8,7 @@ namespace Waybill.ArchitectureTests;
 
 /// <summary>
 /// The boundaries of the modular monolith: a module is used by the rest of the application only
-/// through its contracts, and its contracts carry nothing but the shared kernel.
+/// through its contracts, and contracts carry nothing but the shared kernel.
 /// </summary>
 public sealed class ModuleBoundaryTests
 {
@@ -18,37 +18,72 @@ public sealed class ModuleBoundaryTests
     /// </summary>
     private const string GeneratedNamespace = "JasperFx.Generated";
 
-    [Fact]
-    public void Pricing_depends_on_no_other_context() =>
-        TypesIn([PricingContracts, .. PricingInternals])
-            .Should()
-            .NotDependOnAny(TypesIn(Monolith))
-            .Because("a module depends only on the shared kernel and the building blocks")
-            .Check(Architecture);
+    public static TheoryData<string> ExtractedModules =>
+        [.. Modules.Where(module => module.IsExtracted).Select(module => module.Name)];
 
-    [Fact]
-    public void Other_contexts_use_Pricing_only_through_its_contracts() =>
-        TypesIn(Monolith)
+    public static TheoryData<string> ModulesWithContracts =>
+        [.. Modules.Where(module => module.Contracts is not null).Select(module => module.Name)];
+
+    [Theory]
+    [MemberData(nameof(ExtractedModules))]
+    public void A_module_depends_on_no_other_context_but_its_contracts(string name)
+    {
+        var module = ModuleNamed(name);
+
+        TypesIn(module.Assemblies)
             .Should()
-            .NotDependOnAny(TypesIn(PricingInternals))
+            .NotDependOnAny(TypesIn([.. InternalsOfAllBut(module), .. Monolith]))
+            .Because("a module sees other contexts only through their contracts")
+            .Check(Architecture);
+    }
+
+    [Theory]
+    [MemberData(nameof(ExtractedModules))]
+    public void Other_contexts_use_a_module_only_through_its_contracts(string name)
+    {
+        var module = ModuleNamed(name);
+
+        TypesIn([.. InternalsOfAllBut(module), .. Monolith])
+            .Should()
+            .NotDependOnAny(TypesIn(module.Internals))
             .Because("modules interact only through their public contracts")
             .Check(Architecture);
+    }
 
-    [Fact]
-    public void Pricing_contracts_carry_only_the_shared_kernel() =>
-        TypesIn([PricingContracts])
+    [Theory]
+    [MemberData(nameof(ModulesWithContracts))]
+    public void Contracts_carry_only_the_shared_kernel(string name)
+    {
+        var module = ModuleNamed(name);
+
+        TypesIn([module.Contracts!])
             .Should()
-            .NotDependOnAny(TypesIn([.. BuildingBlockAssemblies, .. PricingInternals, .. Monolith]))
-            .Because("a contract is all another module may see of Pricing")
+            .NotDependOnAny(
+                TypesIn([
+                    .. BuildingBlockAssemblies,
+                    .. Modules
+                        .Where(other => other != module)
+                        .SelectMany(other => other.Assemblies),
+                    .. module.Internals,
+                    .. Monolith,
+                ])
+            )
+            .Because("a contract is all another context may see of a module")
             .Check(Architecture);
+    }
 
     [Fact]
     public void The_shared_assemblies_depend_on_no_context() =>
         TypesIn([Kernel, .. BuildingBlockAssemblies])
             .Should()
-            .NotDependOnAny(TypesIn([PricingContracts, .. PricingInternals, .. Monolith]))
+            .NotDependOnAny(
+                TypesIn([.. Modules.SelectMany(module => module.Assemblies), .. Monolith])
+            )
             .Because("what every module shares cannot know about any of them")
             .Check(Architecture);
+
+    private static Assembly[] InternalsOfAllBut(Module module) =>
+        [.. Modules.Where(other => other != module).SelectMany(other => other.Internals)];
 
     private static GivenTypesConjunction TypesIn(Assembly[] assemblies) =>
         Types()

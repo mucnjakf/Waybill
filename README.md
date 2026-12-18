@@ -7,7 +7,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 ## Status
 
 - **S0, the monolith:** complete, tagged `s0-final`.
-- **Step 1, S0 to the modular monolith S1:** in progress. Domain events now go through a transactional outbox (Wolverine) instead of being dispatched synchronously. Pricing is the first module extracted, with its own schema; the other contexts follow one at a time.
+- **Step 1, S0 to the modular monolith S1:** in progress. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. Pricing and Tracking are extracted as modules, each with its own schema; the other contexts follow one at a time. The contexts not yet extracted already publish their events as integration events through contracts (`Shipments.Contracts`, `Delivery.Contracts`), so a module never sees their domain events.
 
 ## Contents
 
@@ -29,6 +29,22 @@ Requires the .NET SDK pinned in `global.json`, the Aspire CLI and Docker.
 - **Check formatting:** `dotnet csharpier check .`
 - **Add a migration** to a module's schema: `dotnet ef migrations add <Name> --project <the module's Infrastructure project> --output-dir Persistence/Migrations`. The API migrates the schemas on start, the contexts not yet extracted first, because a module's first migration takes its tables over from their schema.
 - **Regenerate the message handler code** after adding, removing or changing a message handler or the messaging configuration: `dotnet run --project src/Waybill.Api -- codegen write`. Every environment runs this pre-generated code (`src/Waybill.Api/Internal/Generated`), and the API refuses to start if it is missing. The command needs a connection string but no running database, for example `ConnectionStrings__waybill="Host=localhost;Database=codegen;Username=codegen;Password=codegen"`.
+
+## Running a stage
+
+Each stage is a tag on `main`: `s0-final` (the monolith), `s1-final` (the modular monolith) and `s2-final` (microservices), once each is reached. Until a stage is tagged, `main` holds its work in progress, which runs and passes every test after each commit. The feature experiments are branches from these tags (`exp/F<n>-S<m>`).
+
+Check a stage out into a folder of its own with a worktree, so the main checkout stays as it is, and run it from there:
+
+```sh
+git worktree add ../waybill-s0 s0-final
+cd ../waybill-s0
+aspire run
+```
+
+`aspire run` starts the database, the mock providers, the application and the gateway, and opens the Aspire dashboard. To run a stage the way it is measured, start its Docker Compose deployment instead ([`deploy/compose/`](deploy/compose)).
+
+Run one stage at a time: every stage uses the same Compose project name and the same host ports (gateway 5100, mock providers 5300). Remove the folder afterwards with `git worktree remove ../waybill-s0`.
 
 ## License
 

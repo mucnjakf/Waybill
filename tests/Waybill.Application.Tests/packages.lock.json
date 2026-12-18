@@ -142,8 +142,23 @@
       "waybill.application": {
         "type": "Project",
         "dependencies": {
+          "Waybill.BuildingBlocks.Application": "[1.0.0, )",
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
           "Waybill.Domain": "[1.0.0, )",
-          "Waybill.Pricing.Contracts": "[1.0.0, )"
+          "Waybill.Pricing.Contracts": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )"
+        }
+      },
+      "waybill.buildingblocks.application": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.delivery.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
       "waybill.domain": {
@@ -173,6 +188,27 @@
       },
       "waybill.sharedkernel": {
         "type": "Project"
+      },
+      "waybill.shipments.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.tracking.application": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.BuildingBlocks.Application": "[1.0.0, )",
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )",
+          "Waybill.Tracking.Domain": "[1.0.0, )"
+        }
+      },
+      "waybill.tracking.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
       }
     }
   }

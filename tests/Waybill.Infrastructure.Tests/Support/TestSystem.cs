@@ -5,6 +5,8 @@ using Waybill.Application;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure;
 using Waybill.Pricing.Infrastructure.Persistence;
+using Waybill.Tracking.Infrastructure;
+using Waybill.Tracking.Infrastructure.Persistence;
 using Wolverine;
 using Wolverine.Tracking;
 
@@ -53,6 +55,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         builder.Services.AddApplication();
         builder.Services.AddInfrastructure(builder.Configuration, typeof(TestSystem).Assembly);
         builder.Services.AddPricingModule(builder.Configuration);
+        builder.Services.AddTrackingModule(builder.Configuration);
         builder.Services.AddWolverineRuntimeCompilation();
         configure?.Invoke(builder.Services);
         builder.ConfigureContainer(
@@ -115,6 +118,13 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
     {
         await using var scope = host.Services.CreateAsyncScope();
         return await query(scope.ServiceProvider.GetRequiredService<PricingDbContext>());
+    }
+
+    /// <summary>Reads Tracking's schema with a fresh context.</summary>
+    public async Task<T> QueryTrackingAsync<T>(Func<TrackingDbContext, Task<T>> query)
+    {
+        await using var scope = host.Services.CreateAsyncScope();
+        return await query(scope.ServiceProvider.GetRequiredService<TrackingDbContext>());
     }
 
     public async ValueTask DisposeAsync()

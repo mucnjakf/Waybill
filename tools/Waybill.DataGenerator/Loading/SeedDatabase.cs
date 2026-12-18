@@ -5,6 +5,7 @@ using Waybill.DataGenerator.Rows;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Pricing.Domain;
 using Waybill.Pricing.Infrastructure.Persistence;
+using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
 
@@ -33,6 +34,17 @@ internal static class SeedDatabase
         );
         await dbContext.Database.MigrateAsync(cancellationToken);
         await pricing.Database.MigrateAsync(cancellationToken);
+        await using (
+            var tracking = new TrackingDbContext(
+                TrackingDatabase
+                    .Configure(new DbContextOptionsBuilder<TrackingDbContext>(), connectionString)
+                    .Options
+            )
+        )
+        {
+            await tracking.Database.MigrateAsync(cancellationToken);
+        }
+
         await EnsureEmptyAsync(dbContext, pricing, cancellationToken);
 
         await using (

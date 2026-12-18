@@ -5,9 +5,9 @@ using Wolverine.EntityFrameworkCore;
 namespace Waybill.Infrastructure.Persistence;
 
 /// <summary>
-/// Saves through the request's <see cref="WaybillDbContext"/> and publishes the domain events of the
-/// tracked aggregates through the transactional outbox: the events are stored in the transaction of
-/// the change and delivered once it is committed.
+/// Saves through the request's <see cref="WaybillDbContext"/> and publishes the integration events of
+/// the tracked aggregates' domain events (<see cref="IntegrationEvents"/>) through the transactional
+/// outbox: the events are stored in the transaction of the change and delivered once it is committed.
 /// </summary>
 public sealed class EfUnitOfWork(IDbContextOutbox<WaybillDbContext> outbox) : IUnitOfWork
 {
@@ -41,15 +41,18 @@ public sealed class EfUnitOfWork(IDbContextOutbox<WaybillDbContext> outbox) : IU
     }
 
     /// <summary>
-    /// Takes the events off the tracked aggregates, stores them in the outbox, saves the changes and
-    /// commits the transaction, which the outbox opens if none is open; then hands the events over
-    /// for delivery.
+    /// Takes the domain events off the tracked aggregates, stores their integration events in the
+    /// outbox, saves the changes and commits the transaction, which the outbox opens if none is open;
+    /// then hands the events over for delivery.
     /// </summary>
     internal async Task CommitAsync(CancellationToken cancellationToken)
     {
         foreach (var domainEvent in TakeDomainEvents())
         {
-            await outbox.PublishAsync(domainEvent);
+            if (IntegrationEvents.From(domainEvent) is { } integrationEvent)
+            {
+                await outbox.PublishAsync(integrationEvent);
+            }
         }
 
         await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);

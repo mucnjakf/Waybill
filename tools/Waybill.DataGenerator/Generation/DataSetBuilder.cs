@@ -4,7 +4,7 @@ using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
-using Waybill.Domain.Tracking;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.DataGenerator.Generation;
 
@@ -63,7 +63,7 @@ public sealed class DataSetBuilder(DataSetRandom random)
         {
             steps.Track(
                 TrackingEventType.PickedUp,
-                TrackingDescriptions.PickedUp(booking.Courier),
+                TrackingDescriptions.PickedUp(booking.Courier.Value),
                 pickedUpAt
             );
             capturedAt = pickedUpAt + random.Milliseconds(20, 120);

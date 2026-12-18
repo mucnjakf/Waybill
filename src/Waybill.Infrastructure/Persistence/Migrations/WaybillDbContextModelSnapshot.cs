@@ -17,7 +17,7 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218114232_HandOverTariffsToPricing";
+    public override string LastMigrationId => "20261218122007_HandOverTrackingEventsToTracking";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -443,47 +443,6 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("shipments", "waybill");
             });
 
-        modelBuilder.Entity("Waybill.Domain.Tracking.TrackingEvent", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<string>("Description")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("description");
-
-                b.Property<DateTimeOffset>("OccurredAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("occurred_at");
-
-                b.Property<Guid>("ShipmentId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("shipment_id");
-
-                b.Property<string>("TrackingNumber")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("tracking_number");
-
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("type");
-
-                b.HasKey("Id")
-                    .HasName("pk_tracking_events");
-
-                b.HasIndex("ShipmentId")
-                    .HasDatabaseName("ix_tracking_events_shipment_id");
-
-                b.HasIndex("TrackingNumber", "OccurredAt")
-                    .HasDatabaseName("ix_tracking_events_tracking_number_occurred_at");
-
-                b.ToTable("tracking_events", "waybill");
-            });
-
         modelBuilder.Entity("Waybill.Domain.Billing.Payment", b =>
             {
                 b.HasOne("Waybill.Domain.Shipments.Shipment", null)
@@ -519,16 +478,6 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("fk_notifications_shipments_shipment_id");
-            });
-
-        modelBuilder.Entity("Waybill.Domain.Tracking.TrackingEvent", b =>
-            {
-                b.HasOne("Waybill.Domain.Shipments.Shipment", null)
-                    .WithMany()
-                    .HasForeignKey("ShipmentId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("fk_tracking_events_shipments_shipment_id");
             });
 #pragma warning restore 612, 618
     }

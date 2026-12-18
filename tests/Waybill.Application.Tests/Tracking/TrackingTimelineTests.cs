@@ -1,10 +1,9 @@
 using Waybill.Application.Tests.Support;
-using Waybill.Application.Tracking;
-using Waybill.Domain.Delivery;
-using Waybill.Domain.Delivery.Events;
-using Waybill.Domain.Shipments.Events;
-using Waybill.Domain.Tracking;
+using Waybill.Delivery.Contracts;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Contracts;
+using Waybill.Tracking.Application;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.Application.Tests.Tracking;
 
@@ -24,12 +23,7 @@ public sealed class TrackingTimelineTests
             CancellationToken.None
         );
         await updater.HandleAsync(
-            new ParcelPickedUp(
-                shipmentId,
-                trackingNumber,
-                CourierId.From("C11-2"),
-                TestData.Now.AddHours(1)
-            ),
+            new ParcelPickedUp(shipmentId, trackingNumber, "C11-2", TestData.Now.AddHours(1)),
             CancellationToken.None
         );
         await updater.HandleAsync(
@@ -64,7 +58,7 @@ public sealed class TrackingTimelineTests
             );
         timeline.Events[1].Description.Should().Contain("C11-2");
         timeline.Events[2].Description.Should().Be("Delivery attempt 1 failed: Nobody at home");
-        _scenario.UnitOfWork.Saves.Should().Be(4);
+        _scenario.TrackingEvents.All.Should().HaveCount(4);
     }
 
     [Fact]

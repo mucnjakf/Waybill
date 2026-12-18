@@ -717,8 +717,17 @@
       "waybill.application": {
         "type": "Project",
         "dependencies": {
+          "Waybill.BuildingBlocks.Application": "[1.0.0, )",
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
           "Waybill.Domain": "[1.0.0, )",
-          "Waybill.Pricing.Contracts": "[1.0.0, )"
+          "Waybill.Pricing.Contracts": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )"
+        }
+      },
+      "waybill.buildingblocks.application": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
       "waybill.buildingblocks.infrastructure": {
@@ -726,6 +735,13 @@
         "dependencies": {
           "EFCore.NamingConventions": "[11.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
+          "Waybill.SharedKernel": "[1.0.0, )",
+          "WolverineFx": "[7.2.0, )"
+        }
+      },
+      "waybill.delivery.contracts": {
+        "type": "Project",
+        "dependencies": {
           "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
@@ -782,6 +798,36 @@
       },
       "waybill.sharedkernel": {
         "type": "Project"
+      },
+      "waybill.shipments.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.tracking.application": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.BuildingBlocks.Application": "[1.0.0, )",
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )",
+          "Waybill.Tracking.Domain": "[1.0.0, )"
+        }
+      },
+      "waybill.tracking.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.tracking.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.1, )",
+          "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "Waybill.Tracking.Application": "[1.0.0, )",
+          "WolverineFx": "[7.2.0, )"
+        }
       },
       "EFCore.NamingConventions": {
         "type": "CentralTransitive",

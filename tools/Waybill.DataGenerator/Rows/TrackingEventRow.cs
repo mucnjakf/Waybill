@@ -1,4 +1,4 @@
-using Waybill.Domain.Tracking;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.DataGenerator.Rows;
 

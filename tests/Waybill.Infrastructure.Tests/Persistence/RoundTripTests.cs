@@ -3,10 +3,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
-using Waybill.Domain.Tracking;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.SharedKernel;
+using Waybill.Tracking.Application;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.Infrastructure.Tests.Persistence;
 
@@ -79,18 +80,11 @@ public sealed class RoundTripTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Payments_tracking_events_and_notifications_read_back()
+    public async Task Payments_and_notifications_read_back()
     {
         await using var system = await TestSystem.StartAsync(postgres);
         var shipment = TestData.ShipmentWithTwoParcels();
         var payment = Payment.Authorized(shipment.Id, shipment.Price, "AUTH-1", TestData.Now);
-        var trackingEvent = TrackingEvent.Record(
-            shipment.TrackingNumber,
-            shipment.Id,
-            TrackingEventType.Booked,
-            "The shipment was booked.",
-            TestData.Now
-        );
         var notification = Notification.Failed(
             shipment.Id,
             NotificationChannel.Sms,
@@ -104,19 +98,38 @@ public sealed class RoundTripTests(PostgresFixture postgres)
         {
             db.Shipments.Add(shipment);
             db.Payments.Add(payment);
-            db.TrackingEvents.Add(trackingEvent);
             db.Notifications.Add(notification);
         });
 
         (await system.QueryAsync(db => db.Payments.SingleAsync()))
             .Should()
             .BeEquivalentTo(payment, options => options.Excluding(p => p.DomainEvents));
-        (await system.QueryAsync(db => db.TrackingEvents.SingleAsync()))
-            .Should()
-            .BeEquivalentTo(trackingEvent);
         (await system.QueryAsync(db => db.Notifications.SingleAsync()))
             .Should()
             .BeEquivalentTo(notification);
+    }
+
+    [Fact]
+    public async Task Tracking_events_read_back()
+    {
+        await using var system = await TestSystem.StartAsync(postgres);
+        var trackingEvent = TrackingEvent.Record(
+            TrackingNumber.New(),
+            ShipmentId.New(TestData.Now),
+            TrackingEventType.Booked,
+            "The shipment was booked.",
+            TestData.Now
+        );
+
+        await system.InScopeAsync(provider =>
+            provider
+                .GetRequiredService<ITrackingEventRepository>()
+                .AddAsync(trackingEvent, CancellationToken.None)
+        );
+
+        (await system.QueryTrackingAsync(db => db.TrackingEvents.SingleAsync()))
+            .Should()
+            .BeEquivalentTo(trackingEvent);
     }
 
     [Fact]

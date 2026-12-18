@@ -4,9 +4,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Waybill.Application.Common;
 using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
-using Waybill.Application.Tracking;
-using Waybill.Domain.Shipments.Events;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.Shipments.Contracts;
+using Waybill.Tracking.Application;
 
 namespace Waybill.Infrastructure.Tests.Messaging;
 

@@ -4,7 +4,6 @@ using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
-using Waybill.Domain.Tracking;
 
 namespace Waybill.Infrastructure.Persistence;
 
@@ -24,8 +23,6 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     public DbSet<DeliveryJob> DeliveryJobs => Set<DeliveryJob>();
 
     public DbSet<PickupSlot> PickupSlots => Set<PickupSlot>();
-
-    public DbSet<TrackingEvent> TrackingEvents => Set<TrackingEvent>();
 
     public DbSet<Notification> Notifications => Set<Notification>();
 

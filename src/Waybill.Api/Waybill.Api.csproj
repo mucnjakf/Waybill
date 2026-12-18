@@ -3,6 +3,8 @@
     <ProjectReference Include="..\BuildingBlocks\Waybill.BuildingBlocks.Api\Waybill.BuildingBlocks.Api.csproj" />
     <ProjectReference Include="..\Modules\Pricing\Waybill.Pricing.Api\Waybill.Pricing.Api.csproj" />
     <ProjectReference Include="..\Modules\Pricing\Waybill.Pricing.Infrastructure\Waybill.Pricing.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Tracking\Waybill.Tracking.Api\Waybill.Tracking.Api.csproj" />
+    <ProjectReference Include="..\Modules\Tracking\Waybill.Tracking.Infrastructure\Waybill.Tracking.Infrastructure.csproj" />
     <ProjectReference Include="..\Waybill.Application\Waybill.Application.csproj" />
     <ProjectReference Include="..\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
     <ProjectReference Include="..\Waybill.ServiceDefaults\Waybill.ServiceDefaults.csproj" />

@@ -1,6 +1,6 @@
-using Waybill.Application.Tracking;
-using Waybill.Domain.Tracking;
 using Waybill.SharedKernel;
+using Waybill.Tracking.Application;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.Application.Tests.Fakes;
 
@@ -18,5 +18,9 @@ internal sealed class InMemoryTrackingEvents : ITrackingEventRepository
             .. _events.Where(e => e.TrackingNumber == trackingNumber).OrderBy(e => e.OccurredAt),
         ]);
 
-    public void Add(TrackingEvent trackingEvent) => _events.Add(trackingEvent);
+    public Task AddAsync(TrackingEvent trackingEvent, CancellationToken cancellationToken)
+    {
+        _events.Add(trackingEvent);
+        return Task.CompletedTask;
+    }
 }

@@ -141,6 +141,12 @@
       },
       "waybill.sharedkernel": {
         "type": "Project"
+      },
+      "waybill.tracking.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
       }
     }
   }

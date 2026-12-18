@@ -488,7 +488,7 @@ partial class _20261217200652_InitialSchema
                 b.ToTable("shipments", "waybill");
             });
 
-        modelBuilder.Entity("Waybill.Domain.Tracking.TrackingEvent", b =>
+        modelBuilder.Entity("Waybill.Tracking.Domain.TrackingEvent", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid")
@@ -566,7 +566,7 @@ partial class _20261217200652_InitialSchema
                     .HasConstraintName("fk_notifications_shipments_shipment_id");
             });
 
-        modelBuilder.Entity("Waybill.Domain.Tracking.TrackingEvent", b =>
+        modelBuilder.Entity("Waybill.Tracking.Domain.TrackingEvent", b =>
             {
                 b.HasOne("Waybill.Domain.Shipments.Shipment", null)
                     .WithMany()

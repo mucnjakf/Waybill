@@ -5,6 +5,7 @@ using Waybill.Domain.Delivery;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.SharedKernel;
+using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Tests;
 
@@ -28,9 +29,6 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         (await dbContext.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
         (await dbContext.Payments.ToListAsync(Cancellation)).Should().HaveCount(400);
         (await dbContext.DeliveryJobs.ToListAsync(Cancellation)).Should().HaveCount(400);
-        (await dbContext.TrackingEvents.ToListAsync(Cancellation))
-            .Should()
-            .HaveSameCount(dataSet.TrackingEvents);
         (await dbContext.Notifications.ToListAsync(Cancellation))
             .Should()
             .HaveSameCount(dataSet.Notifications);
@@ -40,6 +38,10 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             .Be(dataSet.PickupSlots.Sum(s => s.Reserved));
         await using var pricing = OpenPricing(connectionString);
         (await pricing.Tariffs.CountAsync(Cancellation)).Should().Be(60);
+        await using var tracking = OpenTracking(connectionString);
+        (await tracking.TrackingEvents.ToListAsync(Cancellation))
+            .Should()
+            .HaveSameCount(dataSet.TrackingEvents);
     }
 
     [Fact]
@@ -112,6 +114,13 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         new(
             PricingDatabase
                 .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
+                .Options
+        );
+
+    private static TrackingDbContext OpenTracking(string connectionString) =>
+        new(
+            TrackingDatabase
+                .Configure(new DbContextOptionsBuilder<TrackingDbContext>(), connectionString)
                 .Options
         );
 }

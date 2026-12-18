@@ -3,11 +3,11 @@ using Waybill.Api.Delivery;
 using Waybill.Api.Notifications;
 using Waybill.Api.Shipments;
 using Waybill.Api.Tests.Support;
-using Waybill.Api.Tracking;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
-using Waybill.Domain.Tracking;
+using Waybill.Tracking.Api;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.Api.Tests;
 

@@ -10,16 +10,29 @@
     <Project Path="src/Waybill.SharedKernel/Waybill.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Application/Waybill.BuildingBlocks.Application.csproj" />
     <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Api/Waybill.BuildingBlocks.Api.csproj" />
     <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Infrastructure/Waybill.BuildingBlocks.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Delivery/">
+    <Project Path="src/Modules/Delivery/Waybill.Delivery.Contracts/Waybill.Delivery.Contracts.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Pricing/">
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Api/Waybill.Pricing.Api.csproj" />
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Application/Waybill.Pricing.Application.csproj" />
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Contracts/Waybill.Pricing.Contracts.csproj" />
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Domain/Waybill.Pricing.Domain.csproj" />
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Infrastructure/Waybill.Pricing.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Shipments/">
+    <Project Path="src/Modules/Shipments/Waybill.Shipments.Contracts/Waybill.Shipments.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Tracking/">
+    <Project Path="src/Modules/Tracking/Waybill.Tracking.Api/Waybill.Tracking.Api.csproj" />
+    <Project Path="src/Modules/Tracking/Waybill.Tracking.Application/Waybill.Tracking.Application.csproj" />
+    <Project Path="src/Modules/Tracking/Waybill.Tracking.Domain/Waybill.Tracking.Domain.csproj" />
+    <Project Path="src/Modules/Tracking/Waybill.Tracking.Infrastructure/Waybill.Tracking.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Waybill.AcceptanceTests/Waybill.AcceptanceTests.csproj" />

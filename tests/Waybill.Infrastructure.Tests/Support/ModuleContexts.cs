@@ -1,0 +1,31 @@
+using Microsoft.EntityFrameworkCore;
+using Waybill.Infrastructure.Persistence;
+using Waybill.Pricing.Infrastructure.Persistence;
+using Waybill.Tracking.Infrastructure.Persistence;
+
+namespace Waybill.Infrastructure.Tests.Support;
+
+/// <summary>Each context on its own, outside a host, as the API configures it.</summary>
+internal static class ModuleContexts
+{
+    public static WaybillDbContext Monolith(string connectionString) =>
+        new(
+            WaybillDatabase
+                .Configure(new DbContextOptionsBuilder<WaybillDbContext>(), connectionString)
+                .Options
+        );
+
+    public static PricingDbContext Pricing(string connectionString) =>
+        new(
+            PricingDatabase
+                .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
+                .Options
+        );
+
+    public static TrackingDbContext Tracking(string connectionString) =>
+        new(
+            TrackingDatabase
+                .Configure(new DbContextOptionsBuilder<TrackingDbContext>(), connectionString)
+                .Options
+        );
+}

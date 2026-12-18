@@ -5,8 +5,8 @@ using Waybill.Application.Common;
 using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Domain.Shipments.Events;
-using Waybill.Domain.Tracking;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.Infrastructure.Tests.Persistence;
 
@@ -80,7 +80,7 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
 
         session.Executed.Envelopes().Should().BeEmpty();
         (await system.QueryAsync(db => db.Shipments.CountAsync())).Should().Be(0);
-        (await system.QueryAsync(db => db.TrackingEvents.CountAsync())).Should().Be(0);
+        (await system.QueryTrackingAsync(db => db.TrackingEvents.CountAsync())).Should().Be(0);
     }
 
     private Task<TestSystem> StartAsync() =>
@@ -91,5 +91,5 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
         );
 
     private static Task<List<TrackingEventType>> TimelineAsync(TestSystem system) =>
-        system.QueryAsync(db => db.TrackingEvents.Select(e => e.Type).ToListAsync());
+        system.QueryTrackingAsync(db => db.TrackingEvents.Select(e => e.Type).ToListAsync());
 }

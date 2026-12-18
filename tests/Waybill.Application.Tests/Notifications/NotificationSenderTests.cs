@@ -1,8 +1,8 @@
 using Waybill.Application.Common.Providers;
 using Waybill.Application.Tests.Support;
-using Waybill.Domain.Delivery.Events;
+using Waybill.Delivery.Contracts;
 using Waybill.Domain.Notifications;
-using Waybill.Domain.Shipments.Events;
+using Waybill.Shipments.Contracts;
 
 namespace Waybill.Application.Tests.Notifications;
 

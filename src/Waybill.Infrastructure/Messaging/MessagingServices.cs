@@ -4,9 +4,9 @@ using JasperFx;
 using JasperFx.CodeGeneration.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Waybill.BuildingBlocks.Infrastructure.Messaging;
 using Waybill.SharedKernel;
 using Wolverine;
-using Wolverine.Configuration;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.ErrorHandling;
 using Wolverine.Postgresql;
@@ -14,8 +14,8 @@ using Wolverine.Postgresql;
 namespace Waybill.Infrastructure.Messaging;
 
 /// <summary>
-/// In-process messaging on Wolverine. Domain events are stored in a transactional outbox together with
-/// the change that raised them, and delivered after the commit to one durable local queue per
+/// In-process messaging on Wolverine. Integration events are stored in a transactional outbox together
+/// with the change that raised them, and delivered after the commit to one durable local queue per
 /// consuming context. Within a queue, the events of one shipment are handled one at a time, in order;
 /// different shipments are handled in parallel.
 /// </summary>
@@ -23,9 +23,6 @@ internal static class MessagingServices
 {
     /// <summary>The database schema of the message store (outbox, inbox and dead letters).</summary>
     public const string Schema = "wolverine";
-
-    /// <summary>How many events of different shipments a queue handles at the same time.</summary>
-    private const PartitionSlots ParallelShipmentsPerQueue = PartitionSlots.Five;
 
     /// <summary>
     /// The waits before retrying an event whose handler lost an optimistic concurrency race with
@@ -66,18 +63,14 @@ internal static class MessagingServices
         // through factories, which the generated handler code resolves from the container.
         options.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
 
-        options.MessagePartitioning.ByMessage<IDomainEvent>(domainEvent =>
-            domainEvent.ShipmentId.ToString()
+        options.MessagePartitioning.ByMessage<IIntegrationEvent>(integrationEvent =>
+            integrationEvent.ShipmentId.ToString()
         );
 
         options.Discovery.DisableConventionalDiscovery();
         foreach (var consumer in EventConsumers.All)
         {
-            options.Discovery.IncludeType(consumer.Handler);
-            options
-                .LocalQueue(consumer.Queue)
-                .AddStickyHandler(consumer.Handler)
-                .PartitionProcessingByGroupId(ParallelShipmentsPerQueue);
+            options.AddEventConsumer(consumer);
         }
 
         options

@@ -1,6 +1,5 @@
 using Waybill.Application.Tests.Support;
-using Waybill.Domain.Delivery;
-using Waybill.Domain.Delivery.Events;
+using Waybill.Delivery.Contracts;
 using Waybill.Domain.Shipments;
 
 namespace Waybill.Application.Tests.Shipments;
@@ -18,12 +17,7 @@ public sealed class ShipmentProgressTests
         var progress = _scenario.ShipmentProgress();
 
         await progress.HandleAsync(
-            new ParcelPickedUp(
-                shipment.Id,
-                shipment.TrackingNumber,
-                CourierId.From("C11-1"),
-                pickedUpAt
-            ),
+            new ParcelPickedUp(shipment.Id, shipment.TrackingNumber, "C11-1", pickedUpAt),
             CancellationToken.None
         );
         shipment.Status.Should().Be(ShipmentStatus.PickedUp);

@@ -1,6 +1,6 @@
 using Waybill.Application.Common;
-using Waybill.Application.Common.Events;
-using Waybill.Domain.Delivery.Events;
+using Waybill.BuildingBlocks.Application;
+using Waybill.Delivery.Contracts;
 using Waybill.Domain.Shipments;
 using Waybill.SharedKernel;
 
@@ -8,20 +8,26 @@ namespace Waybill.Application.Shipments;
 
 /// <summary>Keeps the shipment's status in step with the physical delivery.</summary>
 public sealed class ShipmentProgress(IShipmentRepository shipments, IUnitOfWork unitOfWork)
-    : IDomainEventHandler<ParcelPickedUp>,
-        IDomainEventHandler<ParcelDelivered>
+    : IIntegrationEventHandler<ParcelPickedUp>,
+        IIntegrationEventHandler<ParcelDelivered>
 {
-    public async Task HandleAsync(ParcelPickedUp domainEvent, CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        ParcelPickedUp integrationEvent,
+        CancellationToken cancellationToken
+    )
     {
-        var shipment = await ExistingAsync(domainEvent.ShipmentId, cancellationToken);
-        shipment.MarkPickedUp(domainEvent.OccurredAt);
+        var shipment = await ExistingAsync(integrationEvent.ShipmentId, cancellationToken);
+        shipment.MarkPickedUp(integrationEvent.OccurredAt);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task HandleAsync(ParcelDelivered domainEvent, CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        ParcelDelivered integrationEvent,
+        CancellationToken cancellationToken
+    )
     {
-        var shipment = await ExistingAsync(domainEvent.ShipmentId, cancellationToken);
-        shipment.MarkDelivered(domainEvent.OccurredAt);
+        var shipment = await ExistingAsync(integrationEvent.ShipmentId, cancellationToken);
+        shipment.MarkDelivered(integrationEvent.OccurredAt);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 

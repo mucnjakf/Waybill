@@ -20,8 +20,8 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
     public void Each_context_maps_only_its_own_schema()
     {
         const string unused = "Host=localhost;Database=unused";
-        using var pricing = OpenPricing(unused);
-        using var monolith = OpenMonolith(unused);
+        using var pricing = ModuleContexts.Pricing(unused);
+        using var monolith = ModuleContexts.Monolith(unused);
 
         pricing
             .Model.GetEntityTypes()
@@ -53,7 +53,7 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
     public async Task A_monolith_database_hands_its_tariffs_over_with_their_rows()
     {
         var connectionString = postgres.NewDatabase();
-        await using (var monolith = OpenMonolith(connectionString))
+        await using (var monolith = ModuleContexts.Monolith(connectionString))
         {
             await monolith.Database.MigrateAsync(MonolithSchemaMigration, Cancellation);
             await monolith.Database.ExecuteSqlRawAsync(
@@ -83,7 +83,7 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
         await using (await TestSystem.StartAsync(postgres, connectionString: handedOver)) { }
 
         var created = postgres.NewDatabase();
-        await using (var pricing = OpenPricing(created))
+        await using (var pricing = ModuleContexts.Pricing(created))
         {
             await pricing.Database.MigrateAsync(Cancellation);
         }
@@ -94,56 +94,14 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
             .Equal(await DescribeTariffTableAsync(handedOver));
     }
 
-    private static async Task<List<string>> TariffTablesAsync(string connectionString)
-    {
-        await using var pricing = OpenPricing(connectionString);
-        return await pricing
-            .Database.SqlQueryRaw<string>(
-                """
-                SELECT table_schema || '.' || table_name
-                FROM information_schema.tables
-                WHERE table_name = 'tariffs'
-                ORDER BY 1
-                """
-            )
-            .ToListAsync(Cancellation);
-    }
+    private static Task<List<string>> TariffTablesAsync(string connectionString) =>
+        SchemaInspector.TablesNamedAsync(connectionString, "tariffs", Cancellation);
 
-    /// <summary>The columns, in order, and the constraints of Pricing's tariff table.</summary>
-    private static async Task<List<string>> DescribeTariffTableAsync(string connectionString)
-    {
-        await using var pricing = OpenPricing(connectionString);
-        return await pricing
-            .Database.SqlQueryRaw<string>(
-                """
-                SELECT description FROM (
-                    SELECT 1 AS part, ordinal_position AS position,
-                        concat_ws(' ', column_name, data_type, numeric_precision, numeric_scale, is_nullable)
-                            AS description
-                    FROM information_schema.columns
-                    WHERE table_schema = 'pricing' AND table_name = 'tariffs'
-                    UNION ALL
-                    SELECT 2, 0, conname || ' ' || pg_get_constraintdef(oid)
-                    FROM pg_constraint
-                    WHERE conrelid = 'pricing.tariffs'::regclass
-                ) AS definition
-                ORDER BY part, position, description
-                """
-            )
-            .ToListAsync(Cancellation);
-    }
-
-    private static WaybillDbContext OpenMonolith(string connectionString) =>
-        new(
-            WaybillDatabase
-                .Configure(new DbContextOptionsBuilder<WaybillDbContext>(), connectionString)
-                .Options
-        );
-
-    private static PricingDbContext OpenPricing(string connectionString) =>
-        new(
-            PricingDatabase
-                .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
-                .Options
+    private static Task<List<string>> DescribeTariffTableAsync(string connectionString) =>
+        SchemaInspector.DescribeTableAsync(
+            connectionString,
+            PricingDbContext.Schema,
+            "tariffs",
+            Cancellation
         );
 }

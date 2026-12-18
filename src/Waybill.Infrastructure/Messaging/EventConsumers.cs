@@ -1,13 +1,13 @@
 using Waybill.Application.Billing;
 using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
-using Waybill.Application.Tracking;
+using Waybill.BuildingBlocks.Infrastructure.Messaging;
 
 namespace Waybill.Infrastructure.Messaging;
 
 /// <summary>
-/// The contexts that consume domain events, one queue each. A test checks that every event handler of
-/// the application is listed here exactly once.
+/// The contexts not yet extracted that consume integration events, one queue each. A test checks that
+/// every event handler of the application and of the modules is a consumer exactly once.
 /// </summary>
 internal static class EventConsumers
 {
@@ -15,7 +15,6 @@ internal static class EventConsumers
     [
         new("shipments", typeof(ShipmentProgress)),
         new("billing", typeof(PaymentSettlement)),
-        new("tracking", typeof(TrackingTimelineUpdater)),
         new("notifications", typeof(NotificationSender)),
     ];
 }

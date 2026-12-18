@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Logging;
 using Waybill.Application.Common;
-using Waybill.Application.Common.Events;
 using Waybill.Application.Common.Providers;
+using Waybill.BuildingBlocks.Application;
+using Waybill.Delivery.Contracts;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Delivery.Events;
-using Waybill.Domain.Shipments.Events;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Contracts;
 
 namespace Waybill.Application.Billing;
 
@@ -21,11 +21,14 @@ public sealed partial class PaymentSettlement(
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider,
     ILogger<PaymentSettlement> logger
-) : IDomainEventHandler<ParcelPickedUp>, IDomainEventHandler<ShipmentCancelled>
+) : IIntegrationEventHandler<ParcelPickedUp>, IIntegrationEventHandler<ShipmentCancelled>
 {
-    public async Task HandleAsync(ParcelPickedUp domainEvent, CancellationToken cancellationToken)
+    public async Task HandleAsync(
+        ParcelPickedUp integrationEvent,
+        CancellationToken cancellationToken
+    )
     {
-        var payment = await AuthorizedPaymentAsync(domainEvent.ShipmentId, cancellationToken);
+        var payment = await AuthorizedPaymentAsync(integrationEvent.ShipmentId, cancellationToken);
         var capture = await paymentProvider.CaptureAsync(
             payment.ProviderReference!,
             payment.Amount,
@@ -41,11 +44,11 @@ public sealed partial class PaymentSettlement(
     }
 
     public async Task HandleAsync(
-        ShipmentCancelled domainEvent,
+        ShipmentCancelled integrationEvent,
         CancellationToken cancellationToken
     )
     {
-        var payment = await AuthorizedPaymentAsync(domainEvent.ShipmentId, cancellationToken);
+        var payment = await AuthorizedPaymentAsync(integrationEvent.ShipmentId, cancellationToken);
         await paymentAuthorizer.VoidAsync(payment, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }

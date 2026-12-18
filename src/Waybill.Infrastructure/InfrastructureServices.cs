@@ -10,7 +10,6 @@ using Waybill.Application.Common;
 using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
-using Waybill.Application.Tracking;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Modules;
@@ -88,7 +87,6 @@ public static class InfrastructureServices
             services.AddScoped<IPaymentRepository, PaymentRepository>();
             services.AddScoped<IDeliveryJobRepository, DeliveryJobRepository>();
             services.AddScoped<IPickupSlotRepository, PickupSlotRepository>();
-            services.AddScoped<ITrackingEventRepository, TrackingEventRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
         }
 

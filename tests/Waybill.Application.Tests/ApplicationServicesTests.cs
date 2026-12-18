@@ -3,12 +3,12 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Waybill.Application.Billing;
 using Waybill.Application.Common;
-using Waybill.Application.Common.Events;
 using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
-using Waybill.Application.Tracking;
+using Waybill.BuildingBlocks.Application;
+using Waybill.Tracking.Application;
 
 namespace Waybill.Application.Tests;
 
@@ -16,14 +16,14 @@ public sealed class ApplicationServicesTests
 {
     public static TheoryData<Type, Type> HandledEvents =>
         [
-            .. typeof(ApplicationServices)
-                .Assembly.GetTypes()
+            .. new[] { typeof(ApplicationServices).Assembly, typeof(TrackingApplication).Assembly }
+                .SelectMany(assembly => assembly.GetTypes())
                 .Where(type => type is { IsClass: true, IsAbstract: false })
                 .SelectMany(type =>
                     type.GetInterfaces()
                         .Where(i =>
                             i.IsGenericType
-                            && i.GetGenericTypeDefinition() == typeof(IDomainEventHandler<>)
+                            && i.GetGenericTypeDefinition() == typeof(IIntegrationEventHandler<>)
                         )
                         .Select(i => (type, i))
                 ),
@@ -49,13 +49,14 @@ public sealed class ApplicationServicesTests
     {
         var services = new ServiceCollection();
         services.AddApplication();
+        services.AddTrackingApplication();
+        services.AddScoped<ITrackingEventRepository, InMemoryTrackingEvents>();
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddScoped<IShipmentRepository, InMemoryShipments>();
         services.AddScoped<IPaymentRepository, InMemoryPayments>();
         services.AddScoped<IDeliveryJobRepository, InMemoryDeliveryJobs>();
         services.AddScoped<IPickupSlotRepository, InMemoryPickupSlots>();
         services.AddScoped<IPricing, InProcessPricing>();
-        services.AddScoped<ITrackingEventRepository, InMemoryTrackingEvents>();
         services.AddScoped<INotificationRepository, InMemoryNotifications>();
         services.AddScoped<IPaymentProvider, FakePaymentProvider>();
         services.AddScoped<INotificationProvider, FakeNotificationProvider>();

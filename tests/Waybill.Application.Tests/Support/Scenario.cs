@@ -5,9 +5,9 @@ using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
-using Waybill.Application.Tracking;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
+using Waybill.Tracking.Application;
 
 namespace Waybill.Application.Tests.Support;
 
@@ -62,7 +62,7 @@ internal sealed class Scenario
 
     public ShipmentProgress ShipmentProgress() => new(Shipments, UnitOfWork);
 
-    public TrackingTimelineUpdater TrackingTimelineUpdater() => new(TrackingEvents, UnitOfWork);
+    public TrackingTimelineUpdater TrackingTimelineUpdater() => new(TrackingEvents);
 
     public NotificationSender NotificationSender() =>
         new(Shipments, Notifications, NotificationProvider, UnitOfWork, Clock);

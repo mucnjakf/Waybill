@@ -1,14 +1,20 @@
 using System.Text.Json;
 using Waybill.Application;
-using Waybill.Application.Common.Events;
+using Waybill.Application.Common;
+using Waybill.BuildingBlocks.Application;
+using Waybill.BuildingBlocks.Infrastructure.Messaging;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Billing.Events;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Delivery.Events;
-using Waybill.Domain.Shipments.Events;
 using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.SharedKernel;
+using Waybill.Tracking.Application;
+using Waybill.Tracking.Infrastructure;
+using DeliveryContracts = Waybill.Delivery.Contracts;
+using DeliveryEvents = Waybill.Domain.Delivery.Events;
+using ShipmentsContracts = Waybill.Shipments.Contracts;
+using ShipmentsEvents = Waybill.Domain.Shipments.Events;
 
 namespace Waybill.Infrastructure.Tests.Messaging;
 
@@ -18,77 +24,181 @@ public sealed class MessagingConfigurationTests
 
     private static readonly TrackingNumber Tracking = TrackingNumber.New();
 
-    /// <summary>One event of every type, with every field set.</summary>
-    public static TheoryData<IDomainEvent> Events =>
+    private static readonly CourierId Courier = CourierId.For(TestData.SenderArea, 1);
+
+    /// <summary>One integration event of every type, with every field set.</summary>
+    public static TheoryData<IIntegrationEvent> IntegrationEventSamples =>
         [
-            new ShipmentConfirmed(Shipment, Tracking, TestData.Now),
-            new ShipmentRejected(Shipment, Tracking, "The pickup slot is full.", TestData.Now),
-            new ShipmentCancelled(Shipment, Tracking, TestData.Now),
-            new PaymentCaptured(
-                PaymentId.New(TestData.Now),
-                Shipment,
-                Money.Eur(12.34m),
-                TestData.Now
-            ),
-            new PaymentVoided(PaymentId.New(TestData.Now), Shipment, TestData.Now),
-            new ParcelPickedUp(
+            new ShipmentsContracts.ShipmentConfirmed(Shipment, Tracking, TestData.Now),
+            new ShipmentsContracts.ShipmentCancelled(Shipment, Tracking, TestData.Now),
+            new DeliveryContracts.ParcelPickedUp(Shipment, Tracking, Courier.Value, TestData.Now),
+            new DeliveryContracts.DeliveryAttemptFailed(
                 Shipment,
                 Tracking,
-                CourierId.For(TestData.SenderArea, 1),
+                1,
+                "Nobody at home",
                 TestData.Now
             ),
-            new DeliveryAttemptFailed(Shipment, Tracking, 1, "Nobody at home", TestData.Now),
-            new ParcelDelivered(Shipment, Tracking, "Ivo Ivić", TestData.Now),
-            new DeliveryCancelled(Shipment, Tracking, PickupSlotId.New(TestData.Now), TestData.Now),
+            new DeliveryContracts.ParcelDelivered(Shipment, Tracking, "Ivo Ivić", TestData.Now),
         ];
 
+    /// <summary>
+    /// One domain event of every type, and the integration event it is published as: none for the
+    /// events that no other context consumes.
+    /// </summary>
+    public static TheoryData<IDomainEvent, IIntegrationEvent?> Publications =>
+        new()
+        {
+            {
+                new ShipmentsEvents.ShipmentConfirmed(Shipment, Tracking, TestData.Now),
+                new ShipmentsContracts.ShipmentConfirmed(Shipment, Tracking, TestData.Now)
+            },
+            {
+                new ShipmentsEvents.ShipmentRejected(
+                    Shipment,
+                    Tracking,
+                    "The pickup slot is full.",
+                    TestData.Now
+                ),
+                null
+            },
+            {
+                new ShipmentsEvents.ShipmentCancelled(Shipment, Tracking, TestData.Now),
+                new ShipmentsContracts.ShipmentCancelled(Shipment, Tracking, TestData.Now)
+            },
+            {
+                new PaymentCaptured(
+                    PaymentId.New(TestData.Now),
+                    Shipment,
+                    Money.Eur(12.34m),
+                    TestData.Now
+                ),
+                null
+            },
+            { new PaymentVoided(PaymentId.New(TestData.Now), Shipment, TestData.Now), null },
+            {
+                new DeliveryEvents.ParcelPickedUp(Shipment, Tracking, Courier, TestData.Now),
+                new DeliveryContracts.ParcelPickedUp(
+                    Shipment,
+                    Tracking,
+                    Courier.Value,
+                    TestData.Now
+                )
+            },
+            {
+                new DeliveryEvents.DeliveryAttemptFailed(
+                    Shipment,
+                    Tracking,
+                    1,
+                    "Nobody at home",
+                    TestData.Now
+                ),
+                new DeliveryContracts.DeliveryAttemptFailed(
+                    Shipment,
+                    Tracking,
+                    1,
+                    "Nobody at home",
+                    TestData.Now
+                )
+            },
+            {
+                new DeliveryEvents.ParcelDelivered(Shipment, Tracking, "Ivo Ivić", TestData.Now),
+                new DeliveryContracts.ParcelDelivered(Shipment, Tracking, "Ivo Ivić", TestData.Now)
+            },
+            {
+                new DeliveryEvents.DeliveryCancelled(
+                    Shipment,
+                    Tracking,
+                    PickupSlotId.New(TestData.Now),
+                    TestData.Now
+                ),
+                null
+            },
+        };
+
+    /// <summary>Every consumer of integration events: the application's and the modules'.</summary>
+    private static IEnumerable<EventConsumer> Consumers =>
+        [.. EventConsumers.All, TrackingModule.EventConsumer];
+
     [Fact]
-    public void The_samples_cover_every_domain_event_type() =>
-        Events
+    public void The_samples_cover_every_integration_event_type() =>
+        IntegrationEventSamples
             .Select(row => row.Data.GetType())
             .Should()
             .BeEquivalentTo(
-                typeof(ShipmentConfirmed)
-                    .Assembly.GetTypes()
-                    .Where(type => type is { IsClass: true, IsAbstract: false })
-                    .Where(type => type.IsAssignableTo(typeof(IDomainEvent)))
+                ConcreteTypesAssignableTo(
+                    typeof(IIntegrationEvent),
+                    typeof(ShipmentsContracts.ShipmentConfirmed).Assembly,
+                    typeof(DeliveryContracts.ParcelPickedUp).Assembly
+                )
+            );
+
+    [Fact]
+    public void The_publications_cover_every_domain_event_type() =>
+        Publications
+            .Select(row => row.Data.Item1.GetType())
+            .Should()
+            .BeEquivalentTo(
+                ConcreteTypesAssignableTo(
+                    typeof(IDomainEvent),
+                    typeof(ShipmentsEvents.ShipmentConfirmed).Assembly
+                )
             );
 
     [Theory]
-    [MemberData(nameof(Events))]
-    public void Every_domain_event_survives_the_message_serializer(IDomainEvent domainEvent)
+    [MemberData(nameof(Publications))]
+    public void A_domain_event_is_published_as_its_integration_event(
+        IDomainEvent domainEvent,
+        IIntegrationEvent? integrationEvent
+    ) => IntegrationEvents.From(domainEvent).Should().Be(integrationEvent);
+
+    [Theory]
+    [MemberData(nameof(IntegrationEventSamples))]
+    public void Every_integration_event_survives_the_message_serializer(
+        IIntegrationEvent integrationEvent
+    )
     {
         var json = new JsonSerializerOptions();
         MessagingServices.ConfigureJson(json);
 
         var copy = JsonSerializer.Deserialize(
-            JsonSerializer.Serialize(domainEvent, domainEvent.GetType(), json),
-            domainEvent.GetType(),
+            JsonSerializer.Serialize(integrationEvent, integrationEvent.GetType(), json),
+            integrationEvent.GetType(),
             json
         );
 
-        copy.Should().Be(domainEvent);
+        copy.Should().Be(integrationEvent);
     }
 
     [Fact]
     public void Every_event_handler_is_a_consumer_exactly_once() =>
-        EventConsumers
-            .All.Select(consumer => consumer.Handler)
+        Consumers
+            .Select(consumer => consumer.Handler)
             .Should()
             .OnlyHaveUniqueItems()
             .And.BeEquivalentTo(
-                typeof(ApplicationServices)
-                    .Assembly.GetTypes()
+                new[] { typeof(ApplicationServices).Assembly, typeof(TrackingApplication).Assembly }
+                    .SelectMany(assembly => assembly.GetTypes())
                     .Where(type =>
                         type.GetInterfaces()
                             .Any(i =>
                                 i.IsGenericType
-                                && i.GetGenericTypeDefinition() == typeof(IDomainEventHandler<>)
+                                && i.GetGenericTypeDefinition()
+                                    == typeof(IIntegrationEventHandler<>)
                             )
                     )
             );
 
     [Fact]
     public void Every_consumer_has_its_own_queue() =>
-        EventConsumers.All.Select(consumer => consumer.Queue).Should().OnlyHaveUniqueItems();
+        Consumers.Select(consumer => consumer.Queue).Should().OnlyHaveUniqueItems();
+
+    private static IEnumerable<Type> ConcreteTypesAssignableTo(
+        Type type,
+        params System.Reflection.Assembly[] assemblies
+    ) =>
+        assemblies
+            .SelectMany(assembly => assembly.GetTypes())
+            .Where(candidate => candidate is { IsClass: true, IsAbstract: false })
+            .Where(candidate => candidate.IsAssignableTo(type));
 }

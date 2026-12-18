@@ -5,8 +5,8 @@ using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
-using Waybill.Domain.Tracking;
 using Waybill.SharedKernel;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.DataGenerator.Tests;
 

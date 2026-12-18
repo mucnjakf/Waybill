@@ -1,9 +1,8 @@
 using Waybill.Application.Common.Providers;
 using Waybill.Application.Tests.Support;
+using Waybill.Delivery.Contracts;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Delivery;
-using Waybill.Domain.Delivery.Events;
-using Waybill.Domain.Shipments.Events;
+using Waybill.Shipments.Contracts;
 
 namespace Waybill.Application.Tests.Billing;
 
@@ -19,12 +18,7 @@ public sealed class PaymentSettlementTests
         await _scenario
             .PaymentSettlement()
             .HandleAsync(
-                new ParcelPickedUp(
-                    shipment.Id,
-                    shipment.TrackingNumber,
-                    CourierId.From("C11-1"),
-                    TestData.Now
-                ),
+                new ParcelPickedUp(shipment.Id, shipment.TrackingNumber, "C11-1", TestData.Now),
                 CancellationToken.None
             );
 
@@ -43,12 +37,7 @@ public sealed class PaymentSettlementTests
         await _scenario
             .PaymentSettlement()
             .HandleAsync(
-                new ParcelPickedUp(
-                    shipment.Id,
-                    shipment.TrackingNumber,
-                    CourierId.From("C11-1"),
-                    TestData.Now
-                ),
+                new ParcelPickedUp(shipment.Id, shipment.TrackingNumber, "C11-1", TestData.Now),
                 CancellationToken.None
             );
 

@@ -9,10 +9,10 @@ using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
-using Waybill.Domain.Tracking;
 using Waybill.Infrastructure.Tests.Persistence;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.SharedKernel;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.Infrastructure.Tests.Flows;
 
@@ -177,7 +177,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         );
 
     private static Task<List<TrackingEventType>> TimelineAsync(TestSystem system) =>
-        system.QueryAsync(db =>
+        system.QueryTrackingAsync(db =>
             db.TrackingEvents.OrderBy(e => e.OccurredAt)
                 .ThenBy(e => e.Id)
                 .Select(e => e.Type)

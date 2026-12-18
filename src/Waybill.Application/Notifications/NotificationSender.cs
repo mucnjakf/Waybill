@@ -1,12 +1,12 @@
 using Waybill.Application.Common;
-using Waybill.Application.Common.Events;
 using Waybill.Application.Common.Providers;
 using Waybill.Application.Shipments;
-using Waybill.Domain.Delivery.Events;
+using Waybill.BuildingBlocks.Application;
+using Waybill.Delivery.Contracts;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
-using Waybill.Domain.Shipments.Events;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Contracts;
 
 namespace Waybill.Application.Notifications;
 
@@ -25,33 +25,58 @@ public sealed class NotificationSender(
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider
 )
-    : IDomainEventHandler<ShipmentConfirmed>,
-        IDomainEventHandler<ShipmentCancelled>,
-        IDomainEventHandler<ParcelPickedUp>,
-        IDomainEventHandler<DeliveryAttemptFailed>,
-        IDomainEventHandler<ParcelDelivered>
+    : IIntegrationEventHandler<ShipmentConfirmed>,
+        IIntegrationEventHandler<ShipmentCancelled>,
+        IIntegrationEventHandler<ParcelPickedUp>,
+        IIntegrationEventHandler<DeliveryAttemptFailed>,
+        IIntegrationEventHandler<ParcelDelivered>
 {
-    public Task HandleAsync(ShipmentConfirmed domainEvent, CancellationToken cancellationToken) =>
-        SendAsync(domainEvent.ShipmentId, NotificationTemplate.BookingConfirmed, cancellationToken);
-
-    public Task HandleAsync(ShipmentCancelled domainEvent, CancellationToken cancellationToken) =>
-        SendAsync(domainEvent.ShipmentId, NotificationTemplate.BookingCancelled, cancellationToken);
-
-    public Task HandleAsync(ParcelPickedUp domainEvent, CancellationToken cancellationToken) =>
-        SendAsync(domainEvent.ShipmentId, NotificationTemplate.ParcelPickedUp, cancellationToken);
-
     public Task HandleAsync(
-        DeliveryAttemptFailed domainEvent,
+        ShipmentConfirmed integrationEvent,
         CancellationToken cancellationToken
     ) =>
         SendAsync(
-            domainEvent.ShipmentId,
+            integrationEvent.ShipmentId,
+            NotificationTemplate.BookingConfirmed,
+            cancellationToken
+        );
+
+    public Task HandleAsync(
+        ShipmentCancelled integrationEvent,
+        CancellationToken cancellationToken
+    ) =>
+        SendAsync(
+            integrationEvent.ShipmentId,
+            NotificationTemplate.BookingCancelled,
+            cancellationToken
+        );
+
+    public Task HandleAsync(ParcelPickedUp integrationEvent, CancellationToken cancellationToken) =>
+        SendAsync(
+            integrationEvent.ShipmentId,
+            NotificationTemplate.ParcelPickedUp,
+            cancellationToken
+        );
+
+    public Task HandleAsync(
+        DeliveryAttemptFailed integrationEvent,
+        CancellationToken cancellationToken
+    ) =>
+        SendAsync(
+            integrationEvent.ShipmentId,
             NotificationTemplate.DeliveryAttemptFailed,
             cancellationToken
         );
 
-    public Task HandleAsync(ParcelDelivered domainEvent, CancellationToken cancellationToken) =>
-        SendAsync(domainEvent.ShipmentId, NotificationTemplate.ParcelDelivered, cancellationToken);
+    public Task HandleAsync(
+        ParcelDelivered integrationEvent,
+        CancellationToken cancellationToken
+    ) =>
+        SendAsync(
+            integrationEvent.ShipmentId,
+            NotificationTemplate.ParcelDelivered,
+            cancellationToken
+        );
 
     private async Task SendAsync(
         ShipmentId shipmentId,

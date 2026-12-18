@@ -4,7 +4,6 @@ using Waybill.Application.Billing;
 using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
-using Waybill.Application.Tracking;
 
 namespace Waybill.Application;
 
@@ -30,12 +29,10 @@ public static class ApplicationServices
             services.AddScoped<ListPickupSlots>();
             services.AddScoped<ConfirmPickup>();
             services.AddScoped<RecordDeliveryAttempt>();
-            services.AddScoped<GetTrackingTimeline>();
             services.AddScoped<ListNotifications>();
 
             services.AddScoped<ShipmentProgress>();
             services.AddScoped<PaymentSettlement>();
-            services.AddScoped<TrackingTimelineUpdater>();
             services.AddScoped<NotificationSender>();
 
             return services;

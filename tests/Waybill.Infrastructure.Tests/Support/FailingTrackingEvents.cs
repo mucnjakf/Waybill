@@ -1,6 +1,6 @@
-using Waybill.Application.Tracking;
-using Waybill.Domain.Tracking;
 using Waybill.SharedKernel;
+using Waybill.Tracking.Application;
+using Waybill.Tracking.Domain;
 
 namespace Waybill.Infrastructure.Tests.Support;
 
@@ -12,6 +12,6 @@ internal sealed class FailingTrackingEvents : ITrackingEventRepository
         CancellationToken cancellationToken
     ) => throw new InvalidOperationException("The tracking store is down.");
 
-    public void Add(TrackingEvent trackingEvent) =>
+    public Task AddAsync(TrackingEvent trackingEvent, CancellationToken cancellationToken) =>
         throw new InvalidOperationException("The tracking store is down.");
 }
