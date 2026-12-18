@@ -1,5 +1,10 @@
 using System.Reflection;
 using ArchUnitNET.Loader;
+using Waybill.Billing.Api;
+using Waybill.Billing.Application;
+using Waybill.Billing.Contracts;
+using Waybill.Billing.Domain;
+using Waybill.Billing.Infrastructure;
 using Waybill.BuildingBlocks.Api;
 using Waybill.BuildingBlocks.Application;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
@@ -51,6 +56,16 @@ internal static class WaybillArchitecture
                 typeof(GetQuote).Assembly,
                 typeof(PricingModule).Assembly,
                 typeof(PricingEndpoints).Assembly,
+            ]
+        ),
+        new(
+            "Billing",
+            typeof(AuthorizePayment).Assembly,
+            [
+                typeof(Payment).Assembly,
+                typeof(BillingApplication).Assembly,
+                typeof(BillingModule).Assembly,
+                typeof(BillingEndpoints).Assembly,
             ]
         ),
         new(

@@ -1,9 +1,9 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
-using Waybill.Api.Billing;
 using Waybill.Api.Shipments;
 using Waybill.Api.Tests.Support;
-using Waybill.Domain.Billing;
+using Waybill.Billing.Api;
+using Waybill.Billing.Domain;
 using Waybill.Domain.Shipments;
 using Waybill.SharedKernel;
 

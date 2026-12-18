@@ -15,6 +15,13 @@
     <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Infrastructure/Waybill.BuildingBlocks.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Billing/">
+    <Project Path="src/Modules/Billing/Waybill.Billing.Api/Waybill.Billing.Api.csproj" />
+    <Project Path="src/Modules/Billing/Waybill.Billing.Application/Waybill.Billing.Application.csproj" />
+    <Project Path="src/Modules/Billing/Waybill.Billing.Contracts/Waybill.Billing.Contracts.csproj" />
+    <Project Path="src/Modules/Billing/Waybill.Billing.Domain/Waybill.Billing.Domain.csproj" />
+    <Project Path="src/Modules/Billing/Waybill.Billing.Infrastructure/Waybill.Billing.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Delivery/">
     <Project Path="src/Modules/Delivery/Waybill.Delivery.Contracts/Waybill.Delivery.Contracts.csproj" />
   </Folder>

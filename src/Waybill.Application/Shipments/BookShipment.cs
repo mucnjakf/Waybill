@@ -1,7 +1,6 @@
-using Waybill.Application.Billing;
 using Waybill.Application.Common;
 using Waybill.Application.Delivery;
-using Waybill.Domain.Billing;
+using Waybill.Billing.Contracts;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 using Waybill.Pricing.Contracts;
@@ -14,16 +13,23 @@ namespace Waybill.Application.Shipments;
 /// context's step in process:
 /// <list type="number">
 /// <item>Pricing quotes the shipment, through its contract, and the shipment is created as pending;</item>
-/// <item>Billing authorises the payment with the provider, outside any database transaction;</item>
+/// <item>Billing authorises the payment with the provider, through its contract, and saves it in its
+/// own transaction;</item>
 /// <item>in one transaction, Delivery reserves the pickup slot and schedules the delivery job, and
 /// the shipment is confirmed; the events are dispatched after the commit.</item>
 /// </list>
 /// A declined or failed authorisation rejects the shipment; a full slot voids the authorisation and
 /// rejects it. A rejected shipment is saved and returned too, because rejection is a booking outcome.
 /// </summary>
+/// <remarks>
+/// The payment and the shipment are saved in separate transactions. If the shipment cannot be saved
+/// after the payment was authorised, booking voids the authorisation before the failure propagates.
+/// A crash between the two still leaves an authorised payment without a shipment, which expires at
+/// the provider; the booking saga (S1-08) closes that gap.
+/// </remarks>
 public sealed class BookShipment(
     IPricing pricing,
-    PaymentAuthorizer paymentAuthorizer,
+    IBilling billing,
     PickupScheduler pickupScheduler,
     IShipmentRepository shipments,
     IUnitOfWork unitOfWork,
@@ -82,15 +88,14 @@ public sealed class BookShipment(
         );
         shipments.Add(shipment);
 
-        var authorization = await paymentAuthorizer.AuthorizeAsync(
-            shipment.Id,
-            price,
+        var authorization = await billing.AuthorizeAsync(
+            new AuthorizePayment(shipment.Id, price),
             cancellationToken
         );
         await (
             authorization switch
             {
-                Payment payment => ScheduleAsync(shipment, payment, pickupSlot, cancellationToken),
+                PaymentAuthorized => ScheduleAsync(shipment, pickupSlot, cancellationToken),
                 RuleViolation refusal => RejectAsync(shipment, refusal, cancellationToken),
             }
         );
@@ -99,24 +104,39 @@ public sealed class BookShipment(
 
     private async Task ScheduleAsync(
         Shipment shipment,
-        Payment payment,
         PickupSlot pickupSlot,
         CancellationToken cancellationToken
     )
     {
-        var scheduling = await ScheduleAndConfirmAsync(shipment, pickupSlot, cancellationToken);
+        var scheduling = await ScheduleOrReleaseAsync(shipment, pickupSlot, cancellationToken);
         await (
             scheduling switch
             {
                 DeliveryJob => Task.CompletedTask,
-                RuleViolation refusal => CompensateAsync(
-                    shipment,
-                    payment,
-                    refusal,
-                    cancellationToken
-                ),
+                RuleViolation refusal => CompensateAsync(shipment, refusal, cancellationToken),
             }
         );
+    }
+
+    /// <summary>
+    /// Billing has already saved the authorised payment. If the booking then fails to save, the
+    /// authorisation is voided before the failure propagates.
+    /// </summary>
+    private async Task<Result<DeliveryJob>> ScheduleOrReleaseAsync(
+        Shipment shipment,
+        PickupSlot pickupSlot,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            return await ScheduleAndConfirmAsync(shipment, pickupSlot, cancellationToken);
+        }
+        catch
+        {
+            await ReleasePaymentAsync(shipment);
+            throw;
+        }
     }
 
     /// <summary>
@@ -158,14 +178,20 @@ public sealed class BookShipment(
 
     private async Task CompensateAsync(
         Shipment shipment,
-        Payment payment,
         RuleViolation refusal,
         CancellationToken cancellationToken
     )
     {
-        await paymentAuthorizer.VoidAsync(payment, cancellationToken);
+        await ReleasePaymentAsync(shipment);
         await RejectAsync(shipment, refusal, cancellationToken);
     }
+
+    /// <summary>
+    /// Releasing a payment goes ahead even when the request was cancelled: an authorisation left
+    /// behind holds the customer's money until it expires at the provider.
+    /// </summary>
+    private Task ReleasePaymentAsync(Shipment shipment) =>
+        billing.VoidAsync(new VoidPayment(shipment.Id), CancellationToken.None);
 
     private Task RejectAsync(
         Shipment shipment,

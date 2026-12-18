@@ -1,5 +1,5 @@
-using Waybill.Domain.Billing;
-using Waybill.Domain.Billing.Events;
+using Waybill.Billing.Domain;
+using Waybill.Billing.Domain.Events;
 using Waybill.Domain.Tests.Support;
 using Waybill.SharedKernel;
 

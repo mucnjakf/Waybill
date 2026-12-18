@@ -1,7 +1,7 @@
 using System.Text.Json;
+using Waybill.Billing.Domain;
 using Waybill.DataGenerator.Rows;
 using Waybill.DataGenerator.Tests.Support;
-using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 using Waybill.Notifications.Domain;

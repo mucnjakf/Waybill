@@ -1,6 +1,6 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
-using Waybill.Application.Billing;
+using Waybill.Billing.Application;
 using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.ExternalSystems.Simulation;
 using Waybill.ExternalSystems.Tests.Support;

@@ -1,5 +1,5 @@
-using Waybill.Application.Billing;
-using Waybill.Domain.Billing;
+using Waybill.Billing.Application;
+using Waybill.Billing.Domain;
 using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Fakes;

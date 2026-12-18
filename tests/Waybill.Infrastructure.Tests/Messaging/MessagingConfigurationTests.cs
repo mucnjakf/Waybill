@@ -1,10 +1,10 @@
 using System.Text.Json;
 using Waybill.Application;
 using Waybill.Application.Common;
+using Waybill.Billing.Application;
+using Waybill.Billing.Infrastructure;
 using Waybill.BuildingBlocks.Application;
 using Waybill.BuildingBlocks.Infrastructure.Messaging;
-using Waybill.Domain.Billing;
-using Waybill.Domain.Billing.Events;
 using Waybill.Domain.Delivery;
 using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Tests.Support;
@@ -81,16 +81,6 @@ public sealed class MessagingConfigurationTests
                 new ShipmentsContracts.ShipmentCancelled(Shipment, Tracking, TestData.Now)
             },
             {
-                new PaymentCaptured(
-                    PaymentId.New(TestData.Now),
-                    Shipment,
-                    Money.Eur(12.34m),
-                    TestData.Now
-                ),
-                null
-            },
-            { new PaymentVoided(PaymentId.New(TestData.Now), Shipment, TestData.Now), null },
-            {
                 new DeliveryEvents.ParcelPickedUp(Shipment, Tracking, Courier, TestData.Now),
                 new DeliveryContracts.ParcelPickedUp(
                     Shipment,
@@ -132,7 +122,12 @@ public sealed class MessagingConfigurationTests
 
     /// <summary>Every consumer of integration events: the application's and the modules'.</summary>
     private static IEnumerable<EventConsumer> Consumers =>
-        [.. EventConsumers.All, TrackingModule.EventConsumer, NotificationsModule.EventConsumer];
+        [
+            .. EventConsumers.All,
+            BillingModule.EventConsumer,
+            TrackingModule.EventConsumer,
+            NotificationsModule.EventConsumer,
+        ];
 
     [Fact]
     public void The_samples_cover_every_integration_event_type() =>
@@ -194,6 +189,7 @@ public sealed class MessagingConfigurationTests
                 new[]
                 {
                     typeof(ApplicationServices).Assembly,
+                    typeof(BillingApplication).Assembly,
                     typeof(TrackingApplication).Assembly,
                     typeof(NotificationsApplication).Assembly,
                 }

@@ -2,6 +2,18 @@
   "version": 2,
   "dependencies": {
     "net11.0": {
+      "waybill.billing.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.billing.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
       "waybill.buildingblocks.application": {
         "type": "Project",
         "dependencies": {

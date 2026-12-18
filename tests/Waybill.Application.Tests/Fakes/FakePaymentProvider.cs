@@ -1,4 +1,4 @@
-using Waybill.Application.Billing;
+using Waybill.Billing.Application;
 using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.SharedKernel;
 

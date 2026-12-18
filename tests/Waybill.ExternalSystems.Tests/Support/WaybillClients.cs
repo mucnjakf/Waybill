@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Waybill.Application;
+using Waybill.Billing.Infrastructure;
 using Waybill.Infrastructure;
 using Waybill.Notifications.Infrastructure;
 
@@ -32,6 +33,7 @@ internal static class WaybillClients
         services.AddApplication();
         services.AddInfrastructure(configuration, typeof(WaybillClients).Assembly);
         services.AddNotificationsModule(configuration);
+        services.AddBillingModule(configuration);
         services.ConfigureHttpClientDefaults(http =>
             http.ConfigurePrimaryHttpMessageHandler(() => mock.Server.CreateHandler())
         );

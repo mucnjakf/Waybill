@@ -10,7 +10,7 @@ namespace Waybill.Application.Shipments;
 /// <summary>
 /// O4: cancels a confirmed shipment before pickup. In one transaction the shipment and its delivery
 /// job are cancelled and the pickup is given back to the slot; the payment is voided after the
-/// commit, by <see cref="Billing.PaymentSettlement"/> reacting to the cancellation.
+/// commit, by the Billing module reacting to the cancellation.
 /// </summary>
 public sealed class CancelShipment(
     IShipmentRepository shipments,

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Loading;
 using Waybill.DataGenerator.Tests.Support;
 using Waybill.Domain.Delivery;
@@ -29,12 +30,13 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
 
         await using var dbContext = Open(connectionString);
         (await dbContext.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
-        (await dbContext.Payments.ToListAsync(Cancellation)).Should().HaveCount(400);
         (await dbContext.DeliveryJobs.ToListAsync(Cancellation)).Should().HaveCount(400);
         (await dbContext.PickupSlots.ToListAsync(Cancellation))
             .Sum(s => s.Reserved)
             .Should()
             .Be(dataSet.PickupSlots.Sum(s => s.Reserved));
+        await using var billing = OpenBilling(connectionString);
+        (await billing.Payments.ToListAsync(Cancellation)).Should().HaveCount(400);
         await using var pricing = OpenPricing(connectionString);
         (await pricing.Tariffs.CountAsync(Cancellation)).Should().Be(60);
         await using var tracking = OpenTracking(connectionString);
@@ -132,6 +134,13 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         new(
             PricingDatabase
                 .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
+                .Options
+        );
+
+    private static BillingDbContext OpenBilling(string connectionString) =>
+        new(
+            BillingDatabase
+                .Configure(new DbContextOptionsBuilder<BillingDbContext>(), connectionString)
                 .Options
         );
 

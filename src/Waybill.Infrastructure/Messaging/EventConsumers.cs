@@ -1,4 +1,3 @@
-using Waybill.Application.Billing;
 using Waybill.Application.Shipments;
 using Waybill.BuildingBlocks.Infrastructure.Messaging;
 
@@ -11,5 +10,5 @@ namespace Waybill.Infrastructure.Messaging;
 internal static class EventConsumers
 {
     public static IReadOnlyList<EventConsumer> All { get; } =
-    [new("shipments", typeof(ShipmentProgress)), new("billing", typeof(PaymentSettlement))];
+    [new("shipments", typeof(ShipmentProgress))];
 }

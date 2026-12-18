@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
-using Waybill.Application.Billing;
 using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
+using Waybill.Billing.Application;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 using Waybill.Notifications.Application;
@@ -36,17 +36,12 @@ internal sealed class Scenario
 
     public FakeUnitOfWork UnitOfWork { get; } = new();
 
+    public FakeBillingUnitOfWork BillingUnitOfWork { get; } = new();
+
     public FakeNotificationsUnitOfWork NotificationsUnitOfWork { get; } = new();
 
     public BookShipment BookShipment() =>
-        new(
-            new InProcessPricing(),
-            PaymentAuthorizer(),
-            PickupScheduler(),
-            Shipments,
-            UnitOfWork,
-            Clock
-        );
+        new(new InProcessPricing(), Billing(), PickupScheduler(), Shipments, UnitOfWork, Clock);
 
     public CancelShipment CancelShipment() => new(Shipments, PickupScheduler(), UnitOfWork, Clock);
 
@@ -59,7 +54,7 @@ internal sealed class Scenario
             Payments,
             PaymentProvider,
             PaymentAuthorizer(),
-            UnitOfWork,
+            BillingUnitOfWork,
             Clock,
             NullLogger<PaymentSettlement>.Instance
         );
@@ -103,8 +98,15 @@ internal sealed class Scenario
         }
 
         PaymentProvider.Calls.Clear();
+        BillingUnitOfWork.Forget();
         return shipment;
     }
+
+    private InProcessBilling Billing() =>
+        new(
+            new AuthorizePaymentHandler(PaymentAuthorizer(), BillingUnitOfWork),
+            new VoidPaymentHandler(Payments, PaymentAuthorizer(), BillingUnitOfWork)
+        );
 
     private PaymentAuthorizer PaymentAuthorizer() =>
         new(Payments, PaymentProvider, Clock, NullLogger<PaymentAuthorizer>.Instance);

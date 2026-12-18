@@ -1,9 +1,9 @@
-using Waybill.Application.Billing;
 using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Support;
+using Waybill.Billing.Application;
+using Waybill.Billing.Domain;
 using Waybill.BuildingBlocks.Application.Providers;
-using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Shipments.Events;
@@ -123,6 +123,39 @@ public sealed class BookShipmentTests
             .ContainSingle()
             .Which.Status.Should()
             .Be(PaymentStatus.Authorized);
+    }
+
+    [Fact]
+    public async Task A_booking_that_fails_to_save_voids_the_authorisation_and_fails()
+    {
+        var slot = _scenario.OpenSlot();
+        _scenario.UnitOfWork.NextCommitFailure = new InvalidOperationException(
+            "The database is down."
+        );
+
+        var act = () => BookAsync(Scenario.BookingIn(slot));
+
+        await act.Should()
+            .ThrowAsync<InvalidOperationException>()
+            .WithMessage("The database is down.");
+        _scenario
+            .Payments.All.Should()
+            .ContainSingle()
+            .Which.Status.Should()
+            .Be(PaymentStatus.Voided);
+        _scenario.PaymentProvider.Calls.Should().Equal("authorize 6.00", "void AUTH-1");
+    }
+
+    [Fact]
+    public async Task A_booking_cancelled_at_the_commit_still_voids_the_authorisation()
+    {
+        var slot = _scenario.OpenSlot();
+        _scenario.UnitOfWork.NextCommitFailure = new OperationCanceledException();
+
+        var act = () => BookAsync(Scenario.BookingIn(slot));
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+        _scenario.Payments.All.Single().Status.Should().Be(PaymentStatus.Voided);
     }
 
     [Fact]

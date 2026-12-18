@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
-using Waybill.Application.Billing;
+using Waybill.Billing.Application;
 using Waybill.Notifications.Application;
 
 [assembly: AssemblyFixture(typeof(Waybill.Api.Tests.Support.ApiFactory))]

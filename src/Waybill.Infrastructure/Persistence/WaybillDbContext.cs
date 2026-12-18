@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
-using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 
@@ -16,8 +15,6 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     public const string Schema = "waybill";
 
     public DbSet<Shipment> Shipments => Set<Shipment>();
-
-    public DbSet<Payment> Payments => Set<Payment>();
 
     public DbSet<DeliveryJob> DeliveryJobs => Set<DeliveryJob>();
 

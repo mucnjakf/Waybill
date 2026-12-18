@@ -17,7 +17,7 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218125329_HandOverNotificationsToNotifications";
+    public override string LastMigrationId => "20261218132002_HandOverPaymentsToBilling";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,66 +28,6 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-        modelBuilder.Entity("Waybill.Domain.Billing.Payment", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<DateTimeOffset?>("CapturedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("captured_at");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("DeclineReason")
-                    .HasColumnType("text")
-                    .HasColumnName("decline_reason");
-
-                b.Property<string>("ProviderReference")
-                    .HasColumnType("text")
-                    .HasColumnName("provider_reference");
-
-                b.Property<Guid>("ShipmentId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("shipment_id");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("status");
-
-                b.Property<DateTimeOffset?>("VoidedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("voided_at");
-
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "Waybill.Domain.Billing.Payment.Amount#Money", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<decimal>("Amount")
-                            .HasPrecision(10, 2)
-                            .HasColumnType("numeric(10,2)")
-                            .HasColumnName("amount");
-
-                        b1.Property<string>("Currency")
-                            .IsRequired()
-                            .HasColumnType("text")
-                            .HasColumnName("currency");
-                    });
-
-                b.HasKey("Id")
-                    .HasName("pk_payments");
-
-                b.HasIndex("ShipmentId")
-                    .IsUnique()
-                    .HasDatabaseName("ix_payments_shipment_id");
-
-                b.ToTable("payments", "waybill");
-            });
 
         modelBuilder.Entity("Waybill.Domain.Delivery.DeliveryJob", b =>
             {
@@ -390,16 +330,6 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_shipments_tracking_number");
 
                 b.ToTable("shipments", "waybill");
-            });
-
-        modelBuilder.Entity("Waybill.Domain.Billing.Payment", b =>
-            {
-                b.HasOne("Waybill.Domain.Shipments.Shipment", null)
-                    .WithOne()
-                    .HasForeignKey("Waybill.Domain.Billing.Payment", "ShipmentId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("fk_payments_shipments_shipment_id");
             });
 
         modelBuilder.Entity("Waybill.Domain.Delivery.DeliveryJob", b =>

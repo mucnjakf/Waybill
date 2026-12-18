@@ -14,6 +14,9 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
 
     public int Rollbacks { get; private set; }
 
+    /// <summary>When set, the next commit throws it, as a database that fails at the commit would.</summary>
+    public Exception? NextCommitFailure { get; set; }
+
     public bool InTransaction { get; private set; }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)
@@ -43,6 +46,12 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
 
         public Task CommitAsync(CancellationToken cancellationToken)
         {
+            if (unitOfWork.NextCommitFailure is { } failure)
+            {
+                unitOfWork.NextCommitFailure = null;
+                return Task.FromException(failure);
+            }
+
             _committed = true;
             unitOfWork.Commits++;
             return Task.CompletedTask;

@@ -1,11 +1,12 @@
 using JasperFx;
 using JasperFx.CodeGeneration;
 using Scalar.AspNetCore;
-using Waybill.Api.Billing;
 using Waybill.Api.Common;
 using Waybill.Api.Delivery;
 using Waybill.Api.Shipments;
 using Waybill.Application;
+using Waybill.Billing.Api;
+using Waybill.Billing.Infrastructure;
 using Waybill.Infrastructure;
 using Waybill.Notifications.Api;
 using Waybill.Notifications.Infrastructure;
@@ -28,6 +29,7 @@ builder.Services.AddInfrastructure(builder.Configuration, typeof(Program).Assemb
 builder.Services.AddPricingModule(builder.Configuration);
 builder.Services.AddTrackingModule(builder.Configuration);
 builder.Services.AddNotificationsModule(builder.Configuration);
+builder.Services.AddBillingModule(builder.Configuration);
 
 // Every environment runs the handler code generated ahead of time (Internal/Generated, written by
 // `dotnet run -- codegen write`), which is what the measured builds run.

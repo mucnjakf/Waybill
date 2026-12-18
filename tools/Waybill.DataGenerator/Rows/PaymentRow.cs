@@ -1,4 +1,4 @@
-using Waybill.Domain.Billing;
+using Waybill.Billing.Domain;
 using Waybill.SharedKernel;
 
 namespace Waybill.DataGenerator.Rows;

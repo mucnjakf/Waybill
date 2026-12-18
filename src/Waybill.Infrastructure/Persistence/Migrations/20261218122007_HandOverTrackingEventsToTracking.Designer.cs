@@ -27,7 +27,7 @@ partial class _20261218122007_HandOverTrackingEventsToTracking
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("Waybill.Domain.Billing.Payment", b =>
+        modelBuilder.Entity("Waybill.Billing.Domain.Payment", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid")
@@ -62,7 +62,7 @@ partial class _20261218122007_HandOverTrackingEventsToTracking
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("voided_at");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "Waybill.Domain.Billing.Payment.Amount#Money", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "Waybill.Billing.Domain.Payment.Amount#Money", b1 =>
                     {
                         b1.IsRequired();
 
@@ -441,11 +441,11 @@ partial class _20261218122007_HandOverTrackingEventsToTracking
                 b.ToTable("shipments", "waybill");
             });
 
-        modelBuilder.Entity("Waybill.Domain.Billing.Payment", b =>
+        modelBuilder.Entity("Waybill.Billing.Domain.Payment", b =>
             {
                 b.HasOne("Waybill.Domain.Shipments.Shipment", null)
                     .WithOne()
-                    .HasForeignKey("Waybill.Domain.Billing.Payment", "ShipmentId")
+                    .HasForeignKey("Waybill.Billing.Domain.Payment", "ShipmentId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("fk_payments_shipments_shipment_id");

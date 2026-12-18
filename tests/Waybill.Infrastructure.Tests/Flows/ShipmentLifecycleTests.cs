@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Waybill.Application.Billing;
 using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
-using Waybill.Domain.Billing;
+using Waybill.Billing.Application;
+using Waybill.Billing.Domain;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 using Waybill.Infrastructure.Tests.Persistence;
@@ -35,7 +35,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         var stored = await system.QueryAsync(db => db.Shipments.SingleAsync());
         stored.Status.Should().Be(ShipmentStatus.Confirmed);
         stored.ConfirmedAt.Should().NotBeNull();
-        (await system.QueryAsync(db => db.Payments.SingleAsync()))
+        (await system.QueryBillingAsync(db => db.Payments.SingleAsync()))
             .Status.Should()
             .Be(PaymentStatus.Authorized);
         (await system.QueryAsync(db => db.DeliveryJobs.SingleAsync()))
@@ -61,7 +61,11 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         (await system.QueryAsync(db => db.Shipments.SingleAsync(s => s.Id == second.Id)))
             .RejectionReason.Should()
             .Be(PickupScheduler.SlotFullReason);
-        (await system.QueryAsync(db => db.Payments.SingleAsync(p => p.ShipmentId == second.Id)))
+        (
+            await system.QueryBillingAsync(db =>
+                db.Payments.SingleAsync(p => p.ShipmentId == second.Id)
+            )
+        )
             .Status.Should()
             .Be(PaymentStatus.Voided);
         (await system.QueryAsync(db => db.DeliveryJobs.CountAsync())).Should().Be(1);
@@ -109,7 +113,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         var stored = await system.QueryAsync(db => db.Shipments.SingleAsync());
         stored.Status.Should().Be(ShipmentStatus.Delivered);
         stored.PickedUpAt.Should().NotBeNull();
-        (await system.QueryAsync(db => db.Payments.SingleAsync()))
+        (await system.QueryBillingAsync(db => db.Payments.SingleAsync()))
             .Status.Should()
             .Be(PaymentStatus.Captured);
         (await TimelineAsync(system))
@@ -143,7 +147,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         (await system.QueryAsync(db => db.DeliveryJobs.SingleAsync()))
             .Status.Should()
             .Be(DeliveryStatus.Cancelled);
-        (await system.QueryAsync(db => db.Payments.SingleAsync()))
+        (await system.QueryBillingAsync(db => db.Payments.SingleAsync()))
             .Status.Should()
             .Be(PaymentStatus.Voided);
         (await ReservedAsync(system, slot.Id)).Should().Be(0);

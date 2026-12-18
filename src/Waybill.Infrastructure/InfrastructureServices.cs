@@ -5,18 +5,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Npgsql;
-using Waybill.Application.Billing;
 using Waybill.Application.Common;
 using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
-using Waybill.BuildingBlocks.Infrastructure.Providers;
 using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Modules;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Persistence.Repositories;
 using Waybill.Infrastructure.Persistence.Seeding;
-using Waybill.Infrastructure.Providers.Payments;
 
 namespace Waybill.Infrastructure;
 
@@ -25,8 +22,8 @@ public static class InfrastructureServices
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Registers the database, the repositories, the unit of work, the messaging and the provider
-        /// clients. When the host starts, the database is migrated and seeded first, then the
+        /// Registers the database, the repositories, the unit of work, the messaging and the requests
+        /// to other modules. When the host starts, the database is migrated and seeded first, then the
         /// messaging starts.
         /// </summary>
         /// <param name="configuration">The connection string and the options.</param>
@@ -43,7 +40,6 @@ public static class InfrastructureServices
 
             services.AddPersistence(connectionString);
             services.AddMessaging(connectionString, hostAssembly);
-            services.AddProviders();
             return services;
         }
 
@@ -82,14 +78,9 @@ public static class InfrastructureServices
             services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             services.AddScoped<IShipmentRepository, ShipmentRepository>();
             services.AddScoped<IPricing, PricingRequests>();
-            services.AddScoped<IPaymentRepository, PaymentRepository>();
+            services.AddScoped<IBilling, BillingRequests>();
             services.AddScoped<IDeliveryJobRepository, DeliveryJobRepository>();
             services.AddScoped<IPickupSlotRepository, PickupSlotRepository>();
         }
-
-        private void AddProviders() =>
-            services.AddProviderClient<IPaymentProvider, PaymentProviderClient>(
-                PaymentProviderClient.Section
-            );
     }
 }

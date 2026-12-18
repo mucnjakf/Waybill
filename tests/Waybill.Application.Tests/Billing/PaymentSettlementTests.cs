@@ -1,7 +1,7 @@
 using Waybill.Application.Tests.Support;
+using Waybill.Billing.Domain;
 using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.Delivery.Contracts;
-using Waybill.Domain.Billing;
 using Waybill.Shipments.Contracts;
 
 namespace Waybill.Application.Tests.Billing;
@@ -25,7 +25,7 @@ public sealed class PaymentSettlementTests
         var payment = _scenario.Payments.All.Single();
         payment.Status.Should().Be(PaymentStatus.Captured);
         _scenario.PaymentProvider.Calls.Should().Equal("capture AUTH-1");
-        _scenario.UnitOfWork.Saves.Should().Be(1);
+        _scenario.BillingUnitOfWork.Saves.Should().Be(1);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class PaymentSettlementTests
             );
 
         _scenario.Payments.All.Single().Status.Should().Be(PaymentStatus.Authorized);
-        _scenario.UnitOfWork.Saves.Should().Be(0);
+        _scenario.BillingUnitOfWork.Saves.Should().Be(0);
     }
 
     [Fact]

@@ -3,10 +3,11 @@ using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Waybill.Application;
-using Waybill.Application.Billing;
+using Waybill.Billing.Application;
+using Waybill.Billing.Infrastructure;
+using Waybill.Billing.Infrastructure.Providers;
 using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.BuildingBlocks.Infrastructure.Providers;
-using Waybill.Infrastructure.Providers.Payments;
 using Waybill.Notifications.Application;
 using Waybill.Notifications.Domain;
 using Waybill.Notifications.Infrastructure;
@@ -208,6 +209,7 @@ public sealed class ProviderClientTests
         services.AddApplication();
         services.AddInfrastructure(configuration, typeof(ProviderClientTests).Assembly);
         services.AddNotificationsModule(configuration);
+        services.AddBillingModule(configuration);
         services.AddHttpClient(clientName).ConfigurePrimaryHttpMessageHandler(() => stub);
         return services.BuildServiceProvider();
     }

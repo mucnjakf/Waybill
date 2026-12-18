@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Waybill.Domain.Billing;
+using Waybill.Billing.Application;
+using Waybill.Billing.Domain;
 using Waybill.Domain.Delivery;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
@@ -84,16 +85,16 @@ public sealed class RoundTripTests(PostgresFixture postgres)
     public async Task Payments_read_back()
     {
         await using var system = await TestSystem.StartAsync(postgres);
-        var shipment = TestData.ShipmentWithTwoParcels();
-        var payment = Payment.Authorized(shipment.Id, shipment.Price, "AUTH-1", TestData.Now);
+        var payment = Payment.Authorized(
+            ShipmentId.New(TestData.Now),
+            Money.Eur(12.34m),
+            "AUTH-1",
+            TestData.Now
+        );
 
-        await SaveAsync(system, db =>
-        {
-            db.Shipments.Add(shipment);
-            db.Payments.Add(payment);
-        });
+        await SavePaymentAsync(system, payment);
 
-        (await system.QueryAsync(db => db.Payments.SingleAsync()))
+        (await system.QueryBillingAsync(db => db.Payments.SingleAsync()))
             .Should()
             .BeEquivalentTo(payment, options => options.Excluding(p => p.DomainEvents));
     }
@@ -159,20 +160,32 @@ public sealed class RoundTripTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task The_schema_refuses_a_payment_for_a_shipment_that_does_not_exist()
+    public async Task The_schema_refuses_a_second_payment_for_a_shipment()
     {
         await using var system = await TestSystem.StartAsync(postgres);
-        var payment = Payment.Authorized(
-            ShipmentId.New(TestData.Now),
-            Money.Eur(10m),
-            "AUTH-1",
-            TestData.Now
+        var shipmentId = ShipmentId.New(TestData.Now);
+        await SavePaymentAsync(
+            system,
+            Payment.Authorized(shipmentId, Money.Eur(10m), "AUTH-1", TestData.Now)
         );
 
-        var save = () => SaveAsync(system, db => db.Payments.Add(payment));
+        var save = () =>
+            SavePaymentAsync(
+                system,
+                Payment.Authorized(shipmentId, Money.Eur(10m), "AUTH-2", TestData.Now)
+            );
 
         await save.Should().ThrowAsync<DbUpdateException>();
     }
+
+    private static Task SavePaymentAsync(TestSystem system, Payment payment) =>
+        system.InScopeAsync(async provider =>
+        {
+            provider.GetRequiredService<IPaymentRepository>().Add(payment);
+            await provider
+                .GetRequiredService<IBillingUnitOfWork>()
+                .SaveChangesAsync(CancellationToken.None);
+        });
 
     internal static Task<PickupSlot> FirstSenderSlotAsync(TestSystem system) =>
         system.QueryAsync(db =>

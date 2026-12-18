@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Npgsql;
 using NpgsqlTypes;
+using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
 using Waybill.Domain.Shipments;
 using Waybill.Infrastructure.Persistence;
@@ -80,7 +81,7 @@ internal static class DataSetLoader
         );
         await CopyAsync(
             connection,
-            WaybillDbContext.Schema,
+            BillingDbContext.Schema,
             """
             payments (id, shipment_id, created_at, status, provider_reference, decline_reason,
                 captured_at, voided_at, amount, currency)
