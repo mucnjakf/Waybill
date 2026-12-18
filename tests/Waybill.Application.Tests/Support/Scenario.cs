@@ -2,7 +2,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Billing.Application;
+using Waybill.Billing.Contracts;
 using Waybill.Delivery.Application;
+using Waybill.Delivery.Contracts;
 using Waybill.Delivery.Domain;
 using Waybill.Notifications.Application;
 using Waybill.Shipments.Application;
@@ -34,6 +36,8 @@ internal sealed class Scenario
 
     public FakeNotificationProvider NotificationProvider { get; } = new();
 
+    public FakeBookingProcess BookingProcess { get; } = new();
+
     public FakeShipmentsUnitOfWork ShipmentsUnitOfWork { get; } = new();
 
     public FakeDeliveryUnitOfWork DeliveryUnitOfWork { get; } = new();
@@ -43,7 +47,26 @@ internal sealed class Scenario
     public FakeNotificationsUnitOfWork NotificationsUnitOfWork { get; } = new();
 
     public BookShipment BookShipment() =>
-        new(new InProcessPricing(), Billing(), Delivery(), Shipments, ShipmentsUnitOfWork, Clock);
+        new(
+            new InProcessPricing(),
+            Delivery(),
+            Shipments,
+            BookingProcess,
+            ShipmentsUnitOfWork,
+            Clock
+        );
+
+    public BookingOutcomeHandler BookingOutcomeHandler() =>
+        new(Shipments, ShipmentsUnitOfWork, Clock);
+
+    public AuthorizePaymentHandler AuthorizePaymentHandler() =>
+        new(Payments, PaymentAuthorizer(), BillingUnitOfWork);
+
+    public VoidPaymentHandler VoidPaymentHandler() =>
+        new(Payments, PaymentAuthorizer(), BillingUnitOfWork);
+
+    public SchedulePickupHandler SchedulePickupHandler() =>
+        new(PickupSlots, DeliveryJobs, PickupScheduler(), DeliveryUnitOfWork);
 
     public CancelShipment CancelShipment() =>
         new(Shipments, Delivery(), ShipmentsUnitOfWork, Clock);
@@ -83,12 +106,24 @@ internal sealed class Scenario
             PickupSlotId = slot.Id,
         };
 
-    /// <summary>Books a shipment that is confirmed, then forgets what the booking did.</summary>
+    /// <summary>
+    /// Books a shipment and takes the steps of a successful booking, then forgets what they did.
+    /// </summary>
     public async Task<Shipment> ConfirmedShipmentAsync()
     {
+        var slot = OpenSlot();
         var shipment = (
-            await BookShipment().ExecuteAsync(BookingIn(OpenSlot()), CancellationToken.None)
+            await BookShipment().ExecuteAsync(BookingIn(slot), CancellationToken.None)
         ).ShouldSucceed();
+        await AuthorizePaymentHandler()
+            .HandleAsync(new AuthorizePayment(shipment.Id, shipment.Price), CancellationToken.None);
+        await SchedulePickupHandler()
+            .HandleAsync(
+                new SchedulePickup(shipment.Id, shipment.TrackingNumber, slot.Id),
+                CancellationToken.None
+            );
+        await BookingOutcomeHandler()
+            .HandleAsync(new ConfirmShipment(shipment.Id), CancellationToken.None);
         shipment.Status.Should().Be(ShipmentStatus.Confirmed);
         shipment.ClearDomainEvents();
         foreach (var payment in Payments.All)
@@ -108,18 +143,11 @@ internal sealed class Scenario
         return shipment;
     }
 
-    private InProcessBilling Billing() =>
-        new(
-            new AuthorizePaymentHandler(PaymentAuthorizer(), BillingUnitOfWork),
-            new VoidPaymentHandler(Payments, PaymentAuthorizer(), BillingUnitOfWork)
-        );
-
     private InProcessDelivery Delivery()
     {
         var pickupScheduler = PickupScheduler();
         return new(
             new FindPickupSlotHandler(pickupScheduler),
-            new SchedulePickupHandler(PickupSlots, pickupScheduler, DeliveryUnitOfWork),
             new CancelPickupHandler(pickupScheduler, DeliveryUnitOfWork)
         );
     }

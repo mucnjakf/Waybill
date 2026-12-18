@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
+using Waybill.Delivery.Contracts;
+using Waybill.Shipments.Application;
 using Waybill.Shipments.Domain;
 
 namespace Waybill.Shipments.Infrastructure.Persistence;
@@ -14,6 +16,8 @@ public sealed class ShipmentsDbContext(DbContextOptions<ShipmentsDbContext> opti
 
     public DbSet<Shipment> Shipments => Set<Shipment>();
 
+    public DbSet<BookingSaga> BookingSagas => Set<BookingSaga>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -21,5 +25,9 @@ public sealed class ShipmentsDbContext(DbContextOptions<ShipmentsDbContext> opti
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
-        ModelConventions.Apply(configurationBuilder, typeof(Shipment).Assembly);
+        ModelConventions.Apply(
+            configurationBuilder,
+            typeof(Shipment).Assembly,
+            typeof(PickupSlotId).Assembly
+        );
 }

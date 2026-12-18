@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Waybill.BuildingBlocks.Infrastructure.Messaging;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Delivery.Application;
 using Waybill.Delivery.Infrastructure.Persistence;
@@ -59,7 +60,7 @@ public static class DeliveryModule
             services.ConfigureWolverine(options =>
             {
                 options.Discovery.IncludeType<FindPickupSlotHandler>();
-                options.Discovery.IncludeType<SchedulePickupHandler>();
+                options.AddCommandHandler<SchedulePickupHandler>();
                 options.Discovery.IncludeType<CancelPickupHandler>();
             });
             return services;

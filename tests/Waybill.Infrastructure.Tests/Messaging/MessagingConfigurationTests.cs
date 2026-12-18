@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Waybill.Billing.Application;
+using Waybill.Billing.Contracts;
 using Waybill.Billing.Infrastructure;
 using Waybill.BuildingBlocks.Application;
 using Waybill.BuildingBlocks.Infrastructure.Messaging;
@@ -29,6 +30,10 @@ public sealed class MessagingConfigurationTests
 
     private static readonly CourierId Courier = CourierId.For(TestData.SenderArea, 1);
 
+    private static readonly PickupSlotId Slot = PickupSlotId.New(TestData.Now);
+
+    private static readonly Money Price = Money.Eur(6.05m);
+
     private static readonly ShipmentsContracts.ContactDetails Contacts = new(
         TestData.Sender.Email,
         TestData.Recipient.Email,
@@ -49,6 +54,21 @@ public sealed class MessagingConfigurationTests
                 TestData.Now
             ),
             new DeliveryContracts.ParcelDelivered(Shipment, Tracking, "Ivo Ivić", TestData.Now),
+        ];
+
+    /// <summary>One message of every type the booking saga sends or receives.</summary>
+    public static TheoryData<object> BookingMessageSamples =>
+        [
+            new StartBooking(Shipment, Tracking, Slot, Price),
+            new AuthorizePayment(Shipment, Price),
+            new PaymentAuthorized(Shipment),
+            new PaymentRefused(Shipment, "Card expired"),
+            new SchedulePickup(Shipment, Tracking, Slot),
+            new PickupScheduled(Shipment),
+            new PickupRefused(Shipment, "Full"),
+            new VoidPayment(Shipment),
+            new ConfirmShipment(Shipment),
+            new RejectShipment(Shipment, "Full"),
         ];
 
     /// <summary>
@@ -181,18 +201,25 @@ public sealed class MessagingConfigurationTests
     [MemberData(nameof(IntegrationEventSamples))]
     public void Every_integration_event_survives_the_message_serializer(
         IIntegrationEvent integrationEvent
-    )
+    ) => ShouldSurviveTheSerializer(integrationEvent);
+
+    [Theory]
+    [MemberData(nameof(BookingMessageSamples))]
+    public void Every_booking_message_survives_the_message_serializer(object message) =>
+        ShouldSurviveTheSerializer(message);
+
+    private static void ShouldSurviveTheSerializer(object message)
     {
         var json = new JsonSerializerOptions();
         MessagingServices.ConfigureJson(json);
 
         var copy = JsonSerializer.Deserialize(
-            JsonSerializer.Serialize(integrationEvent, integrationEvent.GetType(), json),
-            integrationEvent.GetType(),
+            JsonSerializer.Serialize(message, message.GetType(), json),
+            message.GetType(),
             json
         );
 
-        copy.Should().Be(integrationEvent);
+        copy.Should().Be(message);
     }
 
     [Fact]

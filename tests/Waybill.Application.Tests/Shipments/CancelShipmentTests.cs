@@ -73,21 +73,20 @@ public sealed class CancelShipmentTests
     }
 
     [Fact]
-    public async Task A_cancellation_that_fails_to_save_leaves_the_pickup_cancelled()
+    public async Task A_cancellation_that_only_delivery_saved_goes_through_when_it_is_repeated()
     {
-        var shipment = await _scenario.ConfirmedShipmentAsync();
+        var confirmed = await _scenario.ConfirmedShipmentAsync();
         var deliveryJob = _scenario.DeliveryJobs.All.Single();
-        _scenario.ShipmentsUnitOfWork.NextSaveFailure = new InvalidOperationException(
-            "The database is down."
-        );
+        deliveryJob.Cancel(TestData.Now).ShouldSucceed();
+        var reserved = _scenario.PickupSlots.ReservedIn(deliveryJob.PickupSlotId);
 
-        var act = () => CancelAsync(shipment.Id);
+        var cancelled = (await CancelAsync(confirmed.Id)).ShouldSucceed();
 
-        await act.Should().ThrowAsync<InvalidOperationException>();
-        deliveryJob
-            .Status.Should()
-            .Be(DeliveryStatus.Cancelled, "nothing undoes it until the saga");
-        _scenario.PickupSlots.ReservedIn(deliveryJob.PickupSlotId).Should().Be(0);
+        cancelled.Status.Should().Be(ShipmentStatus.Cancelled);
+        _scenario
+            .PickupSlots.ReservedIn(deliveryJob.PickupSlotId)
+            .Should()
+            .Be(reserved, "the pickup was given back the first time");
     }
 
     private Task<CommandResult<Shipment>> CancelAsync(ShipmentId shipmentId) =>

@@ -22,8 +22,9 @@ public static class ShipmentsModule
     {
         /// <summary>
         /// Registers the Shipments module: its use cases, its database context, repository and outbox
-        /// unit of work, the migration of its schema on start, its requests to other modules, and its
-        /// consumer of other modules' integration events.
+        /// unit of work, the migration of its schema on start, its requests to other modules, the
+        /// booking saga and the handler of its outcome, and its consumer of other modules' integration
+        /// events.
         /// </summary>
         public IServiceCollection AddShipmentsModule(IConfiguration configuration)
         {
@@ -40,10 +41,15 @@ public static class ShipmentsModule
             services.AddHealthChecks().AddDbContextCheck<ShipmentsDbContext>();
             services.AddScoped<IShipmentRepository, ShipmentRepository>();
             services.AddScoped<IShipmentsUnitOfWork, ShipmentsUnitOfWork>();
+            services.AddScoped<IBookingProcess, BookingProcess>();
             services.AddScoped<IPricing, PricingRequests>();
-            services.AddScoped<IBilling, BillingRequests>();
             services.AddScoped<IDelivery, DeliveryRequests>();
-            services.ConfigureWolverine(options => options.AddEventConsumer(EventConsumer));
+            services.ConfigureWolverine(options =>
+            {
+                options.AddCommandHandler<BookingSaga>();
+                options.AddCommandHandler<BookingOutcomeHandler>();
+                options.AddEventConsumer(EventConsumer);
+            });
             return services;
         }
     }

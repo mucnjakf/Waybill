@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="WolverineFx" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\Waybill.BuildingBlocks.Application\Waybill.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\Billing\Waybill.Billing.Contracts\Waybill.Billing.Contracts.csproj" />
     <ProjectReference Include="..\..\Delivery\Waybill.Delivery.Contracts\Waybill.Delivery.Contracts.csproj" />

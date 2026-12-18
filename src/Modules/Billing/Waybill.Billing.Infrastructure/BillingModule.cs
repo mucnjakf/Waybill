@@ -44,8 +44,8 @@ public static class BillingModule
             );
             services.ConfigureWolverine(options =>
             {
-                options.Discovery.IncludeType<AuthorizePaymentHandler>();
-                options.Discovery.IncludeType<VoidPaymentHandler>();
+                options.AddCommandHandler<AuthorizePaymentHandler>();
+                options.AddCommandHandler<VoidPaymentHandler>();
                 options.AddEventConsumer(EventConsumer);
             });
             return services;

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Waybill.BuildingBlocks.Application;
 using Waybill.SharedKernel;
 using Wolverine.EntityFrameworkCore;
@@ -14,7 +15,18 @@ namespace Waybill.BuildingBlocks.Infrastructure.Persistence;
 public abstract class OutboxUnitOfWork<TContext>(IDbContextOutbox<TContext> outbox)
     where TContext : DbContext
 {
+    /// <summary>The explicit transaction this unit of work started last, if any.</summary>
+    private IDbContextTransaction? _explicitTransaction;
+
     private TContext DbContext => outbox.DbContext;
+
+    /// <summary>
+    /// Whether that transaction is still open. The outbox opens one of its own as soon as a message is
+    /// added to it; the next save has to commit that one.
+    /// </summary>
+    private bool InExplicitTransaction =>
+        _explicitTransaction is not null
+        && DbContext.Database.CurrentTransaction == _explicitTransaction;
 
     /// <summary>
     /// Saves the pending changes. Outside an explicit transaction this commits them together with
@@ -22,7 +34,7 @@ public abstract class OutboxUnitOfWork<TContext>(IDbContextOutbox<TContext> outb
     /// </summary>
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {
-        if (DbContext.Database.CurrentTransaction is null)
+        if (!InExplicitTransaction)
         {
             await CommitAsync(cancellationToken);
             return;
@@ -47,8 +59,8 @@ public abstract class OutboxUnitOfWork<TContext>(IDbContextOutbox<TContext> outb
             );
         }
 
-        var transaction = await DbContext.Database.BeginTransactionAsync(cancellationToken);
-        return new OutboxUnitOfWorkTransaction<TContext>(this, transaction);
+        _explicitTransaction = await DbContext.Database.BeginTransactionAsync(cancellationToken);
+        return new OutboxUnitOfWorkTransaction<TContext>(this, _explicitTransaction);
     }
 
     /// <returns>

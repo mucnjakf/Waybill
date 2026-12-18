@@ -26,7 +26,7 @@ public static class ShipmentEndpoints
 
     /// <summary>
     /// O3. Asynchronous by contract in every stage: 202 with the current status, which clients poll
-    /// with O2. In a single process the status is already final.
+    /// with O2. The booking goes on after the response: the shipment is still pending.
     /// </summary>
     private static async Task<
         Results<Accepted<ShipmentResponse>, ValidationProblem, UnprocessableEntity<ProblemDetails>>

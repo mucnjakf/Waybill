@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Waybill.Delivery.Api;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Api;
+using Waybill.Shipments.Domain;
 
 namespace Waybill.Api.Tests.Support;
 
@@ -81,6 +82,7 @@ internal sealed class ApiClient(HttpClient http)
             )
         )[0].Id;
 
+    /// <summary>Books a shipment and waits until the booking is confirmed or rejected.</summary>
     public async Task<ShipmentResponse> BookAsync(
         decimal weightKg = 2m,
         ServiceLevel serviceLevel = ServiceLevel.Standard
@@ -91,6 +93,9 @@ internal sealed class ApiClient(HttpClient http)
             TestData.Booking(await SenderSlotAsync(), weightKg, serviceLevel)
         );
         response.EnsureSuccessStatusCode();
-        return await ReadAsync<ShipmentResponse>(response);
+        return await EventuallyAsync<ShipmentResponse>(
+            response.Headers.Location!.ToString(),
+            shipment => shipment.Status is not ShipmentStatus.Pending
+        );
     }
 }

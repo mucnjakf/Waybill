@@ -17,11 +17,6 @@ internal sealed class DeliveryRequests(IMessageBus bus) : IDelivery
         CancellationToken cancellationToken
     ) => bus.InvokeAsync<Result<PickupSlotFound>>(request, cancellationToken);
 
-    public Task<Result<PickupScheduled>> ScheduleAsync(
-        SchedulePickup request,
-        CancellationToken cancellationToken
-    ) => bus.InvokeAsync<Result<PickupScheduled>>(request, cancellationToken);
-
     public Task<Result<PickupCancelled>> CancelAsync(
         CancelPickup request,
         CancellationToken cancellationToken

@@ -498,7 +498,8 @@
           "Waybill.Delivery.Contracts": "[1.0.0, )",
           "Waybill.Pricing.Contracts": "[1.0.0, )",
           "Waybill.Shipments.Contracts": "[1.0.0, )",
-          "Waybill.Shipments.Domain": "[1.0.0, )"
+          "Waybill.Shipments.Domain": "[1.0.0, )",
+          "WolverineFx": "[7.2.0, )"
         }
       },
       "waybill.shipments.contracts": {

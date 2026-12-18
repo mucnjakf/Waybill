@@ -60,7 +60,6 @@ public sealed class ApplicationServicesTests
         services.AddScoped<ITrackingEventRepository, InMemoryTrackingEvents>();
         services.AddBillingApplication();
         services.AddScoped<IBillingUnitOfWork, FakeBillingUnitOfWork>();
-        services.AddScoped<IBilling, InProcessBilling>();
         services.AddDeliveryApplication();
         services.AddScoped<IDeliveryUnitOfWork, FakeDeliveryUnitOfWork>();
         services.AddScoped<IDelivery, InProcessDelivery>();
@@ -77,6 +76,7 @@ public sealed class ApplicationServicesTests
         services.AddScoped<IPaymentProvider, FakePaymentProvider>();
         services.AddScoped<INotificationProvider, FakeNotificationProvider>();
         services.AddScoped<IShipmentsUnitOfWork, FakeShipmentsUnitOfWork>();
+        services.AddScoped<IBookingProcess, FakeBookingProcess>();
         return services.BuildServiceProvider(
             new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }
         );

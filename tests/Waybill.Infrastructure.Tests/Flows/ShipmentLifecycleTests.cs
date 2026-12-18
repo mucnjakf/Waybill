@@ -33,9 +33,10 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         var shipment = await BookAsync(system, slot.Id);
 
         shipment.Status.Should().Be(ShipmentStatus.Confirmed);
-        var stored = await system.QueryAsync(db => db.Shipments.SingleAsync());
-        stored.Status.Should().Be(ShipmentStatus.Confirmed);
-        stored.ConfirmedAt.Should().NotBeNull();
+        shipment.ConfirmedAt.Should().NotBeNull();
+        (await system.QueryAsync(db => db.BookingSagas.CountAsync()))
+            .Should()
+            .Be(0, "a saga that has ended is deleted");
         (await system.QueryBillingAsync(db => db.Payments.SingleAsync()))
             .Status.Should()
             .Be(PaymentStatus.Authorized);
@@ -59,9 +60,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
         var second = await BookAsync(system, slot.Id);
 
         second.Status.Should().Be(ShipmentStatus.Rejected);
-        (await system.QueryAsync(db => db.Shipments.SingleAsync(s => s.Id == second.Id)))
-            .RejectionReason.Should()
-            .Be(PickupScheduler.SlotFullReason);
+        second.RejectionReason.Should().Be(PickupScheduler.SlotFullReason);
         (
             await system.QueryBillingAsync(db =>
                 db.Payments.SingleAsync(p => p.ShipmentId == second.Id)
@@ -170,16 +169,25 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
             slotCapacity
         );
 
-    private static Task<Shipment> BookAsync(TestSystem system, PickupSlotId slotId) =>
-        system.InScopeAsync(async provider =>
-            await provider
-                .GetRequiredService<BookShipment>()
-                .ExecuteAsync(TestData.BookingIn(slotId), CancellationToken.None) switch
-            {
-                Shipment shipment => shipment,
-                RuleViolation violation => throw new InvalidOperationException(violation.Reason),
-            }
-        );
+    /// <summary>Books a shipment, waits for its saga to end and returns the shipment as stored.</summary>
+    private static async Task<Shipment> BookAsync(TestSystem system, PickupSlotId slotId)
+    {
+        var accepted = await system.InScopeAsync(provider => AcceptAsync(provider, slotId));
+        accepted.Status.Should().Be(ShipmentStatus.Pending);
+        return await system.QueryAsync(db => db.Shipments.SingleAsync(s => s.Id == accepted.Id));
+    }
+
+    private static async Task<Shipment> AcceptAsync(
+        IServiceProvider provider,
+        PickupSlotId slotId
+    ) =>
+        await provider
+            .GetRequiredService<BookShipment>()
+            .ExecuteAsync(TestData.BookingIn(slotId), CancellationToken.None) switch
+        {
+            Shipment shipment => shipment,
+            RuleViolation violation => throw new InvalidOperationException(violation.Reason),
+        };
 
     private static Task<List<TrackingEventType>> TimelineAsync(TestSystem system) =>
         system.QueryTrackingAsync(db =>

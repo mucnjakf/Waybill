@@ -23,21 +23,27 @@ public sealed class ShipmentApiTests(ApiFactory factory)
 
         response.StatusCode.Should().Be(HttpStatusCode.Accepted);
         var shipment = await ApiClient.ReadAsync<ShipmentResponse>(response);
-        shipment.Status.Should().Be(ShipmentStatus.Confirmed);
+        shipment.Status.Should().Be(ShipmentStatus.Pending);
         shipment.TrackingNumber.Should().StartWith("WB");
         shipment.Price.Should().Be(new BuildingBlocks.Api.MoneyDto(6.00m, "EUR"));
         response
             .Headers.Location.Should()
             .Be(new Uri($"/api/shipments/{shipment.Id}", UriKind.Relative));
 
-        var polled = await _client.GetAsync<ShipmentResponse>(
-            response.Headers.Location!.ToString()
+        var polled = await _client.EventuallyAsync<ShipmentResponse>(
+            response.Headers.Location!.ToString(),
+            s => s.Status == ShipmentStatus.Confirmed
         );
-        polled.Should().BeEquivalentTo(shipment);
+        polled
+            .Should()
+            .BeEquivalentTo(shipment, options =>
+                options.Excluding(s => s.Status).Excluding(s => s.ConfirmedAt)
+            );
+        polled.ConfirmedAt.Should().BeOnOrAfter(shipment.CreatedAt);
     }
 
     [Fact]
-    public async Task A_declined_payment_still_answers_202_with_the_rejection()
+    public async Task A_declined_payment_ends_in_a_rejection_with_the_reason()
     {
         var shipment = await _client.BookAsync(12.5m, ServiceLevel.Express);
 

@@ -7,7 +7,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 ## Status
 
 - **S0, the monolith:** complete, tagged `s0-final`.
-- **Step 1, S0 to the modular monolith S1:** in progress. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. All six contexts (Pricing, Tracking, Notifications, Billing, Delivery and Shipments) are modules, each with its own schema; the API only wires them together. Booking and cancellation ask Billing and Delivery through their contracts, the way booking asks Pricing for the quote, so the payment, the pickup and the shipment are saved in separate transactions until the booking saga (S1-08), which follows next.
+- **Step 1, S0 to the modular monolith S1:** in progress. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. All six contexts (Pricing, Tracking, Notifications, Billing, Delivery and Shipments) are modules, each with its own schema; the API only wires them together. Booking is a saga: the request checks the pickup slot, obtains the quote and saves the shipment as pending, and the payment and the pickup are then reserved step by step through durable messages, with the payment voided if the slot is full.
 
 ## Contents
 

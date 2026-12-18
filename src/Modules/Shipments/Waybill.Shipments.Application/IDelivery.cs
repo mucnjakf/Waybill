@@ -12,12 +12,6 @@ public interface IDelivery
         CancellationToken cancellationToken
     );
 
-    /// <returns>The scheduled pickup, or the reason to reject the shipment.</returns>
-    Task<Result<PickupScheduled>> ScheduleAsync(
-        SchedulePickup request,
-        CancellationToken cancellationToken
-    );
-
     /// <returns>The cancelled pickup, or the reason the shipment can no longer be cancelled.</returns>
     Task<Result<PickupCancelled>> CancelAsync(
         CancelPickup request,

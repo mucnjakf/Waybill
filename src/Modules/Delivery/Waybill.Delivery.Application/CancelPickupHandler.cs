@@ -8,7 +8,7 @@ namespace Waybill.Delivery.Application;
 /// <summary>
 /// Answers another module's <see cref="CancelPickup"/> request. The cancelled delivery job and the
 /// pickup given back to the slot are saved in one transaction before the answer is returned; a
-/// refusal changes nothing.
+/// refusal changes nothing, and neither does repeating the request.
 /// </summary>
 public sealed class CancelPickupHandler(
     PickupScheduler pickupScheduler,

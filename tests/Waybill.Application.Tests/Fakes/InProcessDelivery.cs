@@ -10,7 +10,6 @@ namespace Waybill.Application.Tests.Fakes;
 /// </summary>
 internal sealed class InProcessDelivery(
     FindPickupSlotHandler findPickupSlot,
-    SchedulePickupHandler schedulePickup,
     CancelPickupHandler cancelPickup
 ) : IDelivery
 {
@@ -18,11 +17,6 @@ internal sealed class InProcessDelivery(
         FindPickupSlot request,
         CancellationToken cancellationToken
     ) => findPickupSlot.HandleAsync(request, cancellationToken);
-
-    public Task<Result<PickupScheduled>> ScheduleAsync(
-        SchedulePickup request,
-        CancellationToken cancellationToken
-    ) => schedulePickup.HandleAsync(request, cancellationToken);
 
     public Task<Result<PickupCancelled>> CancelAsync(
         CancelPickup request,

@@ -3,7 +3,7 @@ using Waybill.SharedKernel;
 namespace Waybill.Billing.Contracts;
 
 /// <summary>
-/// Asks Billing to reserve the price of a shipment with the payment provider. The answer is a
-/// <see cref="Result{T}"/> of <see cref="PaymentAuthorized"/>, or the reason to reject the shipment.
+/// Asks Billing to reserve the price of a shipment with the payment provider. Billing answers with an
+/// <see cref="IPaymentDecision"/>. Asking again for the same shipment repeats the decision.
 /// </summary>
 public sealed record AuthorizePayment(ShipmentId ShipmentId, Money Amount);

@@ -52,7 +52,8 @@ public sealed class PickupScheduler(
 
     /// <returns>
     /// The cancelled delivery job, or a <see cref="RuleViolation"/> if the parcels have already been
-    /// picked up; the pickup is given back to the slot only on success.
+    /// picked up. The pickup is given back to the slot once: a delivery that is already cancelled is
+    /// returned as it is.
     /// </returns>
     public async Task<Result<DeliveryJob>> CancelAsync(
         ShipmentId shipmentId,
@@ -63,6 +64,11 @@ public sealed class PickupScheduler(
             ?? throw new InvalidOperationException(
                 $"Confirmed shipment {shipmentId} has no delivery job."
             );
+        if (deliveryJob.Status == DeliveryStatus.Cancelled)
+        {
+            return deliveryJob;
+        }
+
         return deliveryJob.Cancel(timeProvider.GetUtcNow()) switch
         {
             DeliveryCancelled => await ReleaseAsync(deliveryJob, cancellationToken),

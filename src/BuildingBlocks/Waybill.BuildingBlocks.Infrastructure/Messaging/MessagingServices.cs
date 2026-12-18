@@ -16,12 +16,19 @@ namespace Waybill.BuildingBlocks.Infrastructure.Messaging;
 /// In-process messaging on Wolverine. Integration events are stored in a transactional outbox together
 /// with the change that raised them, and delivered after the commit to one durable local queue per
 /// consuming context. Within a queue, the events of one shipment are handled one at a time, in order;
-/// different shipments are handled in parallel.
+/// different shipments are handled in parallel. Commands, which a saga sends one at a time per
+/// shipment, have a durable local queue per type.
 /// </summary>
 internal static class MessagingServices
 {
     /// <summary>The database schema of the message store (outbox, inbox and dead letters).</summary>
     public const string Schema = "wolverine";
+
+    /// <summary>
+    /// How many commands of one type are handled at the same time, whatever the machine. Most of the
+    /// time they wait for the payment provider or the database.
+    /// </summary>
+    private const int ParallelCommandsPerQueue = 20;
 
     /// <summary>
     /// The waits before retrying an event whose handler lost an optimistic concurrency race with
@@ -65,6 +72,10 @@ internal static class MessagingServices
         options.MessagePartitioning.ByMessage<IIntegrationEvent>(integrationEvent =>
             integrationEvent.ShipmentId.ToString()
         );
+
+        options
+            .Policies.ConfigureConventionalLocalRouting()
+            .CustomizeQueues((_, queue) => queue.MaximumParallelMessages(ParallelCommandsPerQueue));
 
         // Each module adds its own handlers and event consumers.
         options.Discovery.DisableConventionalDiscovery();

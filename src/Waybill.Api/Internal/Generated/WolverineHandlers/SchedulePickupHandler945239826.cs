@@ -35,6 +35,11 @@ namespace Internal.Generated.WolverineHandlers
             var pickupScheduler = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Delivery.Application.PickupScheduler>(serviceScope.ServiceProvider);
             
             /*
+            * Concrete type Waybill.Delivery.Infrastructure.Persistence.Repositories.DeliveryJobRepository is not public, so requires service location
+            */
+            var deliveryJobRepository = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Delivery.Application.IDeliveryJobRepository>(serviceScope.ServiceProvider);
+            
+            /*
             * Concrete type Waybill.Delivery.Infrastructure.Persistence.Repositories.PickupSlotRepository is not public, so requires service location
             */
             var pickupSlotRepository = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Delivery.Application.IPickupSlotRepository>(serviceScope.ServiceProvider);
@@ -43,7 +48,7 @@ namespace Internal.Generated.WolverineHandlers
 
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("message.handler", "Waybill.Delivery.Application.SchedulePickupHandler");
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("handler.type", "Waybill.Delivery.Application.SchedulePickupHandler");
-            var schedulePickupHandler = new Waybill.Delivery.Application.SchedulePickupHandler(pickupSlotRepository, pickupScheduler, deliveryUnitOfWork);
+            var schedulePickupHandler = new Waybill.Delivery.Application.SchedulePickupHandler(pickupSlotRepository, deliveryJobRepository, pickupScheduler, deliveryUnitOfWork);
             
             // The actual message execution
             var outgoing1 = await schedulePickupHandler.HandleAsync(schedulePickup, cancellation).ConfigureAwait(false);

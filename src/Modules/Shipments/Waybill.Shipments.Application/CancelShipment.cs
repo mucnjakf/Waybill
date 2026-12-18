@@ -12,8 +12,9 @@ namespace Waybill.Shipments.Application;
 /// voided after the commit, by the Billing module reacting to the cancellation.
 /// </summary>
 /// <remarks>
-/// If the shipment cannot be saved after Delivery cancelled the pickup, the shipment stays confirmed
-/// without a pickup. Nothing undoes a cancelled pickup; the booking saga (S1-08) closes that gap.
+/// The two saves are not atomic. If the shipment cannot be saved after Delivery cancelled the pickup,
+/// the request fails and the shipment stays confirmed without a pickup until the cancellation is
+/// repeated. Delivery accepts the repetition, so it goes through.
 /// </remarks>
 public sealed class CancelShipment(
     IShipmentRepository shipments,

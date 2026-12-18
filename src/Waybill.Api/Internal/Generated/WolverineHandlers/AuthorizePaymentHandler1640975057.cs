@@ -33,12 +33,17 @@ namespace Internal.Generated.WolverineHandlers
             * The service registration for Waybill.Billing.Application.IPaymentProvider is an 'opaque' lambda factory with the Transient lifetime and requires service location
             */
             var paymentAuthorizer = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Billing.Application.PaymentAuthorizer>(serviceScope.ServiceProvider);
+            
+            /*
+            * Concrete type Waybill.Billing.Infrastructure.Persistence.PaymentRepository is not public, so requires service location
+            */
+            var paymentRepository = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Billing.Application.IPaymentRepository>(serviceScope.ServiceProvider);
             // The actual message body
             var authorizePayment = (Waybill.Billing.Contracts.AuthorizePayment)context.Envelope.Message;
 
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("message.handler", "Waybill.Billing.Application.AuthorizePaymentHandler");
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("handler.type", "Waybill.Billing.Application.AuthorizePaymentHandler");
-            var authorizePaymentHandler = new Waybill.Billing.Application.AuthorizePaymentHandler(paymentAuthorizer, billingUnitOfWork);
+            var authorizePaymentHandler = new Waybill.Billing.Application.AuthorizePaymentHandler(paymentRepository, paymentAuthorizer, billingUnitOfWork);
             
             // The actual message execution
             var outgoing1 = await authorizePaymentHandler.HandleAsync(authorizePayment, cancellation).ConfigureAwait(false);

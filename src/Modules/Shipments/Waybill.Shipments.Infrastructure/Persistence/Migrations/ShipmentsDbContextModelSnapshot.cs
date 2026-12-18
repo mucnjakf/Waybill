@@ -17,7 +17,7 @@ partial class ShipmentsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218223444_MoveShipmentsToTheirOwnSchema";
+    public override string LastMigrationId => "20261218225859_AddBookingSagas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,6 +28,36 @@ partial class ShipmentsDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Waybill.Shipments.Application.BookingSaga", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("shipment_id");
+
+                b.Property<DateTimeOffset>("LastModified")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("last_modified");
+
+                b.Property<Guid>("PickupSlotId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("pickup_slot_id");
+
+                b.Property<string>("TrackingNumber")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("tracking_number");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer")
+                    .HasColumnName("version");
+
+                b.HasKey("Id")
+                    .HasName("pk_booking_sagas");
+
+                b.ToTable("booking_sagas", "shipments");
+            });
 
         modelBuilder.Entity("Waybill.Shipments.Domain.Shipment", b =>
             {
