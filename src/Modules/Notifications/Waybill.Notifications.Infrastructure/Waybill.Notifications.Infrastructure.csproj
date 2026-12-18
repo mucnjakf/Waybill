@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Waybill.Infrastructure.Tests" />
+    <InternalsVisibleTo Include="Waybill.ExternalSystems.Tests" />
+    <InternalsVisibleTo Include="Waybill.DataGenerator" />
+    <InternalsVisibleTo Include="Waybill.DataGenerator.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Waybill.BuildingBlocks.Infrastructure\Waybill.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\Waybill.Notifications.Application\Waybill.Notifications.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="WolverineFx" />
+  </ItemGroup>
+</Project>

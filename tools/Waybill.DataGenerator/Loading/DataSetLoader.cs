@@ -2,7 +2,9 @@ using System.Text.Json;
 using Npgsql;
 using NpgsqlTypes;
 using Waybill.DataGenerator.Rows;
+using Waybill.Domain.Shipments;
 using Waybill.Infrastructure.Persistence;
+using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
@@ -146,7 +148,7 @@ internal static class DataSetLoader
         );
         await CopyAsync(
             connection,
-            WaybillDbContext.Schema,
+            NotificationsDbContext.Schema,
             """
             notifications (id, shipment_id, channel, recipient, template, status, created_at,
                 provider_message_id, error)
@@ -166,7 +168,28 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
+        await CopyAsync(
+            connection,
+            NotificationsDbContext.Schema,
+            "shipment_contacts (shipment_id, sender_email, recipient_email, recipient_phone)",
+            dataSet.Shipments.Where(WasConfirmed),
+            async (row, shipment, token) =>
+            {
+                await row.WriteAsync(shipment.Id, NpgsqlDbType.Uuid, token);
+                await row.WriteAsync(shipment.Sender.Email, NpgsqlDbType.Text, token);
+                await row.WriteAsync(shipment.Recipient.Email, NpgsqlDbType.Text, token);
+                await row.WriteAsync(shipment.Recipient.Phone, NpgsqlDbType.Text, token);
+            },
+            cancellationToken
+        );
     }
+
+    /// <summary>
+    /// Notifications keeps the contact details of every shipment it was told was confirmed: all but
+    /// the pending and the rejected ones.
+    /// </summary>
+    private static bool WasConfirmed(ShipmentRow shipment) =>
+        shipment.Status is not (ShipmentStatus.Pending or ShipmentStatus.Rejected);
 
     private static async Task WritePartyAsync(
         NpgsqlBinaryImporter row,

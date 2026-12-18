@@ -9,7 +9,7 @@ namespace Internal.Generated.WolverineHandlers
     {
         public override System.Type[] HandlerTypes()
         {
-            return new System.Type[] { typeof(Waybill.Application.Billing.PaymentSettlement), typeof(Waybill.Application.Notifications.NotificationSender), typeof(Waybill.Application.Shipments.ShipmentProgress), typeof(Waybill.Pricing.Application.QuoteShipmentHandler), typeof(Waybill.Tracking.Application.TrackingTimelineUpdater) };
+            return new System.Type[] { typeof(Waybill.Application.Billing.PaymentSettlement), typeof(Waybill.Application.Shipments.ShipmentProgress), typeof(Waybill.Notifications.Application.NotificationSender), typeof(Waybill.Pricing.Application.QuoteShipmentHandler), typeof(Waybill.Tracking.Application.TrackingTimelineUpdater) };
         }
 
         public override System.Type[] MessageTypes()
@@ -19,7 +19,7 @@ namespace Internal.Generated.WolverineHandlers
 
         public override System.Type[] RootedTypes()
         {
-            return new System.Type[] { typeof(Waybill.Application.Billing.PaymentSettlement), typeof(Waybill.Application.Notifications.NotificationSender), typeof(Waybill.Application.Shipments.ShipmentProgress), typeof(Waybill.Pricing.Application.QuoteShipmentHandler), typeof(Waybill.Tracking.Application.TrackingTimelineUpdater), typeof(Waybill.Delivery.Contracts.DeliveryAttemptFailed), typeof(Waybill.Delivery.Contracts.ParcelDelivered), typeof(Waybill.Delivery.Contracts.ParcelPickedUp), typeof(Waybill.Pricing.Contracts.QuoteShipment), typeof(Waybill.Shipments.Contracts.ShipmentCancelled), typeof(Waybill.Shipments.Contracts.ShipmentConfirmed) };
+            return new System.Type[] { typeof(Waybill.Application.Billing.PaymentSettlement), typeof(Waybill.Application.Shipments.ShipmentProgress), typeof(Waybill.Notifications.Application.NotificationSender), typeof(Waybill.Pricing.Application.QuoteShipmentHandler), typeof(Waybill.Tracking.Application.TrackingTimelineUpdater), typeof(Waybill.Delivery.Contracts.DeliveryAttemptFailed), typeof(Waybill.Delivery.Contracts.ParcelDelivered), typeof(Waybill.Delivery.Contracts.ParcelPickedUp), typeof(Waybill.Pricing.Contracts.QuoteShipment), typeof(Waybill.Shipments.Contracts.ShipmentCancelled), typeof(Waybill.Shipments.Contracts.ShipmentConfirmed) };
         }
     }
 
@@ -33,24 +33,24 @@ namespace Internal.Generated.WolverineHandlers
     {
         [global::System.Runtime.CompilerServices.ModuleInitializer]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.GeneratedHandlerRegistry))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.DeliveryAttemptFailed403265999_NotificationSenderHandler1924276678))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.DeliveryAttemptFailed403265999_NotificationSenderHandler181299898))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.DeliveryAttemptFailed403265999_TrackingTimelineUpdaterHandler1167332658))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelDelivered1750788242_NotificationSenderHandler1924276678))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelDelivered1750788242_NotificationSenderHandler181299898))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelDelivered1750788242_ShipmentProgressHandler1185241076))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelDelivered1750788242_TrackingTimelineUpdaterHandler1167332658))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUp1750181487_NotificationSenderHandler1924276678))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUp1750181487_NotificationSenderHandler181299898))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUp1750181487_PaymentSettlementHandler1047388686))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUp1750181487_ShipmentProgressHandler1185241076))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUp1750181487_TrackingTimelineUpdaterHandler1167332658))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.QuoteShipmentHandler1171481445))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentCancelled664789495_NotificationSenderHandler1924276678))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentCancelled664789495_NotificationSenderHandler181299898))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentCancelled664789495_PaymentSettlementHandler1047388686))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentCancelled664789495_TrackingTimelineUpdaterHandler1167332658))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentConfirmed31620637_NotificationSenderHandler1924276678))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentConfirmed31620637_NotificationSenderHandler181299898))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentConfirmed31620637_TrackingTimelineUpdaterHandler1167332658))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Application.Billing.PaymentSettlement))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Application.Notifications.NotificationSender))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Application.Shipments.ShipmentProgress))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Notifications.Application.NotificationSender))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Pricing.Application.QuoteShipmentHandler))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Tracking.Application.TrackingTimelineUpdater))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.DeliveryAttemptFailed))]

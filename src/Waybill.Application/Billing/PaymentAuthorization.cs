@@ -1,4 +1,4 @@
-using Waybill.Application.Common.Providers;
+using Waybill.BuildingBlocks.Application.Providers;
 
 namespace Waybill.Application.Billing;
 

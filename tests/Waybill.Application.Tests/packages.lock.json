@@ -167,6 +167,21 @@
           "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
+      "waybill.notifications.application": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.BuildingBlocks.Application": "[1.0.0, )",
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
+          "Waybill.Notifications.Domain": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )"
+        }
+      },
+      "waybill.notifications.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
       "waybill.pricing.application": {
         "type": "Project",
         "dependencies": {

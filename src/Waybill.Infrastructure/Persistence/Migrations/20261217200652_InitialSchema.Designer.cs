@@ -209,7 +209,7 @@ partial class _20261217200652_InitialSchema
                     });
             });
 
-        modelBuilder.Entity("Waybill.Domain.Notifications.Notification", b =>
+        modelBuilder.Entity("Waybill.Notifications.Domain.Notification", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid")
@@ -556,7 +556,7 @@ partial class _20261217200652_InitialSchema
                     .HasConstraintName("fk_delivery_jobs_shipments_shipment_id");
             });
 
-        modelBuilder.Entity("Waybill.Domain.Notifications.Notification", b =>
+        modelBuilder.Entity("Waybill.Notifications.Domain.Notification", b =>
             {
                 b.HasOne("Waybill.Domain.Shipments.Shipment", null)
                     .WithMany()

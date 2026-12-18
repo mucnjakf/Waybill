@@ -1,5 +1,5 @@
-using Waybill.Application.Common.Providers;
 using Waybill.Application.Tests.Support;
+using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.Delivery.Contracts;
 using Waybill.Domain.Billing;
 using Waybill.Shipments.Contracts;

@@ -1,5 +1,5 @@
-using Waybill.Application.Notifications;
-using Waybill.Domain.Notifications;
+using Waybill.Notifications.Application;
+using Waybill.Notifications.Domain;
 using Waybill.SharedKernel;
 
 namespace Waybill.Application.Tests.Fakes;

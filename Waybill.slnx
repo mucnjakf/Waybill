@@ -18,6 +18,12 @@
   <Folder Name="/src/Modules/Delivery/">
     <Project Path="src/Modules/Delivery/Waybill.Delivery.Contracts/Waybill.Delivery.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Notifications/">
+    <Project Path="src/Modules/Notifications/Waybill.Notifications.Api/Waybill.Notifications.Api.csproj" />
+    <Project Path="src/Modules/Notifications/Waybill.Notifications.Application/Waybill.Notifications.Application.csproj" />
+    <Project Path="src/Modules/Notifications/Waybill.Notifications.Domain/Waybill.Notifications.Domain.csproj" />
+    <Project Path="src/Modules/Notifications/Waybill.Notifications.Infrastructure/Waybill.Notifications.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Pricing/">
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Api/Waybill.Pricing.Api.csproj" />
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Application/Waybill.Pricing.Application.csproj" />

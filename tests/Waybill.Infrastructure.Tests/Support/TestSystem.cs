@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Waybill.Application;
 using Waybill.Infrastructure.Persistence;
+using Waybill.Notifications.Infrastructure;
+using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure;
@@ -56,6 +58,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         builder.Services.AddInfrastructure(builder.Configuration, typeof(TestSystem).Assembly);
         builder.Services.AddPricingModule(builder.Configuration);
         builder.Services.AddTrackingModule(builder.Configuration);
+        builder.Services.AddNotificationsModule(builder.Configuration);
         builder.Services.AddWolverineRuntimeCompilation();
         configure?.Invoke(builder.Services);
         builder.ConfigureContainer(
@@ -125,6 +128,13 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
     {
         await using var scope = host.Services.CreateAsyncScope();
         return await query(scope.ServiceProvider.GetRequiredService<TrackingDbContext>());
+    }
+
+    /// <summary>Reads Notifications' schema with a fresh context.</summary>
+    public async Task<T> QueryNotificationsAsync<T>(Func<NotificationsDbContext, Task<T>> query)
+    {
+        await using var scope = host.Services.CreateAsyncScope();
+        return await query(scope.ServiceProvider.GetRequiredService<NotificationsDbContext>());
     }
 
     public async ValueTask DisposeAsync()

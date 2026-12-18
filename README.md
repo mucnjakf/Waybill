@@ -7,7 +7,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 ## Status
 
 - **S0, the monolith:** complete, tagged `s0-final`.
-- **Step 1, S0 to the modular monolith S1:** in progress. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. Pricing and Tracking are extracted as modules, each with its own schema; the other contexts follow one at a time. The contexts not yet extracted already publish their events as integration events through contracts (`Shipments.Contracts`, `Delivery.Contracts`), so a module never sees their domain events.
+- **Step 1, S0 to the modular monolith S1:** in progress. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. Pricing, Tracking and Notifications are extracted as modules, each with its own schema; the other contexts follow one at a time. The contexts not yet extracted already publish their events as integration events through contracts (`Shipments.Contracts`, `Delivery.Contracts`), so a module never sees their domain events.
 
 ## Contents
 

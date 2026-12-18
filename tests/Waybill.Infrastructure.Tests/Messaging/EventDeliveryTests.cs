@@ -2,9 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Waybill.Application.Common;
-using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.Notifications.Application;
 using Waybill.Shipments.Contracts;
 using Waybill.Tracking.Application;
 
@@ -39,7 +39,7 @@ public sealed class EventDeliveryTests(PostgresFixture postgres)
         );
 
         session.MovedToErrorQueue.MessagesOf<ShipmentConfirmed>().Should().ContainSingle();
-        (await system.QueryAsync(db => db.Notifications.CountAsync()))
+        (await system.QueryNotificationsAsync(db => db.Notifications.CountAsync()))
             .Should()
             .Be(1, "the notifications consumer is not affected by the tracking failure");
     }

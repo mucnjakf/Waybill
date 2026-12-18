@@ -1,4 +1,4 @@
-using Waybill.Application.Notifications;
+using Waybill.Notifications.Application;
 
 namespace Waybill.Infrastructure.Tests.Support;
 

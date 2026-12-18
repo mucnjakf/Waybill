@@ -8,6 +8,8 @@ using Waybill.Domain.Billing.Events;
 using Waybill.Domain.Delivery;
 using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.Notifications.Application;
+using Waybill.Notifications.Infrastructure;
 using Waybill.SharedKernel;
 using Waybill.Tracking.Application;
 using Waybill.Tracking.Infrastructure;
@@ -26,10 +28,16 @@ public sealed class MessagingConfigurationTests
 
     private static readonly CourierId Courier = CourierId.For(TestData.SenderArea, 1);
 
+    private static readonly ShipmentsContracts.ContactDetails Contacts = new(
+        TestData.Sender.Email,
+        TestData.Recipient.Email,
+        TestData.Recipient.Phone
+    );
+
     /// <summary>One integration event of every type, with every field set.</summary>
     public static TheoryData<IIntegrationEvent> IntegrationEventSamples =>
         [
-            new ShipmentsContracts.ShipmentConfirmed(Shipment, Tracking, TestData.Now),
+            new ShipmentsContracts.ShipmentConfirmed(Shipment, Tracking, Contacts, TestData.Now),
             new ShipmentsContracts.ShipmentCancelled(Shipment, Tracking, TestData.Now),
             new DeliveryContracts.ParcelPickedUp(Shipment, Tracking, Courier.Value, TestData.Now),
             new DeliveryContracts.DeliveryAttemptFailed(
@@ -50,8 +58,14 @@ public sealed class MessagingConfigurationTests
         new()
         {
             {
-                new ShipmentsEvents.ShipmentConfirmed(Shipment, Tracking, TestData.Now),
-                new ShipmentsContracts.ShipmentConfirmed(Shipment, Tracking, TestData.Now)
+                new ShipmentsEvents.ShipmentConfirmed(
+                    Shipment,
+                    Tracking,
+                    TestData.Sender,
+                    TestData.Recipient,
+                    TestData.Now
+                ),
+                new ShipmentsContracts.ShipmentConfirmed(Shipment, Tracking, Contacts, TestData.Now)
             },
             {
                 new ShipmentsEvents.ShipmentRejected(
@@ -118,7 +132,7 @@ public sealed class MessagingConfigurationTests
 
     /// <summary>Every consumer of integration events: the application's and the modules'.</summary>
     private static IEnumerable<EventConsumer> Consumers =>
-        [.. EventConsumers.All, TrackingModule.EventConsumer];
+        [.. EventConsumers.All, TrackingModule.EventConsumer, NotificationsModule.EventConsumer];
 
     [Fact]
     public void The_samples_cover_every_integration_event_type() =>
@@ -177,7 +191,12 @@ public sealed class MessagingConfigurationTests
             .Should()
             .OnlyHaveUniqueItems()
             .And.BeEquivalentTo(
-                new[] { typeof(ApplicationServices).Assembly, typeof(TrackingApplication).Assembly }
+                new[]
+                {
+                    typeof(ApplicationServices).Assembly,
+                    typeof(TrackingApplication).Assembly,
+                    typeof(NotificationsApplication).Assembly,
+                }
                     .SelectMany(assembly => assembly.GetTypes())
                     .Where(type =>
                         type.GetInterfaces()

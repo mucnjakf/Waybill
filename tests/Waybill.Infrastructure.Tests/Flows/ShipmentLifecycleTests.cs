@@ -3,14 +3,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Waybill.Application.Billing;
 using Waybill.Application.Delivery;
-using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
 using Waybill.Infrastructure.Tests.Persistence;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.Notifications.Application;
+using Waybill.Notifications.Domain;
 using Waybill.SharedKernel;
 using Waybill.Tracking.Domain;
 
@@ -43,7 +43,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
             .Be(slot.Id);
         (await ReservedAsync(system, slot.Id)).Should().Be(1);
         (await TimelineAsync(system)).Should().Equal(TrackingEventType.Booked);
-        (await system.QueryAsync(db => db.Notifications.SingleAsync()))
+        (await system.QueryNotificationsAsync(db => db.Notifications.SingleAsync()))
             .Template.Should()
             .Be(NotificationTemplate.BookingConfirmed);
     }
@@ -120,7 +120,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
                 TrackingEventType.DeliveryAttemptFailed,
                 TrackingEventType.Delivered
             );
-        (await system.QueryAsync(db => db.Notifications.CountAsync())).Should().Be(4);
+        (await system.QueryNotificationsAsync(db => db.Notifications.CountAsync())).Should().Be(4);
     }
 
     [Fact]

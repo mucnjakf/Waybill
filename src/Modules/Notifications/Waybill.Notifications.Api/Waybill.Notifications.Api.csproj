@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Waybill.BuildingBlocks.Api\Waybill.BuildingBlocks.Api.csproj" />
+    <ProjectReference Include="..\Waybill.Notifications.Application\Waybill.Notifications.Application.csproj" />
+  </ItemGroup>
+</Project>

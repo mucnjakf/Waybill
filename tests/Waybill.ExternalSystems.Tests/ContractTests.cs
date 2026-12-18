@@ -1,11 +1,11 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Waybill.Application.Billing;
-using Waybill.Application.Common.Providers;
-using Waybill.Application.Notifications;
-using Waybill.Domain.Notifications;
+using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.ExternalSystems.Simulation;
 using Waybill.ExternalSystems.Tests.Support;
+using Waybill.Notifications.Application;
+using Waybill.Notifications.Domain;
 using Waybill.SharedKernel;
 
 namespace Waybill.ExternalSystems.Tests;

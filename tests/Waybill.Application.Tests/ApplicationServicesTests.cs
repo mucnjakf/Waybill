@@ -4,10 +4,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Waybill.Application.Billing;
 using Waybill.Application.Common;
 using Waybill.Application.Delivery;
-using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.BuildingBlocks.Application;
+using Waybill.Notifications.Application;
 using Waybill.Tracking.Application;
 
 namespace Waybill.Application.Tests;
@@ -16,7 +16,12 @@ public sealed class ApplicationServicesTests
 {
     public static TheoryData<Type, Type> HandledEvents =>
         [
-            .. new[] { typeof(ApplicationServices).Assembly, typeof(TrackingApplication).Assembly }
+            .. new[]
+            {
+                typeof(ApplicationServices).Assembly,
+                typeof(TrackingApplication).Assembly,
+                typeof(NotificationsApplication).Assembly,
+            }
                 .SelectMany(assembly => assembly.GetTypes())
                 .Where(type => type is { IsClass: true, IsAbstract: false })
                 .SelectMany(type =>
@@ -51,6 +56,9 @@ public sealed class ApplicationServicesTests
         services.AddApplication();
         services.AddTrackingApplication();
         services.AddScoped<ITrackingEventRepository, InMemoryTrackingEvents>();
+        services.AddNotificationsApplication();
+        services.AddScoped<IShipmentContactsRepository, InMemoryShipmentContacts>();
+        services.AddScoped<INotificationsUnitOfWork, FakeNotificationsUnitOfWork>();
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddScoped<IShipmentRepository, InMemoryShipments>();
         services.AddScoped<IPaymentRepository, InMemoryPayments>();

@@ -3,8 +3,8 @@ using Waybill.DataGenerator.Rows;
 using Waybill.DataGenerator.Tests.Support;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
+using Waybill.Notifications.Domain;
 using Waybill.SharedKernel;
 using Waybill.Tracking.Domain;
 

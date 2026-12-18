@@ -658,7 +658,9 @@
         "type": "Project",
         "dependencies": {
           "EFCore.NamingConventions": "[11.0.0, )",
+          "Microsoft.Extensions.Http.Resilience": "[11.0.1, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
+          "Waybill.BuildingBlocks.Application": "[1.0.0, )",
           "Waybill.SharedKernel": "[1.0.0, )",
           "WolverineFx": "[7.2.0, )"
         }
@@ -690,6 +692,30 @@
           "WolverineFx": "[7.2.0, )",
           "WolverineFx.EntityFrameworkCore": "[7.2.0, )",
           "WolverineFx.Postgresql": "[7.2.0, )"
+        }
+      },
+      "waybill.notifications.application": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.BuildingBlocks.Application": "[1.0.0, )",
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
+          "Waybill.Notifications.Domain": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )"
+        }
+      },
+      "waybill.notifications.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.notifications.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.1, )",
+          "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "Waybill.Notifications.Application": "[1.0.0, )",
+          "WolverineFx": "[7.2.0, )"
         }
       },
       "waybill.pricing.application": {

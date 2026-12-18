@@ -6,6 +6,10 @@ using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Delivery.Contracts;
 using Waybill.Domain.Shipments;
 using Waybill.Infrastructure;
+using Waybill.Notifications.Api;
+using Waybill.Notifications.Application;
+using Waybill.Notifications.Domain;
+using Waybill.Notifications.Infrastructure;
 using Waybill.Pricing.Api;
 using Waybill.Pricing.Application;
 using Waybill.Pricing.Contracts;
@@ -47,6 +51,16 @@ internal static class WaybillArchitecture
                 typeof(GetQuote).Assembly,
                 typeof(PricingModule).Assembly,
                 typeof(PricingEndpoints).Assembly,
+            ]
+        ),
+        new(
+            "Notifications",
+            null,
+            [
+                typeof(Notification).Assembly,
+                typeof(NotificationsApplication).Assembly,
+                typeof(NotificationsModule).Assembly,
+                typeof(NotificationEndpoints).Assembly,
             ]
         ),
         new(

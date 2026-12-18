@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Waybill.DataGenerator.Loading;
 using Waybill.DataGenerator.Tests.Support;
 using Waybill.Domain.Delivery;
+using Waybill.Domain.Shipments;
 using Waybill.Infrastructure.Persistence;
+using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.SharedKernel;
 using Waybill.Tracking.Infrastructure.Persistence;
@@ -29,9 +31,6 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         (await dbContext.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
         (await dbContext.Payments.ToListAsync(Cancellation)).Should().HaveCount(400);
         (await dbContext.DeliveryJobs.ToListAsync(Cancellation)).Should().HaveCount(400);
-        (await dbContext.Notifications.ToListAsync(Cancellation))
-            .Should()
-            .HaveSameCount(dataSet.Notifications);
         (await dbContext.PickupSlots.ToListAsync(Cancellation))
             .Sum(s => s.Reserved)
             .Should()
@@ -42,6 +41,25 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         (await tracking.TrackingEvents.ToListAsync(Cancellation))
             .Should()
             .HaveSameCount(dataSet.TrackingEvents);
+        await using var notifications = OpenNotifications(connectionString);
+        (await notifications.Notifications.ToListAsync(Cancellation))
+            .Should()
+            .HaveSameCount(dataSet.Notifications);
+        var contacts = await notifications.ShipmentContacts.ToListAsync(Cancellation);
+        contacts
+            .Should()
+            .HaveCount(
+                dataSet.Shipments.Count(s =>
+                    s.Status is not (ShipmentStatus.Pending or ShipmentStatus.Rejected)
+                )
+            );
+        contacts
+            .Select(c => c.ShipmentId.Value)
+            .Should()
+            .Contain(
+                dataSet.Notifications.Select(n => n.ShipmentId).Distinct(),
+                "every shipment with notifications can be notified again"
+            );
     }
 
     [Fact]
@@ -114,6 +132,13 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         new(
             PricingDatabase
                 .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
+                .Options
+        );
+
+    private static NotificationsDbContext OpenNotifications(string connectionString) =>
+        new(
+            NotificationsDatabase
+                .Configure(new DbContextOptionsBuilder<NotificationsDbContext>(), connectionString)
                 .Options
         );
 

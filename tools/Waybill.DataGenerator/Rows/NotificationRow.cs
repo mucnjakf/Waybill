@@ -1,4 +1,4 @@
-using Waybill.Domain.Notifications;
+using Waybill.Notifications.Domain;
 
 namespace Waybill.DataGenerator.Rows;
 

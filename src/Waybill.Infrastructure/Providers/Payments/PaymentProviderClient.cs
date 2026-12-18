@@ -1,6 +1,7 @@
 using System.Net;
 using Waybill.Application.Billing;
-using Waybill.Application.Common.Providers;
+using Waybill.BuildingBlocks.Application.Providers;
+using Waybill.BuildingBlocks.Infrastructure.Providers;
 using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Providers.Payments;
@@ -16,6 +17,8 @@ namespace Waybill.Infrastructure.Providers.Payments;
 /// </summary>
 internal sealed class PaymentProviderClient(HttpClient httpClient) : IPaymentProvider
 {
+    public const string Section = "Waybill:PaymentProvider";
+
     public async Task<PaymentAuthorization> AuthorizeAsync(
         ShipmentId shipmentId,
         Money amount,

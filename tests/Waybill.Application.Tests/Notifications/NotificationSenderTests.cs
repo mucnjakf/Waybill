@@ -1,26 +1,35 @@
-using Waybill.Application.Common.Providers;
 using Waybill.Application.Tests.Support;
+using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.Delivery.Contracts;
-using Waybill.Domain.Notifications;
+using Waybill.Notifications.Domain;
+using Waybill.SharedKernel;
 using Waybill.Shipments.Contracts;
 
 namespace Waybill.Application.Tests.Notifications;
 
 public sealed class NotificationSenderTests
 {
+    private static readonly ShipmentId ShipmentId = ShipmentId.New(TestData.Now);
+
+    private static readonly TrackingNumber TrackingNumber = TrackingNumber.New();
+
+    private static readonly ShipmentConfirmed Confirmed = new(
+        ShipmentId,
+        TrackingNumber,
+        new ContactDetails(
+            TestData.Sender.Email,
+            TestData.Recipient.Email,
+            TestData.Recipient.Phone
+        ),
+        TestData.Now
+    );
+
     private readonly Scenario _scenario = new();
 
     [Fact]
     public async Task The_sender_is_told_by_email_that_the_booking_is_confirmed()
     {
-        var shipment = await _scenario.ConfirmedShipmentAsync();
-
-        await _scenario
-            .NotificationSender()
-            .HandleAsync(
-                new ShipmentConfirmed(shipment.Id, shipment.TrackingNumber, TestData.Now),
-                CancellationToken.None
-            );
+        await _scenario.NotificationSender().HandleAsync(Confirmed, CancellationToken.None);
 
         var notification = _scenario.Notifications.All.Should().ContainSingle().Subject;
         notification.Status.Should().Be(NotificationStatus.Sent);
@@ -28,49 +37,78 @@ public sealed class NotificationSenderTests
         notification.Recipient.Should().Be(TestData.Sender.Email);
         notification.Template.Should().Be(NotificationTemplate.BookingConfirmed);
         notification.ProviderMessageId.Should().Be("MSG-1");
-        _scenario.UnitOfWork.Saves.Should().Be(1);
+        _scenario.NotificationsUnitOfWork.Saves.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task The_confirmation_keeps_the_contact_details_once()
+    {
+        var sender = _scenario.NotificationSender();
+
+        await sender.HandleAsync(Confirmed, CancellationToken.None);
+        await sender.HandleAsync(Confirmed, CancellationToken.None);
+
+        var contacts = _scenario.ShipmentContacts.All.Should().ContainSingle().Subject;
+        contacts.ShipmentId.Should().Be(ShipmentId);
+        contacts.SenderEmail.Should().Be(TestData.Sender.Email);
+        contacts.RecipientEmail.Should().Be(TestData.Recipient.Email);
+        contacts.RecipientPhone.Should().Be(TestData.Recipient.Phone);
     }
 
     [Fact]
     public async Task The_recipient_is_told_by_sms_that_a_delivery_attempt_failed()
     {
-        var shipment = await _scenario.ConfirmedShipmentAsync();
+        var sender = _scenario.NotificationSender();
+        await sender.HandleAsync(Confirmed, CancellationToken.None);
 
-        await _scenario
-            .NotificationSender()
-            .HandleAsync(
-                new DeliveryAttemptFailed(
-                    shipment.Id,
-                    shipment.TrackingNumber,
-                    1,
-                    "Nobody at home",
-                    TestData.Now
-                ),
-                CancellationToken.None
-            );
+        await sender.HandleAsync(
+            new DeliveryAttemptFailed(
+                ShipmentId,
+                TrackingNumber,
+                1,
+                "Nobody at home",
+                TestData.Now
+            ),
+            CancellationToken.None
+        );
 
-        var message = _scenario.NotificationProvider.Sent.Should().ContainSingle().Subject;
+        var message = _scenario.NotificationProvider.Sent[^1];
         message.Channel.Should().Be(NotificationChannel.Sms);
         message.Recipient.Should().Be(TestData.Recipient.Phone);
-        message.TrackingNumber.Should().Be(shipment.TrackingNumber);
+        message.TrackingNumber.Should().Be(TrackingNumber);
     }
 
     [Fact]
     public async Task A_provider_failure_is_recorded_as_a_failed_notification()
     {
-        var shipment = await _scenario.ConfirmedShipmentAsync();
+        var sender = _scenario.NotificationSender();
+        await sender.HandleAsync(Confirmed, CancellationToken.None);
         _scenario.NotificationProvider.NextDelivery = new ProviderFailure("Timed out");
 
-        await _scenario
-            .NotificationSender()
-            .HandleAsync(
-                new ShipmentCancelled(shipment.Id, shipment.TrackingNumber, TestData.Now),
-                CancellationToken.None
-            );
+        await sender.HandleAsync(
+            new ShipmentCancelled(ShipmentId, TrackingNumber, TestData.Now),
+            CancellationToken.None
+        );
 
-        var notification = _scenario.Notifications.All.Should().ContainSingle().Subject;
+        var notification = _scenario.Notifications.All[^1];
         notification.Status.Should().Be(NotificationStatus.Failed);
         notification.Error.Should().Be("Timed out");
         notification.Template.Should().Be(NotificationTemplate.BookingCancelled);
+    }
+
+    [Fact]
+    public async Task A_milestone_of_a_shipment_never_confirmed_is_refused_and_nothing_is_sent()
+    {
+        var act = () =>
+            _scenario
+                .NotificationSender()
+                .HandleAsync(
+                    new ParcelPickedUp(ShipmentId, TrackingNumber, "C11-1", TestData.Now),
+                    CancellationToken.None
+                );
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        _scenario.NotificationProvider.Sent.Should().BeEmpty();
+        _scenario.Notifications.All.Should().BeEmpty();
     }
 }

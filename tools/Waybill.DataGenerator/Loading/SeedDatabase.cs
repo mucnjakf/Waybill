@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using Waybill.DataGenerator.Rows;
 using Waybill.Infrastructure.Persistence;
+using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Domain;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure.Persistence;
@@ -43,6 +44,19 @@ internal static class SeedDatabase
         )
         {
             await tracking.Database.MigrateAsync(cancellationToken);
+        }
+        await using (
+            var notifications = new NotificationsDbContext(
+                NotificationsDatabase
+                    .Configure(
+                        new DbContextOptionsBuilder<NotificationsDbContext>(),
+                        connectionString
+                    )
+                    .Options
+            )
+        )
+        {
+            await notifications.Database.MigrateAsync(cancellationToken);
         }
 
         await EnsureEmptyAsync(dbContext, pricing, cancellationToken);

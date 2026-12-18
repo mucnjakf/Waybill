@@ -2,10 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Waybill.Application.Common;
-using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Domain.Shipments.Events;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.Notifications.Application;
 using Waybill.Tracking.Domain;
 
 namespace Waybill.Infrastructure.Tests.Persistence;

@@ -1,8 +1,8 @@
 using Waybill.Application.Billing;
-using Waybill.Application.Common.Providers;
 using Waybill.Application.Delivery;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Support;
+using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;

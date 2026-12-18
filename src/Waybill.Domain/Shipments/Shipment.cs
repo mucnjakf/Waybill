@@ -77,7 +77,7 @@ public sealed class Shipment : AggregateRoot
         EnsurePending("confirmed");
         Status = ShipmentStatus.Confirmed;
         ConfirmedAt = now;
-        Raise(new ShipmentConfirmed(Id, TrackingNumber, now));
+        Raise(new ShipmentConfirmed(Id, TrackingNumber, Sender, Recipient, now));
     }
 
     public void Reject(string reason, DateTimeOffset now)

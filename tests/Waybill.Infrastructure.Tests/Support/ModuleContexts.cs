@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.Infrastructure.Persistence;
+using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure.Persistence;
 
@@ -12,6 +13,13 @@ internal static class ModuleContexts
         new(
             WaybillDatabase
                 .Configure(new DbContextOptionsBuilder<WaybillDbContext>(), connectionString)
+                .Options
+        );
+
+    public static NotificationsDbContext Notifications(string connectionString) =>
+        new(
+            NotificationsDatabase
+                .Configure(new DbContextOptionsBuilder<NotificationsDbContext>(), connectionString)
                 .Options
         );
 

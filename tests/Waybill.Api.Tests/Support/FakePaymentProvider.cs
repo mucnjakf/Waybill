@@ -1,5 +1,5 @@
 using Waybill.Application.Billing;
-using Waybill.Application.Common.Providers;
+using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.SharedKernel;
 
 namespace Waybill.Api.Tests.Support;

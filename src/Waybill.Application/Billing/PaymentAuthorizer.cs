@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Waybill.Application.Common;
-using Waybill.Application.Common.Providers;
+using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.Domain.Billing;
 using Waybill.SharedKernel;
 

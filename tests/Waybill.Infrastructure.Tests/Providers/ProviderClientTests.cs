@@ -4,12 +4,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Waybill.Application;
 using Waybill.Application.Billing;
-using Waybill.Application.Common.Providers;
-using Waybill.Application.Notifications;
-using Waybill.Domain.Notifications;
-using Waybill.Infrastructure.Providers;
-using Waybill.Infrastructure.Providers.Notifications;
+using Waybill.BuildingBlocks.Application.Providers;
+using Waybill.BuildingBlocks.Infrastructure.Providers;
 using Waybill.Infrastructure.Providers.Payments;
+using Waybill.Notifications.Application;
+using Waybill.Notifications.Domain;
+using Waybill.Notifications.Infrastructure;
+using Waybill.Notifications.Infrastructure.Providers;
 using Waybill.SharedKernel;
 
 namespace Waybill.Infrastructure.Tests.Providers;
@@ -181,10 +182,10 @@ public sealed class ProviderClientTests
         };
 
     private static IPaymentProvider PaymentProvider(StubHandler stub) =>
-        Services(ProviderOptions.PaymentProvider, stub).GetRequiredService<IPaymentProvider>();
+        Services(PaymentProviderClient.Section, stub).GetRequiredService<IPaymentProvider>();
 
     private static INotificationProvider NotificationProvider(StubHandler stub) =>
-        Services(ProviderOptions.NotificationProvider, stub)
+        Services(NotificationProviderClient.Section, stub)
             .GetRequiredService<INotificationProvider>();
 
     private static ServiceProvider Services(string clientName, StubHandler stub)
@@ -206,6 +207,7 @@ public sealed class ProviderClientTests
         services.AddLogging();
         services.AddApplication();
         services.AddInfrastructure(configuration, typeof(ProviderClientTests).Assembly);
+        services.AddNotificationsModule(configuration);
         services.AddHttpClient(clientName).ConfigurePrimaryHttpMessageHandler(() => stub);
         return services.BuildServiceProvider();
     }

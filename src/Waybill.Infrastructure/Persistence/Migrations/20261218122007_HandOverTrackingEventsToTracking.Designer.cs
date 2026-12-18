@@ -209,7 +209,7 @@ partial class _20261218122007_HandOverTrackingEventsToTracking
                     });
             });
 
-        modelBuilder.Entity("Waybill.Domain.Notifications.Notification", b =>
+        modelBuilder.Entity("Waybill.Notifications.Domain.Notification", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid")
@@ -468,7 +468,7 @@ partial class _20261218122007_HandOverTrackingEventsToTracking
                     .HasConstraintName("fk_delivery_jobs_shipments_shipment_id");
             });
 
-        modelBuilder.Entity("Waybill.Domain.Notifications.Notification", b =>
+        modelBuilder.Entity("Waybill.Notifications.Domain.Notification", b =>
             {
                 b.HasOne("Waybill.Domain.Shipments.Shipment", null)
                     .WithMany()

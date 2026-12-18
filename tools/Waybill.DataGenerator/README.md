@@ -1,6 +1,6 @@
 # Data generator
 
-Creates the seed state every trial starts from (preregistration §5.1): every schema, migrated in the order the API migrates them, Pricing's tariff table, all pickup slots, and 100,000 shipments with their payments, delivery jobs, tracking events and notifications.
+Creates the seed state every trial starts from (preregistration §5.1): every schema, migrated in the order the API migrates them, Pricing's tariff table, all pickup slots, and 100,000 shipments with their payments, delivery jobs, tracking events and notifications. From S1 on, each table is written to the schema of the module that owns it, and Notifications also gets the contact details of every confirmed shipment, the copy it keeps from the confirmation events. The data set itself is the same in every stage.
 
 ## Run
 

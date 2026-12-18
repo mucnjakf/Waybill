@@ -2,9 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Notifications;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
+using Waybill.Notifications.Application;
+using Waybill.Notifications.Domain;
 using Waybill.SharedKernel;
 using Waybill.Tracking.Application;
 using Waybill.Tracking.Domain;
@@ -80,33 +81,58 @@ public sealed class RoundTripTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Payments_and_notifications_read_back()
+    public async Task Payments_read_back()
     {
         await using var system = await TestSystem.StartAsync(postgres);
         var shipment = TestData.ShipmentWithTwoParcels();
         var payment = Payment.Authorized(shipment.Id, shipment.Price, "AUTH-1", TestData.Now);
+
+        await SaveAsync(system, db =>
+        {
+            db.Shipments.Add(shipment);
+            db.Payments.Add(payment);
+        });
+
+        (await system.QueryAsync(db => db.Payments.SingleAsync()))
+            .Should()
+            .BeEquivalentTo(payment, options => options.Excluding(p => p.DomainEvents));
+    }
+
+    [Fact]
+    public async Task Notifications_and_contact_details_read_back()
+    {
+        await using var system = await TestSystem.StartAsync(postgres);
+        var shipmentId = ShipmentId.New(TestData.Now);
         var notification = Notification.Failed(
-            shipment.Id,
+            shipmentId,
             NotificationChannel.Sms,
             "+385922222222",
             NotificationTemplate.DeliveryAttemptFailed,
             "Timed out",
             TestData.Now
         );
+        var contacts = ShipmentContacts.Record(
+            shipmentId,
+            "sender@example.com",
+            "recipient@example.com",
+            "+385922222222"
+        );
 
-        await SaveAsync(system, db =>
+        await system.InScopeAsync(async provider =>
         {
-            db.Shipments.Add(shipment);
-            db.Payments.Add(payment);
-            db.Notifications.Add(notification);
+            provider.GetRequiredService<INotificationRepository>().Add(notification);
+            provider.GetRequiredService<IShipmentContactsRepository>().Add(contacts);
+            await provider
+                .GetRequiredService<INotificationsUnitOfWork>()
+                .SaveChangesAsync(CancellationToken.None);
         });
 
-        (await system.QueryAsync(db => db.Payments.SingleAsync()))
-            .Should()
-            .BeEquivalentTo(payment, options => options.Excluding(p => p.DomainEvents));
-        (await system.QueryAsync(db => db.Notifications.SingleAsync()))
+        (await system.QueryNotificationsAsync(db => db.Notifications.SingleAsync()))
             .Should()
             .BeEquivalentTo(notification);
+        (await system.QueryNotificationsAsync(db => db.ShipmentContacts.SingleAsync()))
+            .Should()
+            .BeEquivalentTo(contacts);
     }
 
     [Fact]

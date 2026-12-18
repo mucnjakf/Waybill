@@ -19,7 +19,16 @@ public sealed class TrackingTimelineTests
         var updater = _scenario.TrackingTimelineUpdater();
 
         await updater.HandleAsync(
-            new ShipmentConfirmed(shipmentId, trackingNumber, TestData.Now),
+            new ShipmentConfirmed(
+                shipmentId,
+                trackingNumber,
+                new ContactDetails(
+                    TestData.Sender.Email,
+                    TestData.Recipient.Email,
+                    TestData.Recipient.Phone
+                ),
+                TestData.Now
+            ),
             CancellationToken.None
         );
         await updater.HandleAsync(

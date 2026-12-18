@@ -2,11 +2,11 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Waybill.Application.Billing;
 using Waybill.Application.Delivery;
-using Waybill.Application.Notifications;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
+using Waybill.Notifications.Application;
 using Waybill.Tracking.Application;
 
 namespace Waybill.Application.Tests.Support;
@@ -28,11 +28,15 @@ internal sealed class Scenario
 
     public InMemoryNotifications Notifications { get; } = new();
 
+    public InMemoryShipmentContacts ShipmentContacts { get; } = new();
+
     public FakePaymentProvider PaymentProvider { get; } = new();
 
     public FakeNotificationProvider NotificationProvider { get; } = new();
 
     public FakeUnitOfWork UnitOfWork { get; } = new();
+
+    public FakeNotificationsUnitOfWork NotificationsUnitOfWork { get; } = new();
 
     public BookShipment BookShipment() =>
         new(
@@ -65,7 +69,7 @@ internal sealed class Scenario
     public TrackingTimelineUpdater TrackingTimelineUpdater() => new(TrackingEvents);
 
     public NotificationSender NotificationSender() =>
-        new(Shipments, Notifications, NotificationProvider, UnitOfWork, Clock);
+        new(ShipmentContacts, Notifications, NotificationProvider, NotificationsUnitOfWork, Clock);
 
     public PickupSlot OpenSlot(int capacity = 10, int reserved = 0) =>
         PickupSlots.Add(TestData.SlotIn(TestData.SenderArea, capacity), reserved);

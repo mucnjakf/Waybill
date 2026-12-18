@@ -18,6 +18,11 @@ public static class IntegrationEvents
             ShipmentsEvents.ShipmentConfirmed e => new ShipmentsContracts.ShipmentConfirmed(
                 e.ShipmentId,
                 e.TrackingNumber,
+                new ShipmentsContracts.ContactDetails(
+                    e.Sender.Email,
+                    e.Recipient.Email,
+                    e.Recipient.Phone
+                ),
                 e.OccurredAt
             ),
             ShipmentsEvents.ShipmentCancelled e => new ShipmentsContracts.ShipmentCancelled(
