@@ -1,6 +1,6 @@
 using Waybill.Application.Tests.Support;
 using Waybill.Delivery.Contracts;
-using Waybill.Domain.Shipments;
+using Waybill.Shipments.Domain;
 
 namespace Waybill.Application.Tests.Shipments;
 
@@ -30,6 +30,6 @@ public sealed class ShipmentProgressTests
         shipment.Status.Should().Be(ShipmentStatus.Delivered);
         shipment.PickedUpAt.Should().Be(pickedUpAt);
         shipment.DeliveredAt.Should().Be(deliveredAt);
-        _scenario.UnitOfWork.Saves.Should().Be(2);
+        _scenario.ShipmentsUnitOfWork.Saves.Should().Be(2);
     }
 }

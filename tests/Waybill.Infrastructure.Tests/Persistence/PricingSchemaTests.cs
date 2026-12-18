@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.SharedKernel;
@@ -17,11 +16,9 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
     [Fact]
-    public void Each_context_maps_only_its_own_schema()
+    public void The_context_maps_only_its_own_schema()
     {
-        const string unused = "Host=localhost;Database=unused";
-        using var pricing = ModuleContexts.Pricing(unused);
-        using var monolith = ModuleContexts.Monolith(unused);
+        using var pricing = ModuleContexts.Pricing("Host=localhost;Database=unused");
 
         pricing
             .Model.GetEntityTypes()
@@ -29,12 +26,6 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
             .Distinct()
             .Should()
             .Equal(PricingDbContext.Schema);
-        monolith
-            .Model.GetEntityTypes()
-            .Select(entity => entity.GetSchema())
-            .Distinct()
-            .Should()
-            .Equal(WaybillDbContext.Schema);
     }
 
     [Fact]
@@ -53,7 +44,7 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
     public async Task A_monolith_database_hands_its_tariffs_over_with_their_rows()
     {
         var connectionString = postgres.NewDatabase();
-        await using (var monolith = ModuleContexts.Monolith(connectionString))
+        await using (var monolith = ModuleContexts.Shipments(connectionString))
         {
             await monolith.Database.MigrateAsync(MonolithSchemaMigration, Cancellation);
             await monolith.Database.ExecuteSqlRawAsync(

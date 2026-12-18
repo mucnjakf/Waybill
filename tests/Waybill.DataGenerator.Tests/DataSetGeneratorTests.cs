@@ -3,9 +3,9 @@ using Waybill.Billing.Domain;
 using Waybill.DataGenerator.Rows;
 using Waybill.DataGenerator.Tests.Support;
 using Waybill.Delivery.Domain;
-using Waybill.Domain.Shipments;
 using Waybill.Notifications.Domain;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Domain;
 using Waybill.Tracking.Domain;
 
 namespace Waybill.DataGenerator.Tests;

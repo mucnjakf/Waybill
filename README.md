@@ -7,7 +7,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 ## Status
 
 - **S0, the monolith:** complete, tagged `s0-final`.
-- **Step 1, S0 to the modular monolith S1:** in progress. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. Pricing, Tracking, Notifications, Billing and Delivery are extracted as modules, each with its own schema; Shipments follows next. Booking and cancellation ask Billing and Delivery through their contracts, the way booking asks Pricing for the quote, so the payment, the pickup and the shipment are saved in separate transactions until the booking saga (S1-08). Shipments, not yet extracted, already publishes its events as integration events through `Shipments.Contracts`, so a module never sees its domain events.
+- **Step 1, S0 to the modular monolith S1:** in progress. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. All six contexts (Pricing, Tracking, Notifications, Billing, Delivery and Shipments) are modules, each with its own schema; the API only wires them together. Booking and cancellation ask Billing and Delivery through their contracts, the way booking asks Pricing for the quote, so the payment, the pickup and the shipment are saved in separate transactions until the booking saga (S1-08), which follows next.
 
 ## Contents
 
@@ -15,7 +15,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 |---|---|
 | [`docs/preregistration.md`](docs/preregistration.md) | Research questions, hypotheses, thresholds and procedures, fixed before any code was written |
 | [`docs/deviations.md`](docs/deviations.md) | Log of changes to the protocol after preregistration |
-| [`src/`](src) | The application: the shared kernel, the building blocks every module uses, the modules (`src/Modules`), Shipments, the context not yet extracted (domain, application layer, infrastructure, API), the gateway and the Aspire host |
+| [`src/`](src) | The application: the shared kernel, the building blocks every module uses, the modules (`src/Modules`), the API that hosts them, the gateway and the Aspire host |
 | [`tests/`](tests) | Unit, integration, API and architecture tests, and the acceptance suite shared by every stage |
 | [`tools/`](tools) | The simulated external providers and the seed data generator |
 | [`deploy/compose/`](deploy/compose) | The Docker Compose deployment used for measurement |
@@ -27,7 +27,7 @@ Requires the .NET SDK pinned in `global.json`, the Aspire CLI and Docker.
 - **Run the system:** `aspire run`, from the repository root.
 - **Test:** `dotnet test --solution Waybill.slnx`. The acceptance suite starts the whole system under Aspire.
 - **Check formatting:** `dotnet csharpier check .`
-- **Add a migration** to a module's schema: `dotnet ef migrations add <Name> --project <the module's Infrastructure project> --output-dir Persistence/Migrations`. The API migrates the schemas on start, Shipments' first, because a module's first migration takes its tables over from that schema.
+- **Add a migration** to a module's schema: `dotnet ef migrations add <Name> --project <the module's Infrastructure project> --output-dir Persistence/Migrations`. The API migrates the schemas on start, Shipments' first: it keeps the monolith's migrations, and the other modules' first migrations take their tables over from the monolith's schema.
 - **Regenerate the message handler code** after adding, removing or changing a message handler or the messaging configuration: `dotnet run --project src/Waybill.Api -- codegen write`. Every environment runs this pre-generated code (`src/Waybill.Api/Internal/Generated`), and the API refuses to start if it is missing. The command needs a connection string but no running database, for example `ConnectionStrings__waybill="Host=localhost;Database=codegen;Username=codegen;Password=codegen"`.
 
 ## Running a stage

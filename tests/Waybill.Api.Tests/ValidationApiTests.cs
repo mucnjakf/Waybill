@@ -1,8 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Http;
-using Waybill.Api.Common;
 using Waybill.Api.Tests.Support;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Api;
 
 namespace Waybill.Api.Tests;
 

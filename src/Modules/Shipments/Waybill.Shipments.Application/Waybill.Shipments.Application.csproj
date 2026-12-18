@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Waybill.BuildingBlocks.Application\Waybill.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\Billing\Waybill.Billing.Contracts\Waybill.Billing.Contracts.csproj" />
+    <ProjectReference Include="..\..\Delivery\Waybill.Delivery.Contracts\Waybill.Delivery.Contracts.csproj" />
+    <ProjectReference Include="..\..\Pricing\Waybill.Pricing.Contracts\Waybill.Pricing.Contracts.csproj" />
+    <ProjectReference Include="..\Waybill.Shipments.Contracts\Waybill.Shipments.Contracts.csproj" />
+    <ProjectReference Include="..\Waybill.Shipments.Domain\Waybill.Shipments.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,8 +1,8 @@
 using Waybill.Application.Tests.Support;
 using Waybill.Delivery.Domain;
-using Waybill.Domain.Shipments;
-using Waybill.Domain.Shipments.Events;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Domain;
+using Waybill.Shipments.Domain.Events;
 
 namespace Waybill.Application.Tests.Shipments;
 
@@ -27,7 +27,7 @@ public sealed class CancelShipmentTests
         deliveryJob.Status.Should().Be(DeliveryStatus.Cancelled);
         _scenario.PickupSlots.ReservedIn(deliveryJob.PickupSlotId).Should().Be(0);
         _scenario.DeliveryUnitOfWork.Commits.Should().Be(1);
-        _scenario.UnitOfWork.Saves.Should().Be(1);
+        _scenario.ShipmentsUnitOfWork.Saves.Should().Be(1);
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class CancelShipmentTests
         (await CancelAsync(shipment.Id)).ShouldBeRefused();
 
         _scenario.DeliveryUnitOfWork.Rollbacks.Should().Be(1);
-        _scenario.UnitOfWork.Saves.Should().Be(0);
+        _scenario.ShipmentsUnitOfWork.Saves.Should().Be(0);
         _scenario.PickupSlots.ReservedIn(deliveryJob.PickupSlotId).Should().Be(1);
     }
 
@@ -77,7 +77,7 @@ public sealed class CancelShipmentTests
     {
         var shipment = await _scenario.ConfirmedShipmentAsync();
         var deliveryJob = _scenario.DeliveryJobs.All.Single();
-        _scenario.UnitOfWork.NextSaveFailure = new InvalidOperationException(
+        _scenario.ShipmentsUnitOfWork.NextSaveFailure = new InvalidOperationException(
             "The database is down."
         );
 

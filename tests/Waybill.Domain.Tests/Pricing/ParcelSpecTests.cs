@@ -1,6 +1,6 @@
-using Waybill.Domain.Shipments;
 using Waybill.Domain.Tests.Support;
 using Waybill.Pricing.Domain;
+using Waybill.Shipments.Domain;
 
 namespace Waybill.Domain.Tests.Pricing;
 

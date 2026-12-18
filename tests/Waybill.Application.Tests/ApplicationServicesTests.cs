@@ -1,13 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Waybill.Application.Common;
-using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Billing.Application;
 using Waybill.BuildingBlocks.Application;
 using Waybill.Delivery.Application;
 using Waybill.Notifications.Application;
+using Waybill.Shipments.Application;
 using Waybill.Tracking.Application;
 
 namespace Waybill.Application.Tests;
@@ -18,7 +17,7 @@ public sealed class ApplicationServicesTests
         [
             .. new[]
             {
-                typeof(ApplicationServices).Assembly,
+                typeof(ShipmentsApplication).Assembly,
                 typeof(TrackingApplication).Assembly,
                 typeof(NotificationsApplication).Assembly,
                 typeof(BillingApplication).Assembly,
@@ -55,7 +54,8 @@ public sealed class ApplicationServicesTests
     private static ServiceProvider BuildServiceProvider()
     {
         var services = new ServiceCollection();
-        services.AddApplication();
+        services.AddSingleton(TimeProvider.System);
+        services.AddShipmentsApplication();
         services.AddTrackingApplication();
         services.AddScoped<ITrackingEventRepository, InMemoryTrackingEvents>();
         services.AddBillingApplication();
@@ -76,7 +76,7 @@ public sealed class ApplicationServicesTests
         services.AddScoped<INotificationRepository, InMemoryNotifications>();
         services.AddScoped<IPaymentProvider, FakePaymentProvider>();
         services.AddScoped<INotificationProvider, FakeNotificationProvider>();
-        services.AddScoped<IUnitOfWork, FakeUnitOfWork>();
+        services.AddScoped<IShipmentsUnitOfWork, FakeShipmentsUnitOfWork>();
         return services.BuildServiceProvider(
             new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }
         );

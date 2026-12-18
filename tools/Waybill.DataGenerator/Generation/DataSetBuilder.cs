@@ -2,8 +2,8 @@ using System.Globalization;
 using Waybill.Billing.Domain;
 using Waybill.DataGenerator.Rows;
 using Waybill.Delivery.Domain;
-using Waybill.Domain.Shipments;
 using Waybill.Notifications.Domain;
+using Waybill.Shipments.Domain;
 using Waybill.Tracking.Domain;
 
 namespace Waybill.DataGenerator.Generation;

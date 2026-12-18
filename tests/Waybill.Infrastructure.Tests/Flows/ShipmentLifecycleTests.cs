@@ -1,18 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Waybill.Application.Shipments;
 using Waybill.Billing.Application;
 using Waybill.Billing.Domain;
 using Waybill.Delivery.Application;
 using Waybill.Delivery.Contracts;
 using Waybill.Delivery.Domain;
-using Waybill.Domain.Shipments;
 using Waybill.Infrastructure.Tests.Persistence;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Notifications.Application;
 using Waybill.Notifications.Domain;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Application;
+using Waybill.Shipments.Domain;
 using Waybill.Tracking.Domain;
 
 namespace Waybill.Infrastructure.Tests.Flows;

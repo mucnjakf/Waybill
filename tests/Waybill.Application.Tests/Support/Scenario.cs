@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
-using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Billing.Application;
 using Waybill.Delivery.Application;
 using Waybill.Delivery.Domain;
-using Waybill.Domain.Shipments;
 using Waybill.Notifications.Application;
+using Waybill.Shipments.Application;
+using Waybill.Shipments.Domain;
 using Waybill.Tracking.Application;
 
 namespace Waybill.Application.Tests.Support;
@@ -34,7 +34,7 @@ internal sealed class Scenario
 
     public FakeNotificationProvider NotificationProvider { get; } = new();
 
-    public FakeUnitOfWork UnitOfWork { get; } = new();
+    public FakeShipmentsUnitOfWork ShipmentsUnitOfWork { get; } = new();
 
     public FakeDeliveryUnitOfWork DeliveryUnitOfWork { get; } = new();
 
@@ -43,9 +43,10 @@ internal sealed class Scenario
     public FakeNotificationsUnitOfWork NotificationsUnitOfWork { get; } = new();
 
     public BookShipment BookShipment() =>
-        new(new InProcessPricing(), Billing(), Delivery(), Shipments, UnitOfWork, Clock);
+        new(new InProcessPricing(), Billing(), Delivery(), Shipments, ShipmentsUnitOfWork, Clock);
 
-    public CancelShipment CancelShipment() => new(Shipments, Delivery(), UnitOfWork, Clock);
+    public CancelShipment CancelShipment() =>
+        new(Shipments, Delivery(), ShipmentsUnitOfWork, Clock);
 
     public ConfirmPickup ConfirmPickup() => new(DeliveryJobs, DeliveryUnitOfWork, Clock);
 
@@ -62,7 +63,7 @@ internal sealed class Scenario
             NullLogger<PaymentSettlement>.Instance
         );
 
-    public ShipmentProgress ShipmentProgress() => new(Shipments, UnitOfWork);
+    public ShipmentProgress ShipmentProgress() => new(Shipments, ShipmentsUnitOfWork);
 
     public TrackingTimelineUpdater TrackingTimelineUpdater() => new(TrackingEvents);
 
@@ -101,7 +102,7 @@ internal sealed class Scenario
         }
 
         PaymentProvider.Calls.Clear();
-        UnitOfWork.Forget();
+        ShipmentsUnitOfWork.Forget();
         BillingUnitOfWork.Forget();
         DeliveryUnitOfWork.Forget();
         return shipment;

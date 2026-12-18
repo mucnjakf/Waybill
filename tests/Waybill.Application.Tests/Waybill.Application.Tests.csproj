@@ -5,7 +5,7 @@
     <ProjectReference Include="..\..\src\Modules\Notifications\Waybill.Notifications.Application\Waybill.Notifications.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Pricing\Waybill.Pricing.Application\Waybill.Pricing.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Tracking\Waybill.Tracking.Application\Waybill.Tracking.Application.csproj" />
-    <ProjectReference Include="..\..\src\Waybill.Application\Waybill.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Shipments\Waybill.Shipments.Application\Waybill.Shipments.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

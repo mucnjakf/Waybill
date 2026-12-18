@@ -13,7 +13,7 @@
     <ProjectReference Include="..\..\src\Modules\Delivery\Waybill.Delivery.Infrastructure\Waybill.Delivery.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Notifications\Waybill.Notifications.Infrastructure\Waybill.Notifications.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Tracking\Waybill.Tracking.Infrastructure\Waybill.Tracking.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Shipments\Waybill.Shipments.Infrastructure\Waybill.Shipments.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

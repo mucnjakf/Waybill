@@ -1,7 +1,7 @@
-using Waybill.Application.Shipments;
 using Waybill.Pricing.Application;
 using Waybill.Pricing.Contracts;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Application;
 
 namespace Waybill.Application.Tests.Fakes;
 

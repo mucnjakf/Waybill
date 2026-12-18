@@ -56,11 +56,13 @@ public sealed class DeliverySchemaTests(PostgresFixture postgres)
         var connectionString = postgres.NewDatabase();
         var shipment = TestData.ShipmentWithTwoParcels();
         var slotId = PickupSlotId.New(TestData.Now);
-        await using (var monolith = ModuleContexts.Monolith(connectionString))
+        await using (var monolith = ModuleContexts.Shipments(connectionString))
         {
-            await monolith.Database.MigrateAsync(MonolithMigrationOwningDelivery, Cancellation);
-            monolith.Shipments.Add(shipment);
-            await monolith.SaveChangesAsync(Cancellation);
+            await monolith.MigrateMonolithToAsync(
+                MonolithMigrationOwningDelivery,
+                [shipment],
+                Cancellation
+            );
             await monolith.Database.ExecuteSqlAsync(
                 $"""
                 INSERT INTO waybill.pickup_slots

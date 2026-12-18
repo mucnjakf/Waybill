@@ -13,8 +13,6 @@ using Waybill.Delivery.Application;
 using Waybill.Delivery.Contracts;
 using Waybill.Delivery.Domain;
 using Waybill.Delivery.Infrastructure;
-using Waybill.Domain.Shipments;
-using Waybill.Infrastructure;
 using Waybill.Notifications.Api;
 using Waybill.Notifications.Application;
 using Waybill.Notifications.Domain;
@@ -25,7 +23,11 @@ using Waybill.Pricing.Contracts;
 using Waybill.Pricing.Domain;
 using Waybill.Pricing.Infrastructure;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Api;
+using Waybill.Shipments.Application;
 using Waybill.Shipments.Contracts;
+using Waybill.Shipments.Domain;
+using Waybill.Shipments.Infrastructure;
 using Waybill.Tracking.Api;
 using Waybill.Tracking.Application;
 using Waybill.Tracking.Domain;
@@ -35,9 +37,9 @@ using Architecture = ArchUnitNET.Domain.Architecture;
 namespace Waybill.ArchitectureTests;
 
 /// <summary>
-/// The application's assemblies, grouped the way the rules speak of them: the shared ones, each
-/// module, and Shipments, the context not yet extracted. The API host is the composition root and may
-/// reference everything, so no rule constrains it.
+/// The application's assemblies, grouped the way the rules speak of them: the shared ones
+/// and each module. The API host is the composition root and may reference everything, so no rule
+/// constrains it.
 /// </summary>
 internal static class WaybillArchitecture
 {
@@ -92,7 +94,16 @@ internal static class WaybillArchitecture
                 typeof(TrackingEndpoints).Assembly,
             ]
         ),
-        new("Shipments", typeof(ShipmentConfirmed).Assembly, []),
+        new(
+            "Shipments",
+            typeof(ShipmentConfirmed).Assembly,
+            [
+                typeof(Shipment).Assembly,
+                typeof(ShipmentsApplication).Assembly,
+                typeof(ShipmentsModule).Assembly,
+                typeof(ShipmentEndpoints).Assembly,
+            ]
+        ),
         new(
             "Delivery",
             typeof(ParcelPickedUp).Assembly,
@@ -105,21 +116,12 @@ internal static class WaybillArchitecture
         ),
     ];
 
-    /// <summary>Shipments, the context not yet extracted into a module: S0's layer projects.</summary>
-    public static Assembly[] Monolith { get; } =
-    [
-        typeof(Shipment).Assembly,
-        typeof(Application.ApplicationServices).Assembly,
-        typeof(InfrastructureServices).Assembly,
-    ];
-
     public static Architecture Architecture { get; } =
         new ArchLoader()
             .LoadAssemblies([
                 Kernel,
                 .. BuildingBlockAssemblies,
                 .. Modules.SelectMany(module => module.Assemblies),
-                .. Monolith,
             ])
             .Build();
 

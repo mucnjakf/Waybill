@@ -1,9 +1,9 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Waybill.Api.Shipments;
 using Waybill.Delivery.Api;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Api;
 
 namespace Waybill.Api.Tests.Support;
 

@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure.Persistence;
+using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.Infrastructure.Tests.Support;
@@ -11,10 +11,10 @@ namespace Waybill.Infrastructure.Tests.Support;
 /// <summary>Each context on its own, outside a host, as the API configures it.</summary>
 internal static class ModuleContexts
 {
-    public static WaybillDbContext Monolith(string connectionString) =>
+    public static ShipmentsDbContext Shipments(string connectionString) =>
         new(
-            WaybillDatabase
-                .Configure(new DbContextOptionsBuilder<WaybillDbContext>(), connectionString)
+            ShipmentsDatabase
+                .Configure(new DbContextOptionsBuilder<ShipmentsDbContext>(), connectionString)
                 .Options
         );
 

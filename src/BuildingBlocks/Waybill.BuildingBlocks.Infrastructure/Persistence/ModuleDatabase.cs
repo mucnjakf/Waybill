@@ -5,7 +5,7 @@ namespace Waybill.BuildingBlocks.Infrastructure.Persistence;
 
 /// <summary>
 /// The database settings every module shares. All modules use the same PostgreSQL database; each
-/// owns one schema, which also holds the history of its migrations.
+/// owns one schema.
 /// </summary>
 public static class ModuleDatabase
 {
@@ -19,15 +19,21 @@ public static class ModuleDatabase
             $"The connection string '{ConnectionStringName}' is not configured."
         );
 
+    /// <param name="options">The options of the module's context.</param>
+    /// <param name="connectionString">The database.</param>
+    /// <param name="migrationsHistorySchema">
+    /// The schema holding the history of the module's migrations: its own, unless it took over a
+    /// history kept elsewhere.
+    /// </param>
     public static DbContextOptionsBuilder<TContext> Configure<TContext>(
         DbContextOptionsBuilder<TContext> options,
         string connectionString,
-        string schema
+        string migrationsHistorySchema
     )
         where TContext : DbContext =>
         options
             .UseNpgsql(connectionString, npgsql =>
-                npgsql.MigrationsHistoryTable(MigrationsHistoryTable, schema)
+                npgsql.MigrationsHistoryTable(MigrationsHistoryTable, migrationsHistorySchema)
             )
             .UseSnakeCaseNamingConvention();
 }

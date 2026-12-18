@@ -4,9 +4,9 @@ using NpgsqlTypes;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Domain.Shipments;
-using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure.Persistence;
+using Waybill.Shipments.Domain;
+using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
@@ -45,7 +45,7 @@ internal static class DataSetLoader
         );
         await CopyAsync(
             connection,
-            WaybillDbContext.Schema,
+            ShipmentsDbContext.Schema,
             """
             shipments (id, tracking_number, service_level, created_at, status, rejection_reason,
                 confirmed_at, rejected_at, cancelled_at, picked_up_at, delivered_at, price_amount,

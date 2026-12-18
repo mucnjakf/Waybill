@@ -1,13 +1,13 @@
-using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Support;
 using Waybill.Billing.Application;
 using Waybill.Billing.Domain;
 using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.Delivery.Application;
 using Waybill.Delivery.Domain;
-using Waybill.Domain.Shipments;
-using Waybill.Domain.Shipments.Events;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Application;
+using Waybill.Shipments.Domain;
+using Waybill.Shipments.Domain.Events;
 
 namespace Waybill.Application.Tests.Shipments;
 
@@ -34,7 +34,7 @@ public sealed class BookShipmentTests
             .Be(PaymentStatus.Authorized);
         _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(1);
         _scenario.DeliveryUnitOfWork.Commits.Should().Be(1);
-        _scenario.UnitOfWork.Saves.Should().Be(1);
+        _scenario.ShipmentsUnitOfWork.Saves.Should().Be(1);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class BookShipmentTests
             .Be(PaymentStatus.Declined);
         _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(0);
         _scenario.DeliveryJobs.All.Should().BeEmpty();
-        _scenario.UnitOfWork.Saves.Should().Be(1);
+        _scenario.ShipmentsUnitOfWork.Saves.Should().Be(1);
         _scenario.DeliveryUnitOfWork.Commits.Should().Be(0);
     }
 
@@ -85,7 +85,7 @@ public sealed class BookShipmentTests
         shipment.RejectionReason.Should().Be(PaymentAuthorizer.ProviderUnavailable);
         _scenario.Payments.All.Should().BeEmpty();
         _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(0);
-        _scenario.UnitOfWork.Saves.Should().Be(1);
+        _scenario.ShipmentsUnitOfWork.Saves.Should().Be(1);
     }
 
     [Fact]
@@ -106,7 +106,9 @@ public sealed class BookShipmentTests
         _scenario.DeliveryJobs.All.Should().BeEmpty();
         _scenario.DeliveryUnitOfWork.Rollbacks.Should().Be(1);
         _scenario.DeliveryUnitOfWork.Commits.Should().Be(0);
-        _scenario.UnitOfWork.Saves.Should().Be(1, "the rejection is saved after Delivery refused");
+        _scenario
+            .ShipmentsUnitOfWork.Saves.Should()
+            .Be(1, "the rejection is saved after Delivery refused");
     }
 
     [Fact]
@@ -129,7 +131,7 @@ public sealed class BookShipmentTests
     public async Task A_booking_that_fails_to_save_releases_the_pickup_and_the_authorisation_and_fails()
     {
         var slot = _scenario.OpenSlot();
-        _scenario.UnitOfWork.NextSaveFailure = new InvalidOperationException(
+        _scenario.ShipmentsUnitOfWork.NextSaveFailure = new InvalidOperationException(
             "The database is down."
         );
 
@@ -156,7 +158,7 @@ public sealed class BookShipmentTests
     public async Task A_booking_cancelled_at_the_save_still_releases_the_pickup_and_the_authorisation()
     {
         var slot = _scenario.OpenSlot();
-        _scenario.UnitOfWork.NextSaveFailure = new OperationCanceledException();
+        _scenario.ShipmentsUnitOfWork.NextSaveFailure = new OperationCanceledException();
 
         var act = () => BookAsync(Scenario.BookingIn(slot));
 
@@ -179,7 +181,7 @@ public sealed class BookShipmentTests
             .ThrowAsync<InvalidOperationException>()
             .WithMessage("The database is down.");
         _scenario.Payments.All.Single().Status.Should().Be(PaymentStatus.Voided);
-        _scenario.UnitOfWork.Saves.Should().Be(0, "the shipment is never saved");
+        _scenario.ShipmentsUnitOfWork.Saves.Should().Be(0, "the shipment is never saved");
     }
 
     [Fact]
@@ -211,7 +213,7 @@ public sealed class BookShipmentTests
         _scenario.Shipments.All.Should().BeEmpty();
         _scenario.Payments.All.Should().BeEmpty();
         _scenario.PaymentProvider.Calls.Should().BeEmpty();
-        _scenario.UnitOfWork.Saves.Should().Be(0);
+        _scenario.ShipmentsUnitOfWork.Saves.Should().Be(0);
         _scenario.DeliveryUnitOfWork.Commits.Should().Be(0);
     }
 }

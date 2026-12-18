@@ -1,0 +1,75 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+using Waybill.BuildingBlocks.Api;
+using Waybill.SharedKernel;
+using Waybill.Shipments.Application;
+using Waybill.Shipments.Domain;
+using MissingResource = Waybill.SharedKernel.NotFound;
+
+namespace Waybill.Shipments.Api;
+
+public static class ShipmentEndpoints
+{
+    extension(IEndpointRouteBuilder app)
+    {
+        public void MapShipmentEndpoints()
+        {
+            var shipments = app.MapGroup("/api/shipments").WithTags("Shipments");
+            shipments.MapPost("/", BookAsync).WithName("BookShipment");
+            shipments.MapGet("/{id:guid}", GetAsync).WithName("GetShipment");
+            shipments.MapPost("/{id:guid}/cancel", CancelAsync).WithName("CancelShipment");
+        }
+    }
+
+    /// <summary>
+    /// O3. Asynchronous by contract in every stage: 202 with the current status, which clients poll
+    /// with O2. In a single process the status is already final.
+    /// </summary>
+    private static async Task<
+        Results<Accepted<ShipmentResponse>, ValidationProblem, UnprocessableEntity<ProblemDetails>>
+    > BookAsync(
+        BookShipmentRequest request,
+        BookShipment bookShipment,
+        CancellationToken cancellationToken
+    )
+    {
+        var errors = new RequestErrors();
+        if (request.ToCommand(errors) is not { } command)
+        {
+            return ApiResults.Invalid(errors);
+        }
+
+        return await bookShipment.ExecuteAsync(command, cancellationToken) switch
+        {
+            Shipment shipment => TypedResults.Accepted(
+                $"/api/shipments/{shipment.Id}",
+                ShipmentResponse.From(shipment)
+            ),
+            RuleViolation violation => ApiResults.Unprocessable(violation),
+        };
+    }
+
+    /// <summary>O2.</summary>
+    private static async Task<Results<Ok<ShipmentResponse>, NotFound<ProblemDetails>>> GetAsync(
+        Guid id,
+        GetShipment getShipment,
+        CancellationToken cancellationToken
+    ) =>
+        await getShipment.ExecuteAsync(ShipmentId.From(id), cancellationToken) is { } shipment
+            ? TypedResults.Ok(ShipmentResponse.From(shipment))
+            : ApiResults.NotFound("Shipment", id.ToString());
+
+    /// <summary>O4.</summary>
+    private static async Task<
+        Results<Ok<ShipmentResponse>, NotFound<ProblemDetails>, Conflict<ProblemDetails>>
+    > CancelAsync(Guid id, CancelShipment cancelShipment, CancellationToken cancellationToken) =>
+        await cancelShipment.ExecuteAsync(ShipmentId.From(id), cancellationToken) switch
+        {
+            Shipment shipment => TypedResults.Ok(ShipmentResponse.From(shipment)),
+            MissingResource notFound => ApiResults.NotFound(notFound),
+            RuleViolation violation => ApiResults.Conflict(violation),
+        };
+}

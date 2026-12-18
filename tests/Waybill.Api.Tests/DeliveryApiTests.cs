@@ -1,11 +1,11 @@
 using System.Net;
-using Waybill.Api.Shipments;
 using Waybill.Api.Tests.Support;
 using Waybill.Delivery.Api;
 using Waybill.Delivery.Domain;
-using Waybill.Domain.Shipments;
 using Waybill.Notifications.Api;
 using Waybill.Notifications.Domain;
+using Waybill.Shipments.Api;
+using Waybill.Shipments.Domain;
 using Waybill.Tracking.Api;
 using Waybill.Tracking.Domain;
 

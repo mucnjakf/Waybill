@@ -23,6 +23,24 @@ internal static class SchemaInspector
             new NpgsqlParameter("table", table)
         );
 
+    /// <summary>Every table in a schema, as <c>schema.table</c>.</summary>
+    public static Task<List<string>> TablesInSchemaAsync(
+        string connectionString,
+        string schema,
+        CancellationToken cancellationToken
+    ) =>
+        QueryAsync(
+            connectionString,
+            """
+            SELECT table_schema || '.' || table_name
+            FROM information_schema.tables
+            WHERE table_schema = @schema
+            ORDER BY 1
+            """,
+            cancellationToken,
+            new NpgsqlParameter("schema", schema)
+        );
+
     /// <summary>The columns of a table, in order, then its constraints and its indexes.</summary>
     public static Task<List<string>> DescribeTableAsync(
         string connectionString,

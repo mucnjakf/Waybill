@@ -1,6 +1,4 @@
 using System.Text.Json;
-using Waybill.Application;
-using Waybill.Application.Common;
 using Waybill.Billing.Application;
 using Waybill.Billing.Infrastructure;
 using Waybill.BuildingBlocks.Application;
@@ -8,17 +6,18 @@ using Waybill.BuildingBlocks.Infrastructure.Messaging;
 using Waybill.Delivery.Application;
 using Waybill.Delivery.Contracts;
 using Waybill.Delivery.Domain;
-using Waybill.Infrastructure.Messaging;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Notifications.Application;
 using Waybill.Notifications.Infrastructure;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Application;
+using Waybill.Shipments.Infrastructure;
 using Waybill.Tracking.Application;
 using Waybill.Tracking.Infrastructure;
 using DeliveryContracts = Waybill.Delivery.Contracts;
 using DeliveryEvents = Waybill.Delivery.Domain.Events;
 using ShipmentsContracts = Waybill.Shipments.Contracts;
-using ShipmentsEvents = Waybill.Domain.Shipments.Events;
+using ShipmentsEvents = Waybill.Shipments.Domain.Events;
 
 namespace Waybill.Infrastructure.Tests.Messaging;
 
@@ -128,10 +127,10 @@ public sealed class MessagingConfigurationTests
             },
         };
 
-    /// <summary>Every consumer of integration events: the application's and the modules'.</summary>
+    /// <summary>The consumers of integration events, one per module that has any.</summary>
     private static IEnumerable<EventConsumer> Consumers =>
         [
-            .. EventConsumers.All,
+            ShipmentsModule.EventConsumer,
             BillingModule.EventConsumer,
             TrackingModule.EventConsumer,
             NotificationsModule.EventConsumer,
@@ -169,7 +168,7 @@ public sealed class MessagingConfigurationTests
     public void Shipments_publishes_a_domain_event_as_its_integration_event(
         IDomainEvent domainEvent,
         IIntegrationEvent? integrationEvent
-    ) => IntegrationEvents.From(domainEvent).Should().Be(integrationEvent);
+    ) => ShipmentsIntegrationEvents.From(domainEvent).Should().Be(integrationEvent);
 
     [Theory]
     [MemberData(nameof(DeliveryPublications))]
@@ -205,7 +204,7 @@ public sealed class MessagingConfigurationTests
             .And.BeEquivalentTo(
                 new[]
                 {
-                    typeof(ApplicationServices).Assembly,
+                    typeof(ShipmentsApplication).Assembly,
                     typeof(BillingApplication).Assembly,
                     typeof(TrackingApplication).Assembly,
                     typeof(NotificationsApplication).Assembly,

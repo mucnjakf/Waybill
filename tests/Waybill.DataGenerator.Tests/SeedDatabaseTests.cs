@@ -4,11 +4,11 @@ using Waybill.DataGenerator.Loading;
 using Waybill.DataGenerator.Tests.Support;
 using Waybill.Delivery.Domain;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Domain.Shipments;
-using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Domain;
+using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Tests;
@@ -29,8 +29,8 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
 
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
 
-        await using var dbContext = Open(connectionString);
-        (await dbContext.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
+        await using var shipments = OpenShipments(connectionString);
+        (await shipments.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
         await using var delivery = OpenDelivery(connectionString);
         (await delivery.DeliveryJobs.ToListAsync(Cancellation)).Should().HaveCount(400);
         (await delivery.PickupSlots.ToListAsync(Cancellation))
@@ -75,13 +75,13 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         var shipmentRow = dataSet.Shipments.Single(s => s.Id == generated.ShipmentId);
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
 
-        await using var dbContext = Open(connectionString);
+        await using var shipments = OpenShipments(connectionString);
         await using var delivery = OpenDelivery(connectionString);
         var job = await delivery.DeliveryJobs.SingleAsync(
             j => j.ShipmentId == ShipmentId.From(generated.ShipmentId),
             Cancellation
         );
-        var shipment = await dbContext.Shipments.SingleAsync(
+        var shipment = await shipments.Shipments.SingleAsync(
             s => s.Id == ShipmentId.From(generated.ShipmentId),
             Cancellation
         );
@@ -126,10 +126,10 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             .WithMessage("*already holds data*");
     }
 
-    private static WaybillDbContext Open(string connectionString) =>
+    private static ShipmentsDbContext OpenShipments(string connectionString) =>
         new(
-            WaybillDatabase
-                .Configure(new DbContextOptionsBuilder<WaybillDbContext>(), connectionString)
+            ShipmentsDatabase
+                .Configure(new DbContextOptionsBuilder<ShipmentsDbContext>(), connectionString)
                 .Options
         );
 

@@ -2,11 +2,11 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Waybill.Application;
 using Waybill.Billing.Application;
 using Waybill.Billing.Infrastructure;
 using Waybill.Billing.Infrastructure.Providers;
 using Waybill.BuildingBlocks.Application.Providers;
+using Waybill.BuildingBlocks.Infrastructure;
 using Waybill.BuildingBlocks.Infrastructure.Providers;
 using Waybill.Notifications.Application;
 using Waybill.Notifications.Domain;
@@ -196,8 +196,6 @@ public sealed class ProviderClientTests
                 new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:waybill"] = "Host=unused",
-                    ["Waybill:PickupSlots:FirstDate"] = "2027-01-04",
-                    ["Waybill:PickupSlots:Days"] = "1",
                     ["Waybill:PaymentProvider:BaseAddress"] = "http://payments.test",
                     ["Waybill:NotificationProvider:BaseAddress"] = "http://notifications.test",
                 }
@@ -206,10 +204,9 @@ public sealed class ProviderClientTests
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);
         services.AddLogging();
-        services.AddApplication();
-        services.AddInfrastructure(configuration, typeof(ProviderClientTests).Assembly);
         services.AddNotificationsModule(configuration);
         services.AddBillingModule(configuration);
+        services.AddHostInfrastructure(configuration, typeof(ProviderClientTests).Assembly);
         services.AddHttpClient(clientName).ConfigurePrimaryHttpMessageHandler(() => stub);
         return services.BuildServiceProvider();
     }

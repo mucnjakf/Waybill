@@ -4,11 +4,11 @@ using Waybill.Billing.Application;
 using Waybill.Billing.Domain;
 using Waybill.Delivery.Domain;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Notifications.Application;
 using Waybill.Notifications.Domain;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Application;
 using Waybill.Tracking.Domain;
 
@@ -24,7 +24,7 @@ public sealed class RoundTripTests(PostgresFixture postgres)
         var shipment = TestData.ShipmentWithTwoParcels();
         shipment.Confirm(TestData.Now);
 
-        await SaveAsync<WaybillDbContext>(system, db => db.Shipments.Add(shipment));
+        await SaveAsync<ShipmentsDbContext>(system, db => db.Shipments.Add(shipment));
         var stored = await system.QueryAsync(db =>
             db.Shipments.SingleAsync(s => s.Id == shipment.Id)
         );
@@ -39,7 +39,7 @@ public sealed class RoundTripTests(PostgresFixture postgres)
         await using var system = await TestSystem.StartAsync(postgres);
         var shipment = TestData.ShipmentWithTwoParcels();
 
-        await SaveAsync<WaybillDbContext>(system, db => db.Shipments.Add(shipment));
+        await SaveAsync<ShipmentsDbContext>(system, db => db.Shipments.Add(shipment));
 
         (
             await system.QueryAsync(db =>

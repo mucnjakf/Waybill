@@ -4,10 +4,10 @@ using Npgsql;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Domain;
 using Waybill.Pricing.Infrastructure.Persistence;
+using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
@@ -25,9 +25,9 @@ internal static class SeedDatabase
         CancellationToken cancellationToken
     )
     {
-        await using var dbContext = new WaybillDbContext(
-            WaybillDatabase
-                .Configure(new DbContextOptionsBuilder<WaybillDbContext>(), connectionString)
+        await using var shipments = new ShipmentsDbContext(
+            ShipmentsDatabase
+                .Configure(new DbContextOptionsBuilder<ShipmentsDbContext>(), connectionString)
                 .Options
         );
         await using var pricing = new PricingDbContext(
@@ -35,7 +35,7 @@ internal static class SeedDatabase
                 .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
                 .Options
         );
-        await dbContext.Database.MigrateAsync(cancellationToken);
+        await shipments.Database.MigrateAsync(cancellationToken);
         await pricing.Database.MigrateAsync(cancellationToken);
         await using (
             var tracking = new TrackingDbContext(
@@ -78,13 +78,13 @@ internal static class SeedDatabase
         );
         await delivery.Database.MigrateAsync(cancellationToken);
 
-        await EnsureEmptyAsync(dbContext, pricing, delivery, cancellationToken);
+        await EnsureEmptyAsync(shipments, pricing, delivery, cancellationToken);
 
         await using (
-            var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken)
+            var transaction = await shipments.Database.BeginTransactionAsync(cancellationToken)
         )
         {
-            var connection = (NpgsqlConnection)dbContext.Database.GetDbConnection();
+            var connection = (NpgsqlConnection)shipments.Database.GetDbConnection();
             pricing.Database.SetDbConnection(connection);
             await pricing.Database.UseTransactionAsync(
                 transaction.GetDbTransaction(),
@@ -97,7 +97,7 @@ internal static class SeedDatabase
             await transaction.CommitAsync(cancellationToken);
         }
 
-        await dbContext.Database.ExecuteSqlRawAsync("VACUUM (ANALYZE)", cancellationToken);
+        await shipments.Database.ExecuteSqlRawAsync("VACUUM (ANALYZE)", cancellationToken);
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ internal static class SeedDatabase
     /// started on holds pickup slots with random identifiers, so it is refused too.
     /// </summary>
     private static async Task EnsureEmptyAsync(
-        WaybillDbContext dbContext,
+        ShipmentsDbContext shipments,
         PricingDbContext pricing,
         DeliveryDbContext delivery,
         CancellationToken cancellationToken
@@ -114,7 +114,7 @@ internal static class SeedDatabase
         if (
             await pricing.Tariffs.AnyAsync(cancellationToken)
             || await delivery.PickupSlots.AnyAsync(cancellationToken)
-            || await dbContext.Shipments.AnyAsync(cancellationToken)
+            || await shipments.Shipments.AnyAsync(cancellationToken)
         )
         {
             throw new InvalidOperationException(

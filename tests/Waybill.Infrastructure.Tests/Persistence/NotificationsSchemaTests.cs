@@ -52,14 +52,13 @@ public sealed class NotificationsSchemaTests(PostgresFixture postgres)
         var confirmed = TestData.ShipmentWithTwoParcels();
         confirmed.Confirm(TestData.Now);
         var pending = TestData.ShipmentWithTwoParcels();
-        await using (var monolith = ModuleContexts.Monolith(connectionString))
+        await using (var monolith = ModuleContexts.Shipments(connectionString))
         {
-            await monolith.Database.MigrateAsync(
+            await monolith.MigrateMonolithToAsync(
                 MonolithMigrationOwningNotifications,
+                [confirmed, pending],
                 Cancellation
             );
-            monolith.Shipments.AddRange(confirmed, pending);
-            await monolith.SaveChangesAsync(Cancellation);
             await monolith.Database.ExecuteSqlAsync(
                 $"""
                 INSERT INTO waybill.notifications

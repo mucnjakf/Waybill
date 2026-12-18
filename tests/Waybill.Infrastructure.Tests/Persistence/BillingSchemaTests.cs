@@ -48,11 +48,13 @@ public sealed class BillingSchemaTests(PostgresFixture postgres)
     {
         var connectionString = postgres.NewDatabase();
         var shipment = TestData.ShipmentWithTwoParcels();
-        await using (var monolith = ModuleContexts.Monolith(connectionString))
+        await using (var monolith = ModuleContexts.Shipments(connectionString))
         {
-            await monolith.Database.MigrateAsync(MonolithMigrationOwningPayments, Cancellation);
-            monolith.Shipments.Add(shipment);
-            await monolith.SaveChangesAsync(Cancellation);
+            await monolith.MigrateMonolithToAsync(
+                MonolithMigrationOwningPayments,
+                [shipment],
+                Cancellation
+            );
             await monolith.Database.ExecuteSqlAsync(
                 $"""
                 INSERT INTO waybill.payments

@@ -3,6 +3,6 @@
     <ProjectReference Include="..\..\src\Modules\Pricing\Waybill.Pricing.Domain\Waybill.Pricing.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Billing\Waybill.Billing.Domain\Waybill.Billing.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Delivery\Waybill.Delivery.Domain\Waybill.Delivery.Domain.csproj" />
-    <ProjectReference Include="..\..\src\Waybill.Domain\Waybill.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Shipments\Waybill.Shipments.Domain\Waybill.Shipments.Domain.csproj" />
   </ItemGroup>
 </Project>

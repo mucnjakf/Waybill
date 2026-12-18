@@ -3,7 +3,6 @@
     <ProjectReference Include="..\..\tools\Waybill.ExternalSystems\Waybill.ExternalSystems.csproj" />
     <ProjectReference Include="..\..\src\Modules\Billing\Waybill.Billing.Infrastructure\Waybill.Billing.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Notifications\Waybill.Notifications.Infrastructure\Waybill.Notifications.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

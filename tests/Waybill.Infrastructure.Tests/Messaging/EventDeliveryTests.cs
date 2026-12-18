@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Waybill.Application.Common;
-using Waybill.Application.Shipments;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Notifications.Application;
+using Waybill.Shipments.Application;
 using Waybill.Shipments.Contracts;
 using Waybill.Tracking.Application;
 
@@ -32,7 +31,7 @@ public sealed class EventDeliveryTests(PostgresFixture postgres)
             {
                 provider.GetRequiredService<IShipmentRepository>().Add(shipment);
                 await provider
-                    .GetRequiredService<IUnitOfWork>()
+                    .GetRequiredService<IShipmentsUnitOfWork>()
                     .SaveChangesAsync(CancellationToken.None);
             },
             tracking => tracking.DoNotAssertOnExceptionsDetected()

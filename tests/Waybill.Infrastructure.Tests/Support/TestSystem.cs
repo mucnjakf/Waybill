@@ -1,16 +1,17 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Waybill.Application;
 using Waybill.Billing.Infrastructure;
 using Waybill.Billing.Infrastructure.Persistence;
+using Waybill.BuildingBlocks.Infrastructure;
 using Waybill.Delivery.Infrastructure;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Infrastructure.Persistence;
 using Waybill.Notifications.Infrastructure;
 using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure;
 using Waybill.Pricing.Infrastructure.Persistence;
+using Waybill.Shipments.Infrastructure;
+using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure;
 using Waybill.Tracking.Infrastructure.Persistence;
 using Wolverine;
@@ -19,7 +20,7 @@ using Wolverine.Tracking;
 namespace Waybill.Infrastructure.Tests.Support;
 
 /// <summary>
-/// The application and the infrastructure, registered as the API registers them, in a host against a
+/// The modules and what they share, registered as the API registers them, in a host against a
 /// fresh migrated database. Tests replace services, such as the provider clients, through
 /// <c>configure</c>.
 /// </summary>
@@ -58,13 +59,13 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
             }
         );
         builder.Services.AddLogging();
-        builder.Services.AddApplication();
-        builder.Services.AddInfrastructure(builder.Configuration, typeof(TestSystem).Assembly);
+        builder.Services.AddShipmentsModule(builder.Configuration);
         builder.Services.AddPricingModule(builder.Configuration);
         builder.Services.AddTrackingModule(builder.Configuration);
         builder.Services.AddNotificationsModule(builder.Configuration);
         builder.Services.AddBillingModule(builder.Configuration);
         builder.Services.AddDeliveryModule(builder.Configuration);
+        builder.Services.AddHostInfrastructure(builder.Configuration, typeof(TestSystem).Assembly);
         builder.Services.AddWolverineRuntimeCompilation();
         configure?.Invoke(builder.Services);
         builder.ConfigureContainer(
@@ -115,11 +116,13 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         );
     }
 
-    /// <summary>Reads with a fresh context, so that nothing comes from the change tracker.</summary>
-    public async Task<T> QueryAsync<T>(Func<WaybillDbContext, Task<T>> query)
+    /// <summary>
+    /// Reads Shipments' schema with a fresh context, so that nothing comes from the change tracker.
+    /// </summary>
+    public async Task<T> QueryAsync<T>(Func<ShipmentsDbContext, Task<T>> query)
     {
         await using var scope = host.Services.CreateAsyncScope();
-        return await query(scope.ServiceProvider.GetRequiredService<WaybillDbContext>());
+        return await query(scope.ServiceProvider.GetRequiredService<ShipmentsDbContext>());
     }
 
     /// <summary>Reads Pricing's schema with a fresh context.</summary>

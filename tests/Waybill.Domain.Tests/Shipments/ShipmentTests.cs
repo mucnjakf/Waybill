@@ -1,7 +1,7 @@
-using Waybill.Domain.Shipments;
-using Waybill.Domain.Shipments.Events;
 using Waybill.Domain.Tests.Support;
 using Waybill.SharedKernel;
+using Waybill.Shipments.Domain;
+using Waybill.Shipments.Domain.Events;
 
 namespace Waybill.Domain.Tests.Shipments;
 

@@ -1,5 +1,5 @@
-using Waybill.Domain.Shipments;
 using Waybill.Domain.Tests.Support;
+using Waybill.Shipments.Domain;
 
 namespace Waybill.Domain.Tests.Shipments;
 

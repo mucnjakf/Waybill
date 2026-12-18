@@ -146,12 +146,6 @@
           "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
-      "waybill.domain": {
-        "type": "Project",
-        "dependencies": {
-          "Waybill.SharedKernel": "[1.0.0, )"
-        }
-      },
       "waybill.pricing.domain": {
         "type": "Project",
         "dependencies": {
@@ -160,6 +154,12 @@
       },
       "waybill.sharedkernel": {
         "type": "Project"
+      },
+      "waybill.shipments.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
       }
     }
   }

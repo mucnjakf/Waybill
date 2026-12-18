@@ -2,10 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Waybill.Api/Waybill.Api.csproj" />
     <Project Path="src/Waybill.AppHost/Waybill.AppHost.csproj" />
-    <Project Path="src/Waybill.Application/Waybill.Application.csproj" />
-    <Project Path="src/Waybill.Domain/Waybill.Domain.csproj" />
     <Project Path="src/Waybill.Gateway/Waybill.Gateway.csproj" />
-    <Project Path="src/Waybill.Infrastructure/Waybill.Infrastructure.csproj" />
     <Project Path="src/Waybill.ServiceDefaults/Waybill.ServiceDefaults.csproj" />
     <Project Path="src/Waybill.SharedKernel/Waybill.SharedKernel.csproj" />
   </Folder>
@@ -43,7 +40,11 @@
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Infrastructure/Waybill.Pricing.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Shipments/">
+    <Project Path="src/Modules/Shipments/Waybill.Shipments.Api/Waybill.Shipments.Api.csproj" />
+    <Project Path="src/Modules/Shipments/Waybill.Shipments.Application/Waybill.Shipments.Application.csproj" />
     <Project Path="src/Modules/Shipments/Waybill.Shipments.Contracts/Waybill.Shipments.Contracts.csproj" />
+    <Project Path="src/Modules/Shipments/Waybill.Shipments.Domain/Waybill.Shipments.Domain.csproj" />
+    <Project Path="src/Modules/Shipments/Waybill.Shipments.Infrastructure/Waybill.Shipments.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Tracking/">
     <Project Path="src/Modules/Tracking/Waybill.Tracking.Api/Waybill.Tracking.Api.csproj" />

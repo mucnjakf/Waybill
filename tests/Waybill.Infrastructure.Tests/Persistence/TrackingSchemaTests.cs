@@ -49,14 +49,13 @@ public sealed class TrackingSchemaTests(PostgresFixture postgres)
     {
         var connectionString = postgres.NewDatabase();
         var shipment = TestData.ShipmentWithTwoParcels();
-        await using (var monolith = ModuleContexts.Monolith(connectionString))
+        await using (var monolith = ModuleContexts.Shipments(connectionString))
         {
-            await monolith.Database.MigrateAsync(
+            await monolith.MigrateMonolithToAsync(
                 MonolithMigrationOwningTrackingEvents,
+                [shipment],
                 Cancellation
             );
-            monolith.Shipments.Add(shipment);
-            await monolith.SaveChangesAsync(Cancellation);
             await monolith.Database.ExecuteSqlAsync(
                 $"""
                 INSERT INTO waybill.tracking_events

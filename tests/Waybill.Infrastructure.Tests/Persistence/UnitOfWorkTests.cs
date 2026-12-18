@@ -1,13 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Waybill.Application.Common;
-using Waybill.Application.Shipments;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
-using Waybill.Domain.Shipments.Events;
-using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Notifications.Application;
+using Waybill.Shipments.Application;
+using Waybill.Shipments.Domain.Events;
+using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Domain;
 
 namespace Waybill.Infrastructure.Tests.Persistence;
@@ -31,7 +30,7 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
         {
             provider.GetRequiredService<IShipmentRepository>().Add(shipment);
             await provider
-                .GetRequiredService<IUnitOfWork>()
+                .GetRequiredService<IShipmentsUnitOfWork>()
                 .SaveChangesAsync(CancellationToken.None);
         });
 
@@ -87,8 +86,9 @@ public sealed class UnitOfWorkTests(PostgresFixture postgres)
     }
 
     /// <summary>Shipments' unit of work, as the building block that opens explicit transactions.</summary>
-    private static OutboxUnitOfWork<WaybillDbContext> OutboxUnitOfWork(IServiceProvider provider) =>
-        (OutboxUnitOfWork<WaybillDbContext>)provider.GetRequiredService<IUnitOfWork>();
+    private static OutboxUnitOfWork<ShipmentsDbContext> OutboxUnitOfWork(
+        IServiceProvider provider
+    ) => (OutboxUnitOfWork<ShipmentsDbContext>)provider.GetRequiredService<IShipmentsUnitOfWork>();
 
     private Task<TestSystem> StartAsync() =>
         TestSystem.StartAsync(postgres, services =>

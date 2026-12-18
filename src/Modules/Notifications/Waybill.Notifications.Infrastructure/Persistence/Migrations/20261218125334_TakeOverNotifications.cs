@@ -10,9 +10,10 @@ namespace Waybill.Notifications.Infrastructure.Persistence.Migrations;
 /// copied. A database without that table gets a new one, with the same definition.
 /// </summary>
 /// <remarks>
-/// The contact details of the shipments already confirmed are copied once from the monolith's
-/// shipments, so that their later milestones can still be reported; new shipments bring theirs with
-/// the confirmation. This is the only read of another schema, and it happens at the cut-over only.
+/// The contact details of the shipments already confirmed are copied once from Shipments' schema,
+/// which is migrated first, so that their later milestones can still be reported; new shipments bring
+/// theirs with the confirmation. This is the only read of another schema, and it happens at the
+/// cut-over only.
 /// </remarks>
 public partial class _20261218125334_TakeOverNotifications : Migration
 {
@@ -60,11 +61,11 @@ public partial class _20261218125334_TakeOverNotifications : Migration
             """
             DO $$
             BEGIN
-                IF to_regclass('waybill.shipments') IS NOT NULL THEN
+                IF to_regclass('shipments.shipments') IS NOT NULL THEN
                     INSERT INTO notifications.shipment_contacts
                         (shipment_id, sender_email, recipient_email, recipient_phone)
                     SELECT id, sender_email, recipient_email, recipient_phone
-                    FROM waybill.shipments
+                    FROM shipments.shipments
                     WHERE status NOT IN ('Pending', 'Rejected');
                 END IF;
             END

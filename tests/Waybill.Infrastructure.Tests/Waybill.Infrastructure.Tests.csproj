@@ -9,7 +9,7 @@
     <ProjectReference Include="..\..\src\Modules\Notifications\Waybill.Notifications.Infrastructure\Waybill.Notifications.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Pricing\Waybill.Pricing.Infrastructure\Waybill.Pricing.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Tracking\Waybill.Tracking.Infrastructure\Waybill.Tracking.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Shipments\Waybill.Shipments.Infrastructure\Waybill.Shipments.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

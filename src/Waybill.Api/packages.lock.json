@@ -434,18 +434,6 @@
           "WolverineFx": "7.2.0"
         }
       },
-      "waybill.application": {
-        "type": "Project",
-        "dependencies": {
-          "Waybill.Billing.Contracts": "[1.0.0, )",
-          "Waybill.BuildingBlocks.Application": "[1.0.0, )",
-          "Waybill.Delivery.Contracts": "[1.0.0, )",
-          "Waybill.Delivery.Domain": "[1.0.0, )",
-          "Waybill.Domain": "[1.0.0, )",
-          "Waybill.Pricing.Contracts": "[1.0.0, )",
-          "Waybill.Shipments.Contracts": "[1.0.0, )"
-        }
-      },
       "waybill.billing.api": {
         "type": "Project",
         "dependencies": {
@@ -502,10 +490,13 @@
           "EFCore.NamingConventions": "[11.0.0, )",
           "Microsoft.Extensions.Http.Resilience": "[11.0.1, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
+          "Npgsql.OpenTelemetry": "[11.0.0, )",
+          "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",
           "Waybill.BuildingBlocks.Application": "[1.0.0, )",
           "Waybill.SharedKernel": "[1.0.0, )",
           "WolverineFx": "[7.2.0, )",
-          "WolverineFx.EntityFrameworkCore": "[7.2.0, )"
+          "WolverineFx.EntityFrameworkCore": "[7.2.0, )",
+          "WolverineFx.Postgresql": "[7.2.0, )"
         }
       },
       "waybill.delivery.api": {
@@ -543,29 +534,6 @@
           "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "Waybill.Delivery.Application": "[1.0.0, )",
           "WolverineFx": "[7.2.0, )"
-        }
-      },
-      "waybill.domain": {
-        "type": "Project",
-        "dependencies": {
-          "Waybill.SharedKernel": "[1.0.0, )"
-        }
-      },
-      "waybill.infrastructure": {
-        "type": "Project",
-        "dependencies": {
-          "EFCore.NamingConventions": "[11.0.0, )",
-          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.1, )",
-          "Microsoft.Extensions.Http.Resilience": "[11.0.1, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
-          "Npgsql.OpenTelemetry": "[11.0.0, )",
-          "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",
-          "Waybill.Application": "[1.0.0, )",
-          "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
-          "Waybill.Domain": "[1.0.0, )",
-          "WolverineFx": "[7.2.0, )",
-          "WolverineFx.EntityFrameworkCore": "[7.2.0, )",
-          "WolverineFx.Postgresql": "[7.2.0, )"
         }
       },
       "waybill.notifications.api": {
@@ -649,10 +617,43 @@
       "waybill.sharedkernel": {
         "type": "Project"
       },
+      "waybill.shipments.api": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.BuildingBlocks.Api": "[1.0.0, )",
+          "Waybill.Shipments.Application": "[1.0.0, )"
+        }
+      },
+      "waybill.shipments.application": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Billing.Contracts": "[1.0.0, )",
+          "Waybill.BuildingBlocks.Application": "[1.0.0, )",
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
+          "Waybill.Pricing.Contracts": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )",
+          "Waybill.Shipments.Domain": "[1.0.0, )"
+        }
+      },
       "waybill.shipments.contracts": {
         "type": "Project",
         "dependencies": {
           "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.shipments.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "waybill.shipments.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.1, )",
+          "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "Waybill.Shipments.Application": "[1.0.0, )",
+          "WolverineFx": "[7.2.0, )"
         }
       },
       "waybill.tracking.api": {
