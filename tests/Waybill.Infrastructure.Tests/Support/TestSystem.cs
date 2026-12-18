@@ -67,6 +67,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         builder.Services.AddDeliveryModule(builder.Configuration);
         builder.Services.AddHostInfrastructure(builder.Configuration, typeof(TestSystem).Assembly);
         builder.Services.AddWolverineRuntimeCompilation();
+        builder.Services.AddSchemaGuards();
         configure?.Invoke(builder.Services);
         builder.ConfigureContainer(
             new DefaultServiceProviderFactory(

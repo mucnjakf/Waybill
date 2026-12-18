@@ -3,12 +3,27 @@ using System.Reflection;
 namespace Waybill.ArchitectureTests;
 
 /// <summary>
-/// A bounded context as the rules see it: the contracts other contexts may use, if it has any, and
-/// the internals they may not.
+/// A bounded context as the rules see it, one assembly per layer. A context nobody asks anything of
+/// has no contracts.
 /// </summary>
-internal sealed record Module(string Name, Assembly? Contracts, Assembly[] Internals)
+internal sealed record Module(
+    string Name,
+    Assembly? Contracts,
+    Assembly Domain,
+    Assembly Application,
+    Assembly Infrastructure,
+    Assembly Api
+)
 {
-    public Assembly[] Assemblies => [.. Contracts is null ? [] : new[] { Contracts }, .. Internals];
+    /// <summary>What other contexts may not use.</summary>
+    public Assembly[] Internals => [Domain, Application, Infrastructure, Api];
+
+    /// <summary>The layers that hold the business logic and its public messages.</summary>
+    public Assembly[] BusinessLayers => [.. ContractsIfAny, Domain, Application];
+
+    public Assembly[] Assemblies => [.. ContractsIfAny, .. Internals];
+
+    private Assembly[] ContractsIfAny => Contracts is null ? [] : [Contracts];
 
     public override string ToString() => Name;
 }
