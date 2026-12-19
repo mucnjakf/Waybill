@@ -12,15 +12,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Waybill.Application\Waybill.Application.csproj" />
     <ProjectReference Include="..\Waybill.Domain\Waybill.Domain.csproj" />
+    <ProjectReference Include="..\Waybill.Infrastructure.Common\Waybill.Infrastructure.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
-    <PackageReference Include="Npgsql.OpenTelemetry" />
-    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
   </ItemGroup>
 </Project>

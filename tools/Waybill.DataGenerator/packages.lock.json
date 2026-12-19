@@ -277,14 +277,21 @@
       "waybill.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.Http.Resilience": "[11.0.1, )",
+          "Waybill.Application": "[1.0.0, )",
+          "Waybill.Domain": "[1.0.0, )",
+          "Waybill.Infrastructure.Common": "[1.0.0, )"
+        }
+      },
+      "waybill.infrastructure.common": {
+        "type": "Project",
+        "dependencies": {
           "EFCore.NamingConventions": "[11.0.0, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.1, )",
-          "Microsoft.Extensions.Http.Resilience": "[11.0.1, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
           "Npgsql.OpenTelemetry": "[11.0.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",
-          "Waybill.Application": "[1.0.0, )",
-          "Waybill.Domain": "[1.0.0, )"
+          "Waybill.Domain.Common": "[1.0.0, )"
         }
       },
       "EFCore.NamingConventions": {

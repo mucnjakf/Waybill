@@ -70,7 +70,7 @@ public static class InfrastructureServices
                         )
             );
             services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new DatabaseTimeProvider()));
-            services.AddHostedService<DatabaseMigrator>();
+            services.AddHostedService<DatabaseMigrator<WaybillDbContext>>();
             services.AddHealthChecks().AddDbContextCheck<WaybillDbContext>();
             services.AddOpenTelemetry().WithTracing(tracing => tracing.AddNpgsql());
 

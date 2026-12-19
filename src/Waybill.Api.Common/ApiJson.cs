@@ -8,7 +8,7 @@ namespace Waybill.Api.Common;
 /// The JSON contract of the public API: enums as their names (numbers are refused), and missing or
 /// null required members refused, so that a request body that deserialises is complete.
 /// </summary>
-internal static class ApiJson
+public static class ApiJson
 {
     public static void Configure(JsonOptions options)
     {

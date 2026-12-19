@@ -10,7 +10,10 @@
     <Project Path="src/Waybill.Domain.Pricing/Waybill.Domain.Pricing.csproj" />
     <Project Path="src/Waybill.Domain/Waybill.Domain.csproj" />
     <Project Path="src/Waybill.Gateway/Waybill.Gateway.csproj" />
+    <Project Path="src/Waybill.Infrastructure.Common/Waybill.Infrastructure.Common.csproj" />
+    <Project Path="src/Waybill.Infrastructure.Pricing/Waybill.Infrastructure.Pricing.csproj" />
     <Project Path="src/Waybill.Infrastructure/Waybill.Infrastructure.csproj" />
+    <Project Path="src/Waybill.Pricing.Service/Waybill.Pricing.Service.csproj" />
     <Project Path="src/Waybill.ServiceDefaults/Waybill.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -21,6 +24,7 @@
     <Project Path="tests/Waybill.Domain.Tests/Waybill.Domain.Tests.csproj" />
     <Project Path="tests/Waybill.ExternalSystems.Tests/Waybill.ExternalSystems.Tests.csproj" />
     <Project Path="tests/Waybill.Infrastructure.Tests/Waybill.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Waybill.Pricing.Service.Tests/Waybill.Pricing.Service.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Waybill.DataGenerator/Waybill.DataGenerator.csproj" />

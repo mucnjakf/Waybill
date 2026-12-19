@@ -3,7 +3,7 @@ using Waybill.Domain.Common;
 
 namespace Waybill.Infrastructure.Persistence.Configurations;
 
-internal static class MoneyMapping
+public static class MoneyMapping
 {
     public const int Precision = 10;
 

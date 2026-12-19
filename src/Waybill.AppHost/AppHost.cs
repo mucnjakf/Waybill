@@ -9,6 +9,7 @@ var postgres = builder
     .WithImageTag("19")
     .PublishWithHealthCheck("CMD", "pg_isready", "--username", "postgres");
 var database = postgres.AddDatabase("waybill");
+var pricingDatabase = postgres.AddDatabase("pricing-database", "pricing");
 
 // The experiment harness reaches the mock providers' control endpoints on this host port.
 var externalSystems = builder
@@ -23,6 +24,14 @@ var api = builder
     .WaitFor(database)
     .WithReference(externalSystems)
     .WaitFor(externalSystems)
+    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
+    .PublishAsService();
+
+// Runs beside the monolith; nothing uses it yet.
+builder
+    .AddDotnetProject("pricing", "../Waybill.Pricing.Service")
+    .WithReference(pricingDatabase, connectionName: "pricing")
+    .WaitFor(pricingDatabase)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService();
 
