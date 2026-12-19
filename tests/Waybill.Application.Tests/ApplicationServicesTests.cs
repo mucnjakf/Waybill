@@ -79,6 +79,7 @@ public sealed class ApplicationServicesTests
         services.AddScoped<ITariffRepository, InMemoryTariffs>();
         services.AddScoped<ITrackingEventRepository, InMemoryTrackingEvents>();
         services.AddScoped<INotificationRepository, InMemoryNotifications>();
+        services.AddScoped<IPricing, FakePricing>();
         services.AddScoped<IPaymentProvider, FakePaymentProvider>();
         services.AddScoped<INotificationProvider, FakeNotificationProvider>();
         services.AddScoped<IUnitOfWork, FakeUnitOfWork>();

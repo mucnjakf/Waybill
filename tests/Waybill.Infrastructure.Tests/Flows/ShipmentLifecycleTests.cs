@@ -157,6 +157,7 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
             postgres,
             services =>
             {
+                services.Replace(ServiceDescriptor.Scoped<IPricing, FakePricing>());
                 services.Replace(ServiceDescriptor.Scoped<IPaymentProvider, FakePaymentProvider>());
                 services.Replace(
                     ServiceDescriptor.Scoped<INotificationProvider, FakeNotificationProvider>()

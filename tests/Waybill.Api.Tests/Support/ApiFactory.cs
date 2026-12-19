@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
 using Waybill.Application.Billing;
 using Waybill.Application.Notifications;
+using Waybill.Application.Shipments;
 
 [assembly: AssemblyFixture(typeof(Waybill.Api.Tests.Support.ApiFactory))]
 
@@ -41,6 +42,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Waybill:PickupSlots:Capacity", "1000");
         builder.ConfigureTestServices(services =>
         {
+            services.Replace(ServiceDescriptor.Singleton<IPricing>(new FakePricing()));
             services.Replace(ServiceDescriptor.Singleton<IPaymentProvider>(PaymentProvider));
             services.Replace(
                 ServiceDescriptor.Singleton<INotificationProvider>(new FakeNotificationProvider())

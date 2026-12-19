@@ -8,6 +8,7 @@ using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Shipments.Events;
+using Waybill.Pricing.Contracts;
 
 namespace Waybill.Application.Tests.Shipments;
 
@@ -24,7 +25,7 @@ public sealed class BookShipmentTests
 
         shipment.Status.Should().Be(ShipmentStatus.Confirmed);
         shipment.ConfirmedAt.Should().Be(TestData.Now);
-        shipment.Price.Should().Be(Money.Eur(6.00m), "2 kg, Standard, Regional costs 5.00 × 1.20");
+        shipment.Price.Should().Be(Money.Eur(6.00m), "that is what Pricing quoted");
         shipment.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<ShipmentConfirmed>();
         _scenario.Shipments.All.Should().ContainSingle().Which.Should().BeSameAs(shipment);
         _scenario
@@ -123,6 +124,66 @@ public sealed class BookShipmentTests
             .ContainSingle()
             .Which.Status.Should()
             .Be(PaymentStatus.Authorized);
+    }
+
+    [Fact]
+    public async Task Pricing_is_asked_for_the_route_the_service_level_and_the_parcels()
+    {
+        (await BookAsync(Scenario.BookingIn(_scenario.OpenSlot()))).ShouldSucceed();
+
+        var parcel = TestData.ParcelOf(2m);
+        _scenario
+            .Pricing.Requests.Should()
+            .ContainSingle()
+            .Which.Should()
+            .BeEquivalentTo(
+                new QuoteShipment(
+                    new RoutePoint(
+                        TestData.Sender.Address.PostalCode.Value,
+                        TestData.Sender.Address.Country.Value
+                    ),
+                    new RoutePoint(
+                        TestData.Recipient.Address.PostalCode.Value,
+                        TestData.Recipient.Address.Country.Value
+                    ),
+                    ServiceLevel.Standard,
+                    [
+                        new ParcelMeasurements(
+                            parcel.WeightKg,
+                            parcel.LengthCm,
+                            parcel.WidthCm,
+                            parcel.HeightCm
+                        ),
+                    ]
+                )
+            );
+    }
+
+    [Fact]
+    public async Task A_shipment_pricing_refuses_is_refused_before_anything_happens()
+    {
+        _scenario.Pricing.Answer = () => new RuleViolation("No tariff covers the shipment.");
+
+        (await BookAsync(Scenario.BookingIn(_scenario.OpenSlot())))
+            .ShouldBeRefused()
+            .Reason.Should()
+            .Be("No tariff covers the shipment.");
+
+        NothingHappened();
+    }
+
+    [Fact]
+    public async Task An_unavailable_pricing_service_fails_the_booking_before_anything_happens()
+    {
+        var slot = _scenario.OpenSlot();
+        _scenario.Pricing.Answer = () =>
+            throw new PricingUnavailableException(new TimeoutException());
+
+        var act = () => BookAsync(Scenario.BookingIn(slot));
+
+        await act.Should().ThrowAsync<PricingUnavailableException>();
+        NothingHappened();
+        _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(0);
     }
 
     [Fact]

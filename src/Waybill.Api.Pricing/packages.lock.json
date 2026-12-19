@@ -22,6 +22,12 @@
         "dependencies": {
           "Waybill.Domain.Common": "[1.0.0, )"
         }
+      },
+      "waybill.pricing.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Domain.Common": "[1.0.0, )"
+        }
       }
     },
     "net11.0/linux-arm64": {},

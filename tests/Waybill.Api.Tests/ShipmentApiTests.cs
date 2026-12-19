@@ -4,7 +4,6 @@ using Waybill.Api.Billing;
 using Waybill.Api.Shipments;
 using Waybill.Api.Tests.Support;
 using Waybill.Domain.Billing;
-using Waybill.Domain.Common;
 using Waybill.Domain.Shipments;
 
 namespace Waybill.Api.Tests;
@@ -39,7 +38,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
     [Fact]
     public async Task A_declined_payment_still_answers_202_with_the_rejection()
     {
-        var shipment = await _client.BookAsync(12.5m, ServiceLevel.Express);
+        var shipment = await _client.BookAsync(FakePricing.DeclinedWeightKg);
 
         shipment.Status.Should().Be(ShipmentStatus.Rejected);
         shipment.RejectionReason.Should().Be("Card expired");
@@ -47,6 +46,18 @@ public sealed class ShipmentApiTests(ApiFactory factory)
         (await _client.GetAsync<PaymentResponse>($"/api/billing/payments/{shipment.Id}"))
             .Status.Should()
             .Be(PaymentStatus.Declined);
+    }
+
+    [Fact]
+    public async Task A_booking_without_an_answer_from_pricing_is_503()
+    {
+        using var response = await _client.PostAsync(
+            "/api/shipments",
+            TestData.Booking(await _client.SenderSlotAsync(), FakePricing.UnavailableWeightKg)
+        );
+
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+        (await ApiClient.ReadAsync<ProblemDetails>(response)).Status.Should().Be(503);
     }
 
     [Fact]

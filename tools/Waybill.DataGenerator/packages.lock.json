@@ -250,7 +250,8 @@
         "type": "Project",
         "dependencies": {
           "Waybill.Application.Pricing": "[1.0.0, )",
-          "Waybill.Domain": "[1.0.0, )"
+          "Waybill.Domain": "[1.0.0, )",
+          "Waybill.Pricing.Contracts": "[1.0.0, )"
         }
       },
       "waybill.application.pricing": {
@@ -291,6 +292,12 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
           "Npgsql.OpenTelemetry": "[11.0.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",
+          "Waybill.Domain.Common": "[1.0.0, )"
+        }
+      },
+      "waybill.pricing.contracts": {
+        "type": "Project",
+        "dependencies": {
           "Waybill.Domain.Common": "[1.0.0, )"
         }
       },

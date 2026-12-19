@@ -6,6 +6,7 @@ using Waybill.Api.Common;
 using Waybill.Api.Pricing;
 using Waybill.Domain.Common;
 using Waybill.Domain.Pricing;
+using Waybill.Pricing.Contracts;
 
 namespace Waybill.Pricing.Service.Tests;
 
@@ -66,12 +67,47 @@ public sealed class PricingServiceTests(PricingServiceFactory factory)
     }
 
     [Fact]
+    public async Task Another_application_gets_the_total_for_a_shipment()
+    {
+        using var response = await QuoteShipmentAsync(new ParcelMeasurements(2m, 30, 20, 10));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<ShipmentQuote>(Json, Cancellation))
+            .Should()
+            .Be(
+                new ShipmentQuote(6.00m, Currency.Eur),
+                "2 kg, Standard, Regional costs 5.00 × 1.20"
+            );
+    }
+
+    [Fact]
+    public async Task A_shipment_with_an_invalid_parcel_is_400()
+    {
+        using var response = await QuoteShipmentAsync(new ParcelMeasurements(31m, 30, 20, 10));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task The_service_reports_that_it_is_healthy()
     {
         using var response = await _client.GetAsync("/health", Cancellation);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
+
+    private Task<HttpResponseMessage> QuoteShipmentAsync(ParcelMeasurements parcel) =>
+        _client.PostAsJsonAsync(
+            "/internal/quotes",
+            new QuoteShipment(
+                new RoutePoint("10000", "HR"),
+                new RoutePoint("21000", "HR"),
+                ServiceLevel.Standard,
+                [parcel]
+            ),
+            Json,
+            Cancellation
+        );
 
     private Task<HttpResponseMessage> QuoteAsync(string country, params QuoteParcelDto[] parcels) =>
         _client.PostAsJsonAsync(

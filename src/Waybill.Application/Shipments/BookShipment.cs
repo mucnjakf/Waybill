@@ -1,18 +1,17 @@
 using Waybill.Application.Billing;
 using Waybill.Application.Common;
 using Waybill.Application.Delivery;
-using Waybill.Application.Pricing;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Pricing;
 using Waybill.Domain.Shipments;
+using Waybill.Pricing.Contracts;
 
 namespace Waybill.Application.Shipments;
 
 /// <summary>
-/// O3: books a shipment. In the monolith the whole saga runs within the request, calling each
-/// context's step in process:
+/// O3: books a shipment. The whole saga runs within the request, calling each context's step in
+/// process, except Pricing, which is a service of its own:
 /// <list type="number">
 /// <item>Pricing quotes the shipment, which is created as pending;</item>
 /// <item>Billing authorises the payment with the provider, outside any database transaction;</item>
@@ -23,7 +22,7 @@ namespace Waybill.Application.Shipments;
 /// rejects it. A rejected shipment is saved and returned too, because rejection is a booking outcome.
 /// </summary>
 public sealed class BookShipment(
-    GetQuote getQuote,
+    IPricing pricing,
     PaymentAuthorizer paymentAuthorizer,
     PickupScheduler pickupScheduler,
     IShipmentRepository shipments,
@@ -54,9 +53,9 @@ public sealed class BookShipment(
         PickupSlot pickupSlot,
         CancellationToken cancellationToken
     ) =>
-        await getQuote.ExecuteAsync(QuoteQuery(command), cancellationToken) switch
+        await pricing.QuoteAsync(QuoteRequest(command), cancellationToken) switch
         {
-            Quote quote => await BookAsync(command, pickupSlot, quote.Total, cancellationToken),
+            Money price => await BookAsync(command, pickupSlot, price, cancellationToken),
             RuleViolation violation => violation,
         };
 
@@ -173,25 +172,21 @@ public sealed class BookShipment(
         return unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    private static GetQuoteQuery QuoteQuery(BookShipmentCommand command) =>
-        new()
-        {
-            From = new RouteEndpoint(
-                command.Sender.Address.PostalCode,
-                command.Sender.Address.Country
-            ),
-            To = new RouteEndpoint(
-                command.Recipient.Address.PostalCode,
-                command.Recipient.Address.Country
-            ),
-            ServiceLevel = command.ServiceLevel,
-            Parcels =
+    private static QuoteShipment QuoteRequest(BookShipmentCommand command) =>
+        new(
+            ToRoutePoint(command.Sender.Address),
+            ToRoutePoint(command.Recipient.Address),
+            command.ServiceLevel,
             [
-                .. command.Parcels.Select(parcel =>
-                    ParcelSpec
-                        .Create(parcel.WeightKg, parcel.LengthCm, parcel.WidthCm, parcel.HeightCm)
-                        .OrThrow()
-                ),
-            ],
-        };
+                .. command.Parcels.Select(parcel => new ParcelMeasurements(
+                    parcel.WeightKg,
+                    parcel.LengthCm,
+                    parcel.WidthCm,
+                    parcel.HeightCm
+                )),
+            ]
+        );
+
+    private static RoutePoint ToRoutePoint(Address address) =>
+        new(address.PostalCode.Value, address.Country.Value);
 }

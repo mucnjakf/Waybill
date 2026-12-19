@@ -6,5 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Waybill.Api.Common\Waybill.Api.Common.csproj" />
     <ProjectReference Include="..\Waybill.Application.Pricing\Waybill.Application.Pricing.csproj" />
+    <ProjectReference Include="..\Waybill.Pricing.Contracts\Waybill.Pricing.Contracts.csproj" />
   </ItemGroup>
 </Project>

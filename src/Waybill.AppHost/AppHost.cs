@@ -18,20 +18,21 @@ var externalSystems = builder
     .PublishAsService()
     .PublishOnHostPort(5300);
 
+var pricing = builder
+    .AddDotnetProject("pricing", "../Waybill.Pricing.Service")
+    .WithReference(pricingDatabase, connectionName: "pricing")
+    .WaitFor(pricingDatabase)
+    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
+    .PublishAsService();
+
 var api = builder
     .AddDotnetProject("api", "../Waybill.Api")
     .WithReference(database)
     .WaitFor(database)
     .WithReference(externalSystems)
     .WaitFor(externalSystems)
-    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
-    .PublishAsService();
-
-// Runs beside the monolith; nothing uses it yet.
-builder
-    .AddDotnetProject("pricing", "../Waybill.Pricing.Service")
-    .WithReference(pricingDatabase, connectionName: "pricing")
-    .WaitFor(pricingDatabase)
+    .WithReference(pricing)
+    .WaitFor(pricing)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService();
 
@@ -39,6 +40,8 @@ builder
     .AddDotnetProject("gateway", "../Waybill.Gateway")
     .WithReference(api)
     .WaitFor(api)
+    .WithReference(pricing)
+    .WaitFor(pricing)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService()
     .PublishOnHostPort(5100)

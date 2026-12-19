@@ -17,6 +17,7 @@ using Waybill.Infrastructure.Persistence.Seeding;
 using Waybill.Infrastructure.Providers;
 using Waybill.Infrastructure.Providers.Notifications;
 using Waybill.Infrastructure.Providers.Payments;
+using Waybill.Infrastructure.Providers.Pricing;
 
 namespace Waybill.Infrastructure;
 
@@ -92,6 +93,7 @@ public static class InfrastructureServices
             services.AddProvider<INotificationProvider, NotificationProviderClient>(
                 ProviderOptions.NotificationProvider
             );
+            services.AddProvider<IPricing, PricingClient>(ProviderOptions.Pricing);
         }
 
         private void AddProvider<TProvider, TClient>(string section)

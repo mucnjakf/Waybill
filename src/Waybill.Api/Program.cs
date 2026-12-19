@@ -7,6 +7,7 @@ using Waybill.Api.Pricing;
 using Waybill.Api.Shipments;
 using Waybill.Api.Tracking;
 using Waybill.Application;
+using Waybill.Application.Shipments;
 using Waybill.Infrastructure;
 using Waybill.ServiceDefaults;
 
@@ -21,7 +22,18 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseExceptionHandler(
+    new ExceptionHandlerOptions
+    {
+        StatusCodeSelector = exception =>
+            exception switch
+            {
+                BadHttpRequestException badRequest => badRequest.StatusCode,
+                PricingUnavailableException => StatusCodes.Status503ServiceUnavailable,
+                _ => StatusCodes.Status500InternalServerError,
+            },
+    }
+);
 app.UseStatusCodePages();
 
 app.MapOpenApi();

@@ -24,5 +24,6 @@ app.MapScalarApiReference();
 app.MapDefaultEndpoints();
 
 app.MapPricingEndpoints();
+app.MapInternalPricingEndpoints();
 
 app.Run();

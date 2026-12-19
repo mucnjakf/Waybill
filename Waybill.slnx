@@ -13,6 +13,7 @@
     <Project Path="src/Waybill.Infrastructure.Common/Waybill.Infrastructure.Common.csproj" />
     <Project Path="src/Waybill.Infrastructure.Pricing/Waybill.Infrastructure.Pricing.csproj" />
     <Project Path="src/Waybill.Infrastructure/Waybill.Infrastructure.csproj" />
+    <Project Path="src/Waybill.Pricing.Contracts/Waybill.Pricing.Contracts.csproj" />
     <Project Path="src/Waybill.Pricing.Service/Waybill.Pricing.Service.csproj" />
     <Project Path="src/Waybill.ServiceDefaults/Waybill.ServiceDefaults.csproj" />
   </Folder>

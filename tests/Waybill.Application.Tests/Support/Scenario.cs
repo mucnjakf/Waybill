@@ -3,7 +3,6 @@ using Microsoft.Extensions.Time.Testing;
 using Waybill.Application.Billing;
 using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
-using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Application.Tracking;
@@ -29,6 +28,8 @@ internal sealed class Scenario
 
     public InMemoryNotifications Notifications { get; } = new();
 
+    public FakePricing Pricing { get; } = new();
+
     public FakePaymentProvider PaymentProvider { get; } = new();
 
     public FakeNotificationProvider NotificationProvider { get; } = new();
@@ -36,14 +37,7 @@ internal sealed class Scenario
     public FakeUnitOfWork UnitOfWork { get; } = new();
 
     public BookShipment BookShipment() =>
-        new(
-            new GetQuote(new InMemoryTariffs()),
-            PaymentAuthorizer(),
-            PickupScheduler(),
-            Shipments,
-            UnitOfWork,
-            Clock
-        );
+        new(Pricing, PaymentAuthorizer(), PickupScheduler(), Shipments, UnitOfWork, Clock);
 
     public CancelShipment CancelShipment() => new(Shipments, PickupScheduler(), UnitOfWork, Clock);
 

@@ -5,8 +5,8 @@ using Waybill.Domain.Common;
 namespace Waybill.Api.Tests.Support;
 
 /// <summary>
-/// Approves every authorisation except one price, so a test can provoke a decline without shared
-/// state: one 12.5 kg Express parcel on the regional route costs 14.00 × 1.60 × 1.20 = 26.88.
+/// Approves every authorisation except one price, which <see cref="FakePricing"/> quotes for one
+/// weight, so a test can provoke a decline without shared state.
 /// </summary>
 public sealed class FakePaymentProvider : IPaymentProvider
 {

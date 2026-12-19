@@ -168,7 +168,8 @@
         "type": "Project",
         "dependencies": {
           "Waybill.Api.Common": "[1.0.0, )",
-          "Waybill.Application.Pricing": "[1.0.0, )"
+          "Waybill.Application.Pricing": "[1.0.0, )",
+          "Waybill.Pricing.Contracts": "[1.0.0, )"
         }
       },
       "waybill.application.pricing": {
@@ -202,6 +203,12 @@
         "dependencies": {
           "Waybill.Application.Pricing": "[1.0.0, )",
           "Waybill.Infrastructure.Common": "[1.0.0, )"
+        }
+      },
+      "waybill.pricing.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Domain.Common": "[1.0.0, )"
         }
       },
       "waybill.servicedefaults": {
