@@ -52,7 +52,7 @@ row_counts() {
 # Until the new version starts, the old containers are only stopped, and the old data is untouched.
 # The new monolith drops that data when it starts.
 roll_back() {
-  trap - ERR
+  trap - EXIT
   say "Failed. Starting the old version again."
   # Not through Compose: the new file makes the gateway depend on a service that does not exist yet.
   docker start $old_containers
@@ -83,7 +83,8 @@ say "The broker runs and the database '$module' exists."
 # --- 2. Stop the requests and let the monolith finish ---------------------------------------------
 
 old_containers=$(compose ps --quiet api gateway)
-trap roll_back ERR
+# On EXIT, because a trap on ERR does not run for a command that fails inside a function.
+trap roll_back EXIT
 stopped_at=$SECONDS
 compose stop gateway
 say "The public API is down."
@@ -116,6 +117,6 @@ fi
 
 # --- 4. Start the new version; the gateway starts last --------------------------------------------
 
-trap - ERR
+trap - EXIT
 compose up --detach --wait
 say "The public API is up again after $((SECONDS - stopped_at)) s."
