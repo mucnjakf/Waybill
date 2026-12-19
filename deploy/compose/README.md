@@ -11,7 +11,7 @@ aspire do prepare-compose -o deploy/compose
 docker compose --project-directory deploy/compose --env-file deploy/compose/.env.Production up --detach --wait
 ```
 
-The first command builds the service images (`api:latest`, `notifications:latest`, `tracking:latest`, `pricing:latest`, `billing:latest`, `gateway:latest`, `external-systems:latest`) and writes `docker-compose.yaml` and `.env.Production`. The second starts the stack and returns once every service is healthy. `.env.Production` holds the image names, the ports and the generated passwords of the database and the broker; Git ignores it.
+The first command builds the service images (`api:latest`, `notifications:latest`, `tracking:latest`, `pricing:latest`, `billing:latest`, `delivery:latest`, `gateway:latest`, `external-systems:latest`) and writes `docker-compose.yaml` and `.env.Production`. The second starts the stack and returns once every service is healthy. `.env.Production` holds the image names, the ports and the generated passwords of the database and the broker; Git ignores it.
 
 Every service has a health check and restarts after a crash, and starts only after the services it depends on are healthy.
 

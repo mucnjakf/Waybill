@@ -28,14 +28,13 @@ public sealed class BrokerOutageTests : IAsyncLifetime
     public async Task Bookings_made_while_the_broker_fails_are_confirmed_once_it_is_back()
     {
         var client = new ApiClient(_factory.CreateClient());
-        var slot = await client.SenderSlotAsync();
-        await client.BookAsync();
+        await client.BookAsync(TestData.Booking(FakeDelivery.FreeSlot));
 
         await _factory.FreezeBrokerAsync();
-        var unread = await BookAsync(client, slot);
+        var unread = await BookAsync(client);
         await PaymentRequestedAsync(unread.Id);
         await _factory.CrashBrokerAsync();
-        var unsent = await BookAsync(client, slot);
+        var unsent = await BookAsync(client);
 
         foreach (var shipment in new[] { unread, unsent })
         {
@@ -45,9 +44,12 @@ public sealed class BrokerOutageTests : IAsyncLifetime
         }
     }
 
-    private static async Task<ShipmentResponse> BookAsync(ApiClient client, Guid slot)
+    private static async Task<ShipmentResponse> BookAsync(ApiClient client)
     {
-        using var response = await client.PostAsync("/api/shipments", TestData.Booking(slot));
+        using var response = await client.PostAsync(
+            "/api/shipments",
+            TestData.Booking(FakeDelivery.FreeSlot)
+        );
         response.StatusCode.Should().Be(HttpStatusCode.Accepted);
         return await ApiClient.ReadAsync<ShipmentResponse>(response);
     }

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Waybill.BuildingBlocks.Hosting\Waybill.BuildingBlocks.Hosting.csproj" />
+    <ProjectReference Include="..\Waybill.Delivery.Api\Waybill.Delivery.Api.csproj" />
+    <ProjectReference Include="..\Waybill.Delivery.Infrastructure\Waybill.Delivery.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+</Project>

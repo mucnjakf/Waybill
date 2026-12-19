@@ -16,7 +16,7 @@ internal sealed class StubHandler(params Func<HttpRequestMessage, HttpResponseMe
         var body = request.Content is null
             ? null
             : await request.Content.ReadAsStringAsync(cancellationToken);
-        Requests.Add((request.Method, request.RequestUri!.AbsolutePath, body));
+        Requests.Add((request.Method, request.RequestUri!.PathAndQuery, body));
         var respond = responses[Math.Min(Requests.Count, responses.Length) - 1];
         return respond(request);
     }

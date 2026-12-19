@@ -27,5 +27,25 @@ public static class ServiceQueues
                 .UseDurableInbox();
     }
 
+    extension(IMessageBus bus)
+    {
+        /// <summary>
+        /// Sends a message to the service that listens for it and waits for the answer. When the wait
+        /// ends, the broker drops a message it still has. It cannot recall one the service has
+        /// already taken, so a message that must not be acted on late has to say until when it is
+        /// valid.
+        /// </summary>
+        /// <exception cref="TimeoutException">No answer came in time.</exception>
+        public Task<TAnswer> AskServiceAsync<TMessage, TAnswer>(
+            TMessage message,
+            TimeSpan timeout,
+            CancellationToken cancellationToken
+        )
+            where TMessage : class
+            where TAnswer : class =>
+            bus.EndpointFor(new Uri($"rabbitmq://queue/{QueueOf<TMessage>()}"))
+                .InvokeAsync<TAnswer>(message, cancellationToken, timeout);
+    }
+
     private static string QueueOf<TMessage>() => typeof(TMessage).FullName!;
 }

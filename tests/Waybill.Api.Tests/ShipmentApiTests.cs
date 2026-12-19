@@ -1,6 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Waybill.Api.Tests.Support;
+using Waybill.Delivery.Contracts;
+using Waybill.SharedKernel;
 using Waybill.Shipments.Api;
 using Waybill.Shipments.Domain;
 
@@ -15,7 +17,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
     {
         using var response = await _client.PostAsync(
             "/api/shipments",
-            TestData.Booking(await _client.SenderSlotAsync())
+            TestData.Booking(FakeDelivery.FreeSlot)
         );
 
         response.StatusCode.Should().Be(HttpStatusCode.Accepted);
@@ -42,7 +44,9 @@ public sealed class ShipmentApiTests(ApiFactory factory)
     [Fact]
     public async Task A_declined_payment_ends_in_a_rejection_with_the_reason()
     {
-        var shipment = await _client.BookAsync(FakePricing.DeclinedWeightKg);
+        var shipment = await _client.BookAsync(
+            TestData.Booking(FakeDelivery.FreeSlot, FakePricing.DeclinedWeightKg)
+        );
 
         shipment.Status.Should().Be(ShipmentStatus.Rejected);
         shipment.RejectionReason.Should().Be("Card expired");
@@ -50,11 +54,20 @@ public sealed class ShipmentApiTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task A_full_slot_ends_in_a_rejection_with_the_reason()
+    {
+        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.FullSlot));
+
+        shipment.Status.Should().Be(ShipmentStatus.Rejected);
+        shipment.RejectionReason.Should().Be("The slot is full.");
+    }
+
+    [Fact]
     public async Task A_booking_without_an_answer_from_pricing_is_503()
     {
         using var response = await _client.PostAsync(
             "/api/shipments",
-            TestData.Booking(await _client.SenderSlotAsync(), FakePricing.UnavailableWeightKg)
+            TestData.Booking(FakeDelivery.FreeSlot, FakePricing.UnavailableWeightKg)
         );
 
         response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
@@ -62,11 +75,22 @@ public sealed class ShipmentApiTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task A_booking_without_an_answer_from_delivery_is_503()
+    {
+        using var response = await _client.PostAsync(
+            "/api/shipments",
+            TestData.Booking(FakeDelivery.UnansweredSlot)
+        );
+
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+    }
+
+    [Fact]
     public async Task An_unknown_pickup_slot_is_refused_with_422()
     {
         using var response = await _client.PostAsync(
             "/api/shipments",
-            TestData.Booking(Guid.NewGuid())
+            TestData.Booking(FakeDelivery.UnknownSlot)
         );
 
         response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
@@ -87,7 +111,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
     [Fact]
     public async Task Cancelling_answers_the_cancelled_shipment_and_a_second_cancel_conflicts()
     {
-        var shipment = await _client.BookAsync();
+        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.FreeSlot));
 
         using var first = await _client.PostAsync($"/api/shipments/{shipment.Id}/cancel");
         using var second = await _client.PostAsync($"/api/shipments/{shipment.Id}/cancel");
@@ -97,6 +121,48 @@ public sealed class ShipmentApiTests(ApiFactory factory)
             .Status.Should()
             .Be(ShipmentStatus.Cancelled);
         second.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task A_cancellation_delivery_refuses_is_409()
+    {
+        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.StartedSlot));
+
+        using var response = await _client.PostAsync($"/api/shipments/{shipment.Id}/cancel");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task A_cancellation_without_an_answer_from_delivery_is_503_and_changes_nothing()
+    {
+        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.UncancellableSlot));
+
+        using var response = await _client.PostAsync($"/api/shipments/{shipment.Id}/cancel");
+
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+        (await _client.GetAsync<ShipmentResponse>($"/api/shipments/{shipment.Id}"))
+            .Should()
+            .BeEquivalentTo(shipment);
+    }
+
+    [Fact]
+    public async Task A_pickup_reported_by_delivery_moves_the_shipment()
+    {
+        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.FreeSlot));
+
+        await factory.PublishAsync(
+            new ParcelPickedUp(
+                ShipmentId.From(shipment.Id),
+                TrackingNumber.From(shipment.TrackingNumber),
+                "C11-1",
+                shipment.CreatedAt
+            )
+        );
+
+        await _client.EventuallyAsync<ShipmentResponse>($"/api/shipments/{shipment.Id}", s =>
+            s.Status == ShipmentStatus.PickedUp
+        );
     }
 
     [Fact]

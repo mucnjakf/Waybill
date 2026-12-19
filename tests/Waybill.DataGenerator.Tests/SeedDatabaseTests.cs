@@ -31,6 +31,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         var trackingConnectionString = postgres.NewDatabase();
         var pricingConnectionString = postgres.NewDatabase();
         var billingConnectionString = postgres.NewDatabase();
+        var deliveryConnectionString = postgres.NewDatabase();
 
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
         await SeedNotificationsDatabase.SeedAsync(
@@ -41,10 +42,11 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         await SeedTrackingDatabase.SeedAsync(trackingConnectionString, dataSet, Cancellation);
         await SeedPricingDatabase.SeedAsync(pricingConnectionString, Cancellation);
         await SeedBillingDatabase.SeedAsync(billingConnectionString, dataSet, Cancellation);
+        await SeedDeliveryDatabase.SeedAsync(deliveryConnectionString, dataSet, Cancellation);
 
         await using var shipments = OpenShipments(connectionString);
         (await shipments.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
-        await using var delivery = OpenDelivery(connectionString);
+        await using var delivery = OpenDelivery(deliveryConnectionString);
         (await delivery.DeliveryJobs.ToListAsync(Cancellation)).Should().HaveCount(400);
         (await delivery.PickupSlots.ToListAsync(Cancellation))
             .Sum(s => s.Reserved)
@@ -84,12 +86,14 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
     {
         var dataSet = TestDataSets.Generate(shipments: 400);
         var connectionString = postgres.NewDatabase();
+        var deliveryConnectionString = postgres.NewDatabase();
         var generated = dataSet.DeliveryJobs.First(j => j.Attempts.Count > 1);
         var shipmentRow = dataSet.Shipments.Single(s => s.Id == generated.ShipmentId);
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
+        await SeedDeliveryDatabase.SeedAsync(deliveryConnectionString, dataSet, Cancellation);
 
         await using var shipments = OpenShipments(connectionString);
-        await using var delivery = OpenDelivery(connectionString);
+        await using var delivery = OpenDelivery(deliveryConnectionString);
         var job = await delivery.DeliveryJobs.SingleAsync(
             j => j.ShipmentId == ShipmentId.From(generated.ShipmentId),
             Cancellation
@@ -138,6 +142,10 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
     [Fact]
     public Task A_billing_database_that_already_holds_data_is_refused() =>
         ShouldRefuseASecondSeedAsync(SeedBillingDatabase.SeedAsync);
+
+    [Fact]
+    public Task A_delivery_database_that_already_holds_data_is_refused() =>
+        ShouldRefuseASecondSeedAsync(SeedDeliveryDatabase.SeedAsync);
 
     private async Task ShouldRefuseASecondSeedAsync(
         Func<string, DataSet, CancellationToken, Task> seedAsync

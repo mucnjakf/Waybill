@@ -1,25 +1,38 @@
 using Waybill.Delivery.Application;
 using Waybill.Delivery.Contracts;
+using Waybill.Delivery.Domain;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Application;
 
 namespace Waybill.Application.Tests.Fakes;
 
-/// <summary>
-/// The Delivery module's own request handlers, called directly instead of through the message bus.
-/// </summary>
+/// <summary>Delivery's own application code, called directly instead of through the network.</summary>
 internal sealed class InProcessDelivery(
-    FindPickupSlotHandler findPickupSlot,
-    CancelPickupHandler cancelPickup
+    PickupScheduler pickupScheduler,
+    CancelPickupHandler cancelPickup,
+    TimeProvider timeProvider
 ) : IDelivery
 {
-    public Task<Result<PickupSlotFound>> FindSlotAsync(
-        FindPickupSlot request,
+    public async Task<Result<PickupSlotId>> FindSlotAsync(
+        PickupSlotId id,
+        PostalCode pickupPostalCode,
         CancellationToken cancellationToken
-    ) => findPickupSlot.HandleAsync(request, cancellationToken);
+    ) =>
+        await pickupScheduler.FindSlotAsync(id, pickupPostalCode, cancellationToken) switch
+        {
+            PickupSlot pickupSlot => pickupSlot.Id,
+            RuleViolation violation => violation,
+        };
 
-    public Task<Result<PickupCancelled>> CancelAsync(
-        CancelPickup request,
+    public async Task<Result<ShipmentId>> CancelPickupAsync(
+        ShipmentId shipmentId,
         CancellationToken cancellationToken
-    ) => cancelPickup.HandleAsync(request, cancellationToken);
+    )
+    {
+        var answer = await cancelPickup.HandleAsync(
+            new CancelPickup(shipmentId, timeProvider.GetUtcNow()),
+            cancellationToken
+        );
+        return answer.RefusalReason is { } reason ? new RuleViolation(reason) : shipmentId;
+    }
 }

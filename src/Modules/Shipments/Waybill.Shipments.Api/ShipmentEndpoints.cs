@@ -23,14 +23,17 @@ public static class ShipmentEndpoints
                 .WithName("BookShipment")
                 .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
             shipments.MapGet("/{id:guid}", GetAsync).WithName("GetShipment");
-            shipments.MapPost("/{id:guid}/cancel", CancelAsync).WithName("CancelShipment");
+            shipments
+                .MapPost("/{id:guid}/cancel", CancelAsync)
+                .WithName("CancelShipment")
+                .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         }
     }
 
     /// <summary>
     /// O3. Asynchronous by contract in every stage: 202 with the current status, which clients poll
     /// with O2. The booking goes on after the response: the shipment is still pending. 503 when Pricing
-    /// does not answer; nothing is saved then.
+    /// or Delivery does not answer; nothing is saved then.
     /// </summary>
     private static async Task<
         Results<Accepted<ShipmentResponse>, ValidationProblem, UnprocessableEntity<ProblemDetails>>
@@ -66,7 +69,10 @@ public static class ShipmentEndpoints
             ? TypedResults.Ok(ShipmentResponse.From(shipment))
             : ApiResults.NotFound("Shipment", id.ToString());
 
-    /// <summary>O4.</summary>
+    /// <summary>
+    /// O4. 503 when Delivery does not answer; the shipment is then unchanged and the request can be
+    /// repeated.
+    /// </summary>
     private static async Task<
         Results<Ok<ShipmentResponse>, NotFound<ProblemDetails>, Conflict<ProblemDetails>>
     > CancelAsync(Guid id, CancelShipment cancelShipment, CancellationToken cancellationToken) =>

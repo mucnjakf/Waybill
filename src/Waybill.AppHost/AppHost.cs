@@ -13,6 +13,7 @@ var notificationsDatabase = postgres.AddDatabase("notifications-database", "noti
 var trackingDatabase = postgres.AddDatabase("tracking-database", "tracking");
 var pricingDatabase = postgres.AddDatabase("pricing-database", "pricing");
 var billingDatabase = postgres.AddDatabase("billing-database", "billing");
+var deliveryDatabase = postgres.AddDatabase("delivery-database", "delivery");
 
 const int amqpPort = 5672;
 var rabbitmq = builder
@@ -34,12 +35,23 @@ var pricing = builder
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService();
 
+var delivery = builder
+    .AddDotnetProject("delivery", "../Modules/Delivery/Waybill.Delivery.Service")
+    .WithReference(deliveryDatabase, connectionName: "waybill")
+    .WaitFor(deliveryDatabase)
+    .WithReference(rabbitmq)
+    .WaitFor(rabbitmq)
+    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
+    .PublishAsService();
+
 var api = builder
     .AddDotnetProject("api", "../Waybill.Api")
     .WithReference(database)
     .WaitFor(database)
     .WithReference(pricing)
     .WaitFor(pricing)
+    .WithReference(delivery)
+    .WaitFor(delivery)
     .WithReference(rabbitmq)
     .WaitFor(rabbitmq)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
@@ -90,6 +102,8 @@ builder
     .WaitFor(pricing)
     .WithReference(billing)
     .WaitFor(billing)
+    .WithReference(delivery)
+    .WaitFor(delivery)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService()
     .PublishOnHostPort(5100)

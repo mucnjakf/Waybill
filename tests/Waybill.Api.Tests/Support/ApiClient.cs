@@ -1,8 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Waybill.Delivery.Api;
-using Waybill.SharedKernel;
 using Waybill.Shipments.Api;
 using Waybill.Shipments.Domain;
 
@@ -78,23 +76,10 @@ internal sealed class ApiClient(HttpClient http)
     public static async Task<T> ReadAsync<T>(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<T>(Json, Cancellation))!;
 
-    public async Task<Guid> SenderSlotAsync() =>
-        (
-            await GetAsync<List<PickupSlotResponse>>(
-                $"/api/delivery/pickup-slots?postalCode={TestData.SenderPostalCode}&date={TestData.FirstPickupDate:yyyy-MM-dd}"
-            )
-        )[0].Id;
-
     /// <summary>Books a shipment and waits until the booking is confirmed or rejected.</summary>
-    public async Task<ShipmentResponse> BookAsync(
-        decimal weightKg = 2m,
-        ServiceLevel serviceLevel = ServiceLevel.Standard
-    )
+    public async Task<ShipmentResponse> BookAsync(BookShipmentRequest booking)
     {
-        using var response = await PostAsync(
-            "/api/shipments",
-            TestData.Booking(await SenderSlotAsync(), weightKg, serviceLevel)
-        );
+        using var response = await PostAsync("/api/shipments", booking);
         response.EnsureSuccessStatusCode();
         return await EventuallyAsync<ShipmentResponse>(
             response.Headers.Location!.ToString(),

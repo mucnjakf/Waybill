@@ -8,12 +8,12 @@ Against newly created, empty databases, before the application starts on them:
 
 ```sh
 SERVER="Host=localhost;Port=5432;Username=postgres;Password=..."
-dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:waybill="$SERVER;Database=waybill" --ConnectionStrings:notifications="$SERVER;Database=notifications" --ConnectionStrings:tracking="$SERVER;Database=tracking" --ConnectionStrings:pricing="$SERVER;Database=pricing" --ConnectionStrings:billing="$SERVER;Database=billing"
+dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:waybill="$SERVER;Database=waybill" --ConnectionStrings:notifications="$SERVER;Database=notifications" --ConnectionStrings:tracking="$SERVER;Database=tracking" --ConnectionStrings:pricing="$SERVER;Database=pricing" --ConnectionStrings:billing="$SERVER;Database=billing" --ConnectionStrings:delivery="$SERVER;Database=delivery"
 ```
 
-It creates the databases that do not exist, applies the migrations, loads each database in one transaction with PostgreSQL's binary `COPY`, and finishes with `VACUUM (ANALYZE)`. On the laptop this takes about 20 s. It refuses a database that already holds data: once the application has started on a database, its pickup slots have random identifiers.
+It creates the databases that do not exist, applies the migrations, loads each database in one transaction with PostgreSQL's binary `COPY`, and finishes with `VACUUM (ANALYZE)`. On the laptop this takes about 20 s. It refuses a database that already holds data: once the Delivery service has started on its database, the pickup slots have random identifiers.
 
-The settings are in `appsettings.json`: the seed, the number of shipments, the days of history, and the pickup slot window. The window must match the API's `Waybill:PickupSlots`, so that the application's own seeding finds every slot already in place.
+The settings are in `appsettings.json`: the seed, the number of shipments, the days of history, and the pickup slot window. The window must match `Waybill:PickupSlots` of the Delivery service, so that the service's own seeding finds every slot already in place.
 
 ## Determinism
 

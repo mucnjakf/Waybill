@@ -6,6 +6,10 @@
       Aliases="billing"
     />
     <ProjectReference
+      Include="..\..\src\Modules\Delivery\Waybill.Delivery.Service\Waybill.Delivery.Service.csproj"
+      Aliases="delivery"
+    />
+    <ProjectReference
       Include="..\..\src\Modules\Notifications\Waybill.Notifications.Service\Waybill.Notifications.Service.csproj"
       Aliases="notifications"
     />

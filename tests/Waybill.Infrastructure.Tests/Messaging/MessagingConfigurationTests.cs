@@ -56,7 +56,7 @@ public sealed class MessagingConfigurationTests
             new DeliveryContracts.ParcelDelivered(Shipment, Tracking, "Ivo Ivić", TestData.Now),
         ];
 
-    /// <summary>One message of every type the booking saga sends or receives.</summary>
+    /// <summary>One message of every type a booking or a cancellation sends or receives.</summary>
     public static TheoryData<object> BookingMessageSamples =>
         [
             new StartBooking(Shipment, Tracking, Slot, Price),
@@ -69,6 +69,9 @@ public sealed class MessagingConfigurationTests
             new VoidPayment(Shipment),
             new ConfirmShipment(Shipment),
             new RejectShipment(Shipment, "Full"),
+            new CancelPickup(Shipment, TestData.Now),
+            new PickupCancellation(Shipment, RefusalReason: null),
+            new PickupCancellation(Shipment, "Picked up"),
         ];
 
     /// <summary>

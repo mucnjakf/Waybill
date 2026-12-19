@@ -62,16 +62,6 @@ public sealed class ValidationApiTests(ApiFactory factory)
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
-    [Fact]
-    public async Task A_malformed_postal_code_for_pickup_slots_is_400()
-    {
-        using var response = await _client.GetAsync(
-            "/api/delivery/pickup-slots?postalCode=abc&date=2027-01-04"
-        );
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-    }
-
     private async Task<IDictionary<string, string[]>> InvalidAsync<T>(string path, T body)
     {
         using var response = await _client.PostAsync(path, body);

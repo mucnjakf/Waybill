@@ -29,11 +29,12 @@ public sealed class BookShipment(
         CancellationToken cancellationToken
     ) =>
         await delivery.FindSlotAsync(
-            new FindPickupSlot(command.PickupSlotId, command.Sender.Address.PostalCode),
+            command.PickupSlotId,
+            command.Sender.Address.PostalCode,
             cancellationToken
         ) switch
         {
-            PickupSlotFound => await QuoteAsync(command, cancellationToken),
+            PickupSlotId => await QuoteAsync(command, cancellationToken),
             RuleViolation violation => violation,
         };
 

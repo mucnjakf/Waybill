@@ -18,6 +18,7 @@ var notifications = ConnectionString(SeedNotificationsDatabase.ConnectionStringN
 var tracking = ConnectionString(SeedTrackingDatabase.ConnectionStringName);
 var pricing = ConnectionString(SeedPricingDatabase.ConnectionStringName);
 var billing = ConnectionString(SeedBillingDatabase.ConnectionStringName);
+var delivery = ConnectionString(SeedDeliveryDatabase.ConnectionStringName);
 var dataSetOptions = Bind<DataSetOptions>(builder.Configuration, DataSetOptions.Section);
 var pickupSlots = Bind<PickupSlotOptions>(builder.Configuration, PickupSlotOptions.Section);
 
@@ -35,6 +36,7 @@ await SeedNotificationsDatabase.SeedAsync(notifications, dataSet, CancellationTo
 await SeedTrackingDatabase.SeedAsync(tracking, dataSet, CancellationToken.None);
 await SeedPricingDatabase.SeedAsync(pricing, CancellationToken.None);
 await SeedBillingDatabase.SeedAsync(billing, dataSet, CancellationToken.None);
+await SeedDeliveryDatabase.SeedAsync(delivery, dataSet, CancellationToken.None);
 GeneratorLog.Seeded(logger, stopwatch.Elapsed);
 
 string ConnectionString(string name) =>

@@ -27,6 +27,7 @@
     <Project Path="src/Modules/Delivery/Waybill.Delivery.Contracts/Waybill.Delivery.Contracts.csproj" />
     <Project Path="src/Modules/Delivery/Waybill.Delivery.Domain/Waybill.Delivery.Domain.csproj" />
     <Project Path="src/Modules/Delivery/Waybill.Delivery.Infrastructure/Waybill.Delivery.Infrastructure.csproj" />
+    <Project Path="src/Modules/Delivery/Waybill.Delivery.Service/Waybill.Delivery.Service.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Notifications/">
     <Project Path="src/Modules/Notifications/Waybill.Notifications.Api/Waybill.Notifications.Api.csproj" />

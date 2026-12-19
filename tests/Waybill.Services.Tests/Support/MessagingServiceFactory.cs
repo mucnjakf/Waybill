@@ -1,7 +1,10 @@
+using System.Text.Json;
 using JasperFx.CommandLine;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using RabbitMQ.Client;
 using Testcontainers.RabbitMq;
+using Waybill.BuildingBlocks.Infrastructure.Messaging;
 using Waybill.SharedKernel;
 using Wolverine;
 
@@ -43,6 +46,60 @@ public abstract class MessagingServiceFactory<TProgram> : ServiceFactory<TProgra
             .ServiceProvider.GetRequiredService<IMessageBus>()
             .EndpointFor(new Uri($"rabbitmq://queue/{typeof(TCommand).FullName}"))
             .SendAsync(command);
+    }
+
+    /// <summary>
+    /// Takes the service's next answer about a shipment from its queue, as the booking saga would. The
+    /// tests of a service run one after another, so the answers about other shipments are left over from
+    /// earlier ones.
+    /// </summary>
+    public async Task<JsonElement> AnswerAsync<TAnswer>(ShipmentId shipmentId)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(
+            TestContext.Current.CancellationToken
+        );
+        timeout.CancelAfter(HttpPolling.Timeout);
+        await using var connection = await new ConnectionFactory
+        {
+            Uri = Broker,
+        }.CreateConnectionAsync(timeout.Token);
+        await using var channel = await connection.CreateChannelAsync(
+            cancellationToken: timeout.Token
+        );
+        while (true)
+        {
+            var message = await channel.BasicGetAsync(
+                typeof(TAnswer).FullName!,
+                autoAck: true,
+                timeout.Token
+            );
+            if (message is null)
+            {
+                await Task.Delay(HttpPolling.Interval, timeout.Token);
+                continue;
+            }
+
+            using var answer = JsonDocument.Parse(message.Body);
+            if (answer.RootElement.GetProperty("shipmentId").GetGuid() == shipmentId.Value)
+            {
+                return answer.RootElement.Clone();
+            }
+        }
+    }
+
+    /// <summary>Sends the service a request and waits for its answer, as another service does.</summary>
+    public async Task<TAnswer> AskAsync<TMessage, TAnswer>(TMessage message)
+        where TMessage : class
+        where TAnswer : class
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await scope
+            .ServiceProvider.GetRequiredService<IMessageBus>()
+            .AskServiceAsync<TMessage, TAnswer>(
+                message,
+                HttpPolling.Timeout,
+                TestContext.Current.CancellationToken
+            );
     }
 
     public override async ValueTask DisposeAsync()

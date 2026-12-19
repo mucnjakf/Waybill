@@ -9,7 +9,7 @@ namespace Internal.Generated.WolverineHandlers
     {
         public override System.Type[] HandlerTypes()
         {
-            return new System.Type[] { typeof(Waybill.Delivery.Application.CancelPickupHandler), typeof(Waybill.Delivery.Application.FindPickupSlotHandler), typeof(Waybill.Delivery.Application.SchedulePickupHandler), typeof(Waybill.Shipments.Application.BookingOutcomeHandler), typeof(Waybill.Shipments.Application.BookingSaga), typeof(Waybill.Shipments.Application.ShipmentProgress) };
+            return new System.Type[] { typeof(Waybill.Shipments.Application.BookingOutcomeHandler), typeof(Waybill.Shipments.Application.BookingSaga), typeof(Waybill.Shipments.Application.ShipmentProgress) };
         }
 
         public override System.Type[] MessageTypes()
@@ -19,7 +19,7 @@ namespace Internal.Generated.WolverineHandlers
 
         public override System.Type[] RootedTypes()
         {
-            return new System.Type[] { typeof(Waybill.Delivery.Application.CancelPickupHandler), typeof(Waybill.Delivery.Application.FindPickupSlotHandler), typeof(Waybill.Delivery.Application.SchedulePickupHandler), typeof(Waybill.Shipments.Application.BookingOutcomeHandler), typeof(Waybill.Shipments.Application.BookingSaga), typeof(Waybill.Shipments.Application.ShipmentProgress), typeof(Waybill.Billing.Contracts.PaymentAuthorized), typeof(Waybill.Billing.Contracts.PaymentRefused), typeof(Waybill.Delivery.Contracts.CancelPickup), typeof(Waybill.Delivery.Contracts.FindPickupSlot), typeof(Waybill.Delivery.Contracts.ParcelDelivered), typeof(Waybill.Delivery.Contracts.ParcelPickedUp), typeof(Waybill.Delivery.Contracts.PickupRefused), typeof(Waybill.Delivery.Contracts.PickupScheduled), typeof(Waybill.Delivery.Contracts.SchedulePickup), typeof(Waybill.Shipments.Application.ConfirmShipment), typeof(Waybill.Shipments.Application.RejectShipment), typeof(Waybill.Shipments.Application.StartBooking) };
+            return new System.Type[] { typeof(Waybill.Shipments.Application.BookingOutcomeHandler), typeof(Waybill.Shipments.Application.BookingSaga), typeof(Waybill.Shipments.Application.ShipmentProgress), typeof(Waybill.Billing.Contracts.PaymentAuthorized), typeof(Waybill.Billing.Contracts.PaymentRefused), typeof(Waybill.Delivery.Contracts.ParcelDelivered), typeof(Waybill.Delivery.Contracts.ParcelPickedUp), typeof(Waybill.Delivery.Contracts.PickupRefused), typeof(Waybill.Delivery.Contracts.PickupScheduled), typeof(Waybill.Shipments.Application.ConfirmShipment), typeof(Waybill.Shipments.Application.RejectShipment), typeof(Waybill.Shipments.Application.StartBooking) };
         }
     }
 
@@ -33,9 +33,7 @@ namespace Internal.Generated.WolverineHandlers
     {
         [global::System.Runtime.CompilerServices.ModuleInitializer]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.GeneratedHandlerRegistry))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.CancelPickupHandler160456505))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ConfirmShipmentHandler143937425))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.FindPickupSlotHandler1374123640))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelDeliveredHandler1750788242))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUpHandler1750181487))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.PaymentAuthorizedHandler1177926577))]
@@ -43,23 +41,16 @@ namespace Internal.Generated.WolverineHandlers
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.PickupRefusedHandler1002386465))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.PickupScheduledHandler1106503206))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.RejectShipmentHandler884761436))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.SchedulePickupHandler945239826))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.StartBookingHandler1701908110))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Application.CancelPickupHandler))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Application.FindPickupSlotHandler))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Application.SchedulePickupHandler))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Application.BookingOutcomeHandler))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Application.BookingSaga))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Application.ShipmentProgress))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Billing.Contracts.PaymentAuthorized))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Billing.Contracts.PaymentRefused))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.CancelPickup))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.FindPickupSlot))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.ParcelDelivered))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.ParcelPickedUp))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.PickupRefused))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.PickupScheduled))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.SchedulePickup))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Application.ConfirmShipment))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Application.RejectShipment))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Application.StartBooking))]

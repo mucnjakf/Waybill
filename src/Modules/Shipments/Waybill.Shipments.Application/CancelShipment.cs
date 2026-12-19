@@ -1,4 +1,3 @@
-using Waybill.Delivery.Contracts;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Domain;
 using Waybill.Shipments.Domain.Events;
@@ -9,12 +8,12 @@ namespace Waybill.Shipments.Application;
 /// O4: cancels a confirmed shipment before pickup. Delivery is asked first, because only Delivery
 /// knows whether the parcels have been picked up: it cancels the delivery job and gives the pickup back
 /// to the slot, in its own transaction. Then the shipment is cancelled and saved; the payment is
-/// voided after the commit, by the Billing module reacting to the cancellation.
+/// voided after the commit, by the Billing service reacting to the cancellation.
 /// </summary>
 /// <remarks>
-/// The two saves are not atomic. If the shipment cannot be saved after Delivery cancelled the pickup,
-/// the request fails and the shipment stays confirmed without a pickup until the cancellation is
-/// repeated. Delivery accepts the repetition, so it goes through.
+/// The two saves are not atomic. If Delivery cancelled the pickup but its answer does not arrive in
+/// time, or the shipment cannot be saved, the request fails and the shipment stays confirmed without
+/// a pickup until the cancellation is repeated. Delivery accepts the repetition, so it goes through.
 /// </remarks>
 public sealed class CancelShipment(
     IShipmentRepository shipments,
@@ -49,9 +48,9 @@ public sealed class CancelShipment(
         Shipment shipment,
         CancellationToken cancellationToken
     ) =>
-        await delivery.CancelAsync(new CancelPickup(shipment.Id), cancellationToken) switch
+        await delivery.CancelPickupAsync(shipment.Id, cancellationToken) switch
         {
-            PickupCancelled => await SaveAsync(shipment, cancellationToken),
+            ShipmentId => await SaveAsync(shipment, cancellationToken),
             RuleViolation violation => violation,
         };
 

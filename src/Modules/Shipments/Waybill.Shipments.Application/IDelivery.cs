@@ -3,18 +3,28 @@ using Waybill.SharedKernel;
 
 namespace Waybill.Shipments.Application;
 
-/// <summary>The Delivery module, as Shipments uses it: through its public contract only.</summary>
+/// <summary>
+/// The Delivery service, as Shipments asks it and waits for the answer. Without an answer in time,
+/// both requests fail with a <see cref="BuildingBlocks.Application.ServiceUnavailableException"/>.
+/// </summary>
 public interface IDelivery
 {
-    /// <returns>The slot, or the reason it cannot be booked.</returns>
-    Task<Result<PickupSlotFound>> FindSlotAsync(
-        FindPickupSlot request,
+    /// <returns>
+    /// The slot, if it exists and serves the postal code the parcels are collected from, or the
+    /// reason it cannot be booked. Its capacity is not checked.
+    /// </returns>
+    Task<Result<PickupSlotId>> FindSlotAsync(
+        PickupSlotId id,
+        PostalCode pickupPostalCode,
         CancellationToken cancellationToken
     );
 
-    /// <returns>The cancelled pickup, or the reason the shipment can no longer be cancelled.</returns>
-    Task<Result<PickupCancelled>> CancelAsync(
-        CancelPickup request,
+    /// <returns>
+    /// The shipment, if its pickup is cancelled, or the reason it can no longer be. Without an answer,
+    /// Delivery may still have cancelled the pickup; asking again is safe.
+    /// </returns>
+    Task<Result<ShipmentId>> CancelPickupAsync(
+        ShipmentId shipmentId,
         CancellationToken cancellationToken
     );
 }

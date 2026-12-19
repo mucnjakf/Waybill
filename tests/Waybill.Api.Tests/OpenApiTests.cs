@@ -9,7 +9,7 @@ public sealed class OpenApiTests(ApiFactory factory)
     private readonly ApiClient _client = new(factory.CreateClient());
 
     [Fact]
-    public async Task The_document_describes_the_six_public_operations()
+    public async Task The_document_describes_the_three_public_operations()
     {
         using var response = await _client.GetAsync("/openapi/v1.json");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -23,15 +23,6 @@ public sealed class OpenApiTests(ApiFactory factory)
             .SelectMany(path => path.Value.EnumerateObject())
             .Select(operation => operation.Value.GetProperty("operationId").GetString());
 
-        operations
-            .Should()
-            .BeEquivalentTo(
-                "GetShipment",
-                "BookShipment",
-                "CancelShipment",
-                "ListPickupSlots",
-                "ConfirmPickup",
-                "RecordDeliveryAttempt"
-            );
+        operations.Should().BeEquivalentTo("GetShipment", "BookShipment", "CancelShipment");
     }
 }

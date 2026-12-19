@@ -5,6 +5,7 @@ using Waybill.Billing.Contracts;
 using Waybill.BuildingBlocks.Infrastructure.Messaging;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.BuildingBlocks.Infrastructure.Providers;
+using Waybill.Delivery.Contracts;
 using Waybill.Shipments.Application;
 using Waybill.Shipments.Infrastructure.Modules;
 using Waybill.Shipments.Infrastructure.Persistence;
@@ -24,9 +25,9 @@ public static class ShipmentsModule
     {
         /// <summary>
         /// Registers the Shipments module: its use cases, its database context, repository and outbox
-        /// unit of work, the migration of its schema on start, the client of the Pricing service, its
-        /// requests to other modules, the booking saga with its queues to and from Billing and the
-        /// handler of its outcome, and its consumer of other modules' integration events.
+        /// unit of work, the migration of its schema on start, the clients of the Pricing and
+        /// the Delivery service, the booking saga with its queues to and from Billing and Delivery and
+        /// the handler of its outcome, and its consumer of other modules' integration events.
         /// </summary>
         public IServiceCollection AddShipmentsModule(IConfiguration configuration)
         {
@@ -45,7 +46,7 @@ public static class ShipmentsModule
             services.AddScoped<IShipmentsUnitOfWork, ShipmentsUnitOfWork>();
             services.AddScoped<IBookingProcess, BookingProcess>();
             services.AddProviderClient<IPricing, PricingClient>(PricingClient.Section);
-            services.AddScoped<IDelivery, DeliveryRequests>();
+            services.AddProviderClient<IDelivery, DeliveryClient>(DeliveryClient.Section);
             services.ConfigureWolverine(options =>
             {
                 options.AddCommandHandler<BookingSaga>();
@@ -54,6 +55,10 @@ public static class ShipmentsModule
                 options.SendToService<VoidPayment>();
                 options.ListenToService<PaymentAuthorized>();
                 options.ListenToService<PaymentRefused>();
+                options.SendToService<SchedulePickup>();
+                options.ListenToService<PickupScheduled>();
+                options.ListenToService<PickupRefused>();
+                options.SendToService<CancelPickup>();
                 options.AddEventConsumer(EventConsumer);
             });
             return services;

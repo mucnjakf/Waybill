@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using RabbitMQ.Client;
 using Waybill.Billing.Api;
 using Waybill.Billing.Contracts;
 using Waybill.Billing.Domain;
@@ -35,7 +34,7 @@ public sealed class BillingServiceTests(BillingServiceFactory service)
     {
         await service.SendAsync(new AuthorizePayment(_shipmentId, Price));
 
-        await AnswerAsync<PaymentAuthorized>();
+        await service.AnswerAsync<PaymentAuthorized>(_shipmentId);
         var payment = await PaymentAsync(PaymentStatus.Authorized);
         payment.ShipmentId.Should().Be(_shipmentId.Value);
         payment.Amount.Should().Be(new MoneyDto(6.05m, "EUR"));
@@ -48,7 +47,7 @@ public sealed class BillingServiceTests(BillingServiceFactory service)
             new AuthorizePayment(_shipmentId, Money.Eur(FakePaymentProvider.DeclinedAmount))
         );
 
-        var answer = await AnswerAsync<PaymentRefused>();
+        var answer = await service.AnswerAsync<PaymentRefused>(_shipmentId);
         answer.GetProperty("reason").GetString().Should().Be("Card expired");
         (await PaymentAsync(PaymentStatus.Declined)).DeclineReason.Should().Be("Card expired");
     }
@@ -57,12 +56,12 @@ public sealed class BillingServiceTests(BillingServiceFactory service)
     public async Task A_request_sent_again_gets_the_same_decision_about_the_same_payment()
     {
         await service.SendAsync(new AuthorizePayment(_shipmentId, Price));
-        await AnswerAsync<PaymentAuthorized>();
+        await service.AnswerAsync<PaymentAuthorized>(_shipmentId);
         var payment = await PaymentAsync(PaymentStatus.Authorized);
 
         await service.SendAsync(new AuthorizePayment(_shipmentId, Price));
 
-        await AnswerAsync<PaymentAuthorized>();
+        await service.AnswerAsync<PaymentAuthorized>(_shipmentId);
         (await PaymentAsync(PaymentStatus.Authorized)).Should().Be(payment);
     }
 
@@ -134,41 +133,4 @@ public sealed class BillingServiceTests(BillingServiceFactory service)
             $"/api/billing/payments/{_shipmentId.Value}",
             payment => payment.Status == status
         );
-
-    /// <summary>
-    /// Takes the next decision about this shipment from its queue. The tests of this class run one
-    /// after another, so the decisions about other shipments are left over from earlier ones.
-    /// </summary>
-    private async Task<JsonElement> AnswerAsync<TDecision>()
-        where TDecision : IPaymentDecision
-    {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Cancellation);
-        timeout.CancelAfter(HttpPolling.Timeout);
-        await using var connection = await new ConnectionFactory
-        {
-            Uri = service.Broker,
-        }.CreateConnectionAsync(timeout.Token);
-        await using var channel = await connection.CreateChannelAsync(
-            cancellationToken: timeout.Token
-        );
-        while (true)
-        {
-            var message = await channel.BasicGetAsync(
-                typeof(TDecision).FullName!,
-                autoAck: true,
-                timeout.Token
-            );
-            if (message is null)
-            {
-                await Task.Delay(HttpPolling.Interval, timeout.Token);
-                continue;
-            }
-
-            using var decision = JsonDocument.Parse(message.Body);
-            if (decision.RootElement.GetProperty("shipmentId").GetGuid() == _shipmentId.Value)
-            {
-                return decision.RootElement.Clone();
-            }
-        }
-    }
 }

@@ -63,6 +63,9 @@ internal sealed class Scenario
     public SchedulePickupHandler SchedulePickupHandler() =>
         new(PickupSlots, DeliveryJobs, PickupScheduler(), DeliveryUnitOfWork);
 
+    public CancelPickupHandler CancelPickupHandler() =>
+        new(PickupScheduler(), DeliveryUnitOfWork, Clock);
+
     public CancelShipment CancelShipment() =>
         new(Shipments, Delivery(), ShipmentsUnitOfWork, Clock);
 
@@ -138,14 +141,7 @@ internal sealed class Scenario
         return shipment;
     }
 
-    private InProcessDelivery Delivery()
-    {
-        var pickupScheduler = PickupScheduler();
-        return new(
-            new FindPickupSlotHandler(pickupScheduler),
-            new CancelPickupHandler(pickupScheduler, DeliveryUnitOfWork)
-        );
-    }
+    private InProcessDelivery Delivery() => new(PickupScheduler(), CancelPickupHandler(), Clock);
 
     private PaymentAuthorizer PaymentAuthorizer() =>
         new(Payments, PaymentProvider, Clock, NullLogger<PaymentAuthorizer>.Instance);

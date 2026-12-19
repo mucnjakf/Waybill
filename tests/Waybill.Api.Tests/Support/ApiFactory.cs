@@ -6,15 +6,17 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
 using Testcontainers.RabbitMq;
+using Waybill.SharedKernel;
 using Waybill.Shipments.Application;
+using Wolverine;
 
 [assembly: AssemblyFixture(typeof(Waybill.Api.Tests.Support.ApiFactory))]
 
 namespace Waybill.Api.Tests.Support;
 
 /// <summary>
-/// The API host as it is deployed, on PostgreSQL and RabbitMQ containers, with the Pricing and the
-/// Billing service replaced by fakes the tests can steer.
+/// The API host as it is deployed, on PostgreSQL and RabbitMQ containers, with the Pricing, the
+/// Billing and the Delivery service replaced by fakes the tests can steer.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -50,6 +52,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         result.ExitCode.Should().Be(0, result.Stderr);
     }
 
+    /// <summary>Publishes an event as another service does.</summary>
+    public async Task PublishAsync(IIntegrationEvent integrationEvent)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        await scope
+            .ServiceProvider.GetRequiredService<IMessageBus>()
+            .PublishAsync(integrationEvent);
+    }
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
@@ -61,13 +72,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseSetting("ConnectionStrings:waybill", _postgres.GetConnectionString());
         builder.UseSetting("ConnectionStrings:rabbitmq", _rabbitMq.GetConnectionString());
-        builder.UseSetting("Waybill:PickupSlots:FirstDate", TestData.FirstPickupDate.ToString("O"));
-        builder.UseSetting("Waybill:PickupSlots:Days", "2");
-        builder.UseSetting("Waybill:PickupSlots:Capacity", "1000");
         builder.ConfigureTestServices(services =>
         {
             services.Replace(ServiceDescriptor.Singleton<IPricing>(new FakePricing()));
             services.AddHostedService<FakeBilling>();
+            services.AddSingleton<FakeDelivery>();
+            services.AddHostedService(provider => provider.GetRequiredService<FakeDelivery>());
+            services.Replace(
+                ServiceDescriptor.Singleton<IDelivery>(provider =>
+                    provider.GetRequiredService<FakeDelivery>()
+                )
+            );
         });
     }
 }
