@@ -2,10 +2,12 @@ using System.Reflection;
 using JasperFx;
 using JasperFx.CodeGeneration;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Scalar.AspNetCore;
+using Waybill.BuildingBlocks.Application;
 using Waybill.BuildingBlocks.Infrastructure;
 using Waybill.ServiceDefaults;
 
@@ -13,7 +15,7 @@ namespace Waybill.BuildingBlocks.Hosting;
 
 /// <summary>
 /// What every host around one or more modules has in common: the defaults of all deployables, the error
-/// and JSON conventions, the API description, the health checks and the messaging.
+/// and JSON conventions, the API description, the health checks and, if it needs it, the messaging.
 /// </summary>
 public static class ServiceHost
 {
@@ -32,6 +34,46 @@ public static class ServiceHost
         Assembly hostAssembly,
         Action<IServiceCollection, IConfiguration> addModules,
         Action<IEndpointRouteBuilder> mapEndpoints
+    ) =>
+        Build(
+                args,
+                (services, configuration) =>
+                {
+                    addModules(services, configuration);
+                    services.AddHostInfrastructure(configuration, hostAssembly);
+                    services.CritterStackDefaults(RunGeneratedHandlersOnly);
+                },
+                mapEndpoints
+            )
+            .RunJasperFxCommands(args);
+
+    /// <summary>
+    /// Runs a host whose modules neither publish nor receive messages. It needs no broker and has no
+    /// generated handler code.
+    /// </summary>
+    /// <param name="args">The program's arguments.</param>
+    /// <param name="addModules">Registers the modules and the API description, as above.</param>
+    /// <param name="mapEndpoints">Maps the modules' endpoints.</param>
+    public static Task RunAsync(
+        string[] args,
+        Action<IServiceCollection, IConfiguration> addModules,
+        Action<IEndpointRouteBuilder> mapEndpoints
+    ) =>
+        Build(
+                args,
+                (services, configuration) =>
+                {
+                    addModules(services, configuration);
+                    services.AddHostInfrastructure();
+                },
+                mapEndpoints
+            )
+            .RunAsync();
+
+    private static WebApplication Build(
+        string[] args,
+        Action<IServiceCollection, IConfiguration> addServices,
+        Action<IEndpointRouteBuilder> mapEndpoints
     )
     {
         var builder = WebApplication.CreateBuilder(args);
@@ -40,22 +82,27 @@ public static class ServiceHost
         builder.Services.AddProblemDetails();
         builder.Services.ConfigureHttpJsonOptions(ApiJson.Configure);
 
-        addModules(builder.Services, builder.Configuration);
-        builder.Services.AddHostInfrastructure(builder.Configuration, hostAssembly);
-        builder.Services.CritterStackDefaults(RunGeneratedHandlersOnly);
+        addServices(builder.Services, builder.Configuration);
 
         var app = builder.Build();
 
-        app.UseExceptionHandler();
+        app.UseExceptionHandler(new ExceptionHandlerOptions { StatusCodeSelector = StatusCodeOf });
         app.UseStatusCodePages();
 
         app.MapOpenApi();
         app.MapScalarApiReference();
         app.MapDefaultEndpoints();
         mapEndpoints(app);
-
-        return app.RunJasperFxCommands(args);
+        return app;
     }
+
+    private static int StatusCodeOf(Exception exception) =>
+        exception switch
+        {
+            BadHttpRequestException badRequest => badRequest.StatusCode,
+            ServiceUnavailableException => StatusCodes.Status503ServiceUnavailable,
+            _ => StatusCodes.Status500InternalServerError,
+        };
 
     /// <summary>
     /// Every environment runs the handler code generated ahead of time (<c>Internal/Generated</c> in the

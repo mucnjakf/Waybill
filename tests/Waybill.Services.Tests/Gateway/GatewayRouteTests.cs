@@ -21,7 +21,7 @@ public sealed class GatewayRouteTests : IDisposable
     [Theory]
     [InlineData("/api/shipments", "api")]
     [InlineData("/api/shipments/1/cancel", "api")]
-    [InlineData("/api/pricing/quotes", "api")]
+    [InlineData("/api/pricing/quotes", "pricing")]
     [InlineData("/api/billing/payments/1", "api")]
     [InlineData("/api/delivery/pickup-slots?postalCode=10000", "api")]
     [InlineData("/api/tracking/WB1", "tracking")]

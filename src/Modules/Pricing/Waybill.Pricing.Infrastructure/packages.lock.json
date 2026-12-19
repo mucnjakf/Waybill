@@ -27,20 +27,6 @@
           "Microsoft.EntityFrameworkCore.Relational": "11.0.1"
         }
       },
-      "WolverineFx": {
-        "type": "Direct",
-        "requested": "[7.2.0, )",
-        "resolved": "7.2.0",
-        "contentHash": "VjIs6fCdJA4vNdrgo+0fV/E0Xi5t+UnTYu7OTVcMmocKGYDVtUkTK5GZmZw6dsKjl8WjJD2KfUCLUSbztKv/FQ==",
-        "dependencies": {
-          "Cronos": "0.11.0",
-          "JasperFx": "3.30.0",
-          "JasperFx.Events": "3.30.0",
-          "JasperFx.SourceGenerator": "3.30.0",
-          "NewId": "4.0.1",
-          "WolverineFx.Analyzers": "7.2.0"
-        }
-      },
       "Cronos": {
         "type": "Transitive",
         "resolved": "0.11.0",
@@ -569,6 +555,20 @@
         "contentHash": "+cOZFDBLktHT8V/aUb2SXQVFNP5JrcX/F24TgHcbD2kd4SFcKlBMChYeU/K+Tg3nuL+4HAS7dcR7Y2+tcSnFbQ==",
         "dependencies": {
           "OpenTelemetry": "1.21.0"
+        }
+      },
+      "WolverineFx": {
+        "type": "CentralTransitive",
+        "requested": "[7.2.0, )",
+        "resolved": "7.2.0",
+        "contentHash": "VjIs6fCdJA4vNdrgo+0fV/E0Xi5t+UnTYu7OTVcMmocKGYDVtUkTK5GZmZw6dsKjl8WjJD2KfUCLUSbztKv/FQ==",
+        "dependencies": {
+          "Cronos": "0.11.0",
+          "JasperFx": "3.30.0",
+          "JasperFx.Events": "3.30.0",
+          "JasperFx.SourceGenerator": "3.30.0",
+          "NewId": "4.0.1",
+          "WolverineFx.Analyzers": "7.2.0"
         }
       },
       "WolverineFx.EntityFrameworkCore": {

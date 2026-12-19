@@ -13,8 +13,18 @@ public static class HostInfrastructure
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Registers what the modules of one host share: the clock, the tracing of their database
-        /// calls and the messaging. Call it after the modules: hosted services start in the order
+        /// Registers what the modules of one host share: the clock and the tracing of their database
+        /// calls.
+        /// </summary>
+        public IServiceCollection AddHostInfrastructure()
+        {
+            services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new DatabaseTimeProvider()));
+            services.AddOpenTelemetry().WithTracing(tracing => tracing.AddNpgsql());
+            return services;
+        }
+
+        /// <summary>
+        /// The same, and the messaging. Call it after the modules: hosted services start in the order
         /// they are registered, so every schema is migrated before the messaging starts and may
         /// deliver an event kept from the last run.
         /// </summary>
@@ -28,8 +38,7 @@ public static class HostInfrastructure
             Assembly hostAssembly
         )
         {
-            services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new DatabaseTimeProvider()));
-            services.AddOpenTelemetry().WithTracing(tracing => tracing.AddNpgsql());
+            services.AddHostInfrastructure();
             services.AddMessaging(configuration, hostAssembly);
             return services;
         }

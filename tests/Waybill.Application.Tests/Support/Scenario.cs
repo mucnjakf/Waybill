@@ -32,6 +32,8 @@ internal sealed class Scenario
 
     public InMemoryShipmentContacts ShipmentContacts { get; } = new();
 
+    public FakePricing Pricing { get; } = new();
+
     public FakePaymentProvider PaymentProvider { get; } = new();
 
     public FakeNotificationProvider NotificationProvider { get; } = new();
@@ -47,14 +49,7 @@ internal sealed class Scenario
     public FakeNotificationsUnitOfWork NotificationsUnitOfWork { get; } = new();
 
     public BookShipment BookShipment() =>
-        new(
-            new InProcessPricing(),
-            Delivery(),
-            Shipments,
-            BookingProcess,
-            ShipmentsUnitOfWork,
-            Clock
-        );
+        new(Pricing, Delivery(), Shipments, BookingProcess, ShipmentsUnitOfWork, Clock);
 
     public BookingOutcomeHandler BookingOutcomeHandler() =>
         new(Shipments, ShipmentsUnitOfWork, Clock);

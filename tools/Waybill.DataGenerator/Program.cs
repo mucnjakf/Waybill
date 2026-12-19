@@ -16,6 +16,7 @@ var builder = Host.CreateApplicationBuilder(
 var monolith = ConnectionString(ModuleDatabase.ConnectionStringName);
 var notifications = ConnectionString(SeedNotificationsDatabase.ConnectionStringName);
 var tracking = ConnectionString(SeedTrackingDatabase.ConnectionStringName);
+var pricing = ConnectionString(SeedPricingDatabase.ConnectionStringName);
 var dataSetOptions = Bind<DataSetOptions>(builder.Configuration, DataSetOptions.Section);
 var pickupSlots = Bind<PickupSlotOptions>(builder.Configuration, PickupSlotOptions.Section);
 
@@ -31,6 +32,7 @@ GeneratorLog.Generated(logger, dataSet, dataSetOptions.Seed, stopwatch.Elapsed);
 await SeedDatabase.SeedAsync(monolith, dataSet, CancellationToken.None);
 await SeedNotificationsDatabase.SeedAsync(notifications, dataSet, CancellationToken.None);
 await SeedTrackingDatabase.SeedAsync(tracking, dataSet, CancellationToken.None);
+await SeedPricingDatabase.SeedAsync(pricing, CancellationToken.None);
 GeneratorLog.Seeded(logger, stopwatch.Elapsed);
 
 string ConnectionString(string name) =>

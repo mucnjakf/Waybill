@@ -14,7 +14,7 @@ using Waybill.Services.Tests.Support;
 namespace Waybill.Services.Tests.Notifications;
 
 /// <summary>The Notifications service, with the notification provider replaced by a fake.</summary>
-public sealed class NotificationsServiceFactory : ServiceFactory<notifications::Program>
+public sealed class NotificationsServiceFactory : MessagingServiceFactory<notifications::Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

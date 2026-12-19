@@ -11,7 +11,13 @@ namespace Waybill.Infrastructure.Tests.Support;
 /// </summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:19").Build();
+    /// <summary>
+    /// Every database has a connection pool of its own, whose idle connections outlive the test. All
+    /// tests together come close to the server's default of 100, and exceed it on a busy machine.
+    /// </summary>
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:19")
+        .WithCommand("-c", "max_connections=500")
+        .Build();
 
     public string NewDatabase() =>
         new NpgsqlConnectionStringBuilder(_container.GetConnectionString())

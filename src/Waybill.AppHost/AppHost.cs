@@ -11,6 +11,7 @@ var postgres = builder
 var database = postgres.AddDatabase("waybill");
 var notificationsDatabase = postgres.AddDatabase("notifications-database", "notifications");
 var trackingDatabase = postgres.AddDatabase("tracking-database", "tracking");
+var pricingDatabase = postgres.AddDatabase("pricing-database", "pricing");
 
 const int amqpPort = 5672;
 var rabbitmq = builder
@@ -25,10 +26,19 @@ var externalSystems = builder
     .PublishAsService()
     .PublishOnHostPort(5300);
 
+var pricing = builder
+    .AddDotnetProject("pricing", "../Modules/Pricing/Waybill.Pricing.Service")
+    .WithReference(pricingDatabase, connectionName: "waybill")
+    .WaitFor(pricingDatabase)
+    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
+    .PublishAsService();
+
 var api = builder
     .AddDotnetProject("api", "../Waybill.Api")
     .WithReference(database)
     .WaitFor(database)
+    .WithReference(pricing)
+    .WaitFor(pricing)
     .WithReference(externalSystems)
     .WaitFor(externalSystems)
     .WithReference(rabbitmq)
@@ -66,6 +76,8 @@ builder
     .WaitFor(notifications)
     .WithReference(tracking)
     .WaitFor(tracking)
+    .WithReference(pricing)
+    .WaitFor(pricing)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService()
     .PublishOnHostPort(5100)

@@ -3,8 +3,8 @@ using Waybill.SharedKernel;
 namespace Waybill.Pricing.Contracts;
 
 /// <summary>
-/// Asks Pricing for the price of a shipment. Answered with a <see cref="Result{T}"/> of
-/// <see cref="ShipmentQuote"/>, or a <see cref="RuleViolation"/> when no tariff covers it.
+/// Asks Pricing for the price of a shipment, with <c>POST /internal/quotes</c>. Answered with a
+/// <see cref="ShipmentQuote"/>, or with 422 and the reason when no tariff covers the shipment.
 /// </summary>
 public sealed record QuoteShipment(
     RoutePoint From,

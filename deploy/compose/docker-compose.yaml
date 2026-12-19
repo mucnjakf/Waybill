@@ -65,6 +65,38 @@ services:
       timeout: "3s"
       retries: 5
       start_period: "30s"
+  pricing:
+    image: "${PRICING_IMAGE}"
+    environment:
+      OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY: "in_memory"
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      HTTP_PORTS: "${PRICING_PORT}"
+      ConnectionStrings__waybill: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=pricing"
+      WAYBILL_HOST: "postgres"
+      WAYBILL_PORT: "5432"
+      WAYBILL_USERNAME: "postgres"
+      WAYBILL_PASSWORD: "${POSTGRES_PASSWORD}"
+      WAYBILL_URI: "postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/pricing"
+      WAYBILL_JDBCCONNECTIONSTRING: "jdbc:postgresql://postgres:5432/pricing"
+      WAYBILL_DATABASENAME: "pricing"
+    expose:
+      - "${PRICING_PORT}"
+    depends_on:
+      postgres:
+        condition: "service_healthy"
+    networks:
+      - "aspire"
+    restart: "unless-stopped"
+    healthcheck:
+      test:
+        - "CMD"
+        - "bash"
+        - "-c"
+        - "exec 3<>/dev/tcp/127.0.0.1/$${HTTP_PORTS%%;*} && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"
+      interval: "5s"
+      timeout: "3s"
+      retries: 5
+      start_period: "30s"
   api:
     image: "${API_IMAGE}"
     environment:
@@ -79,6 +111,9 @@ services:
       WAYBILL_URI: "postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/waybill"
       WAYBILL_JDBCCONNECTIONSTRING: "jdbc:postgresql://postgres:5432/waybill"
       WAYBILL_DATABASENAME: "waybill"
+      PRICING_HTTP: "http://pricing:${PRICING_PORT}"
+      services__pricing__http__0: "http://pricing:${PRICING_PORT}"
+      PRICING_HTTPS: "https://pricing:${PRICING_PORT}"
       EXTERNAL_SYSTEMS_HTTP: "http://external-systems:${EXTERNAL_SYSTEMS_PORT}"
       services__external-systems__http__0: "http://external-systems:${EXTERNAL_SYSTEMS_PORT}"
       EXTERNAL_SYSTEMS_HTTPS: "https://external-systems:${EXTERNAL_SYSTEMS_PORT}"
@@ -92,6 +127,8 @@ services:
       - "${API_PORT}"
     depends_on:
       postgres:
+        condition: "service_healthy"
+      pricing:
         condition: "service_healthy"
       external-systems:
         condition: "service_healthy"
@@ -210,6 +247,9 @@ services:
       TRACKING_HTTP: "http://tracking:${TRACKING_PORT}"
       services__tracking__http__0: "http://tracking:${TRACKING_PORT}"
       TRACKING_HTTPS: "https://tracking:${TRACKING_PORT}"
+      PRICING_HTTP: "http://pricing:${PRICING_PORT}"
+      services__pricing__http__0: "http://pricing:${PRICING_PORT}"
+      PRICING_HTTPS: "https://pricing:${PRICING_PORT}"
     ports:
       - "5100:${GATEWAY_PORT}"
     depends_on:
@@ -218,6 +258,8 @@ services:
       notifications:
         condition: "service_healthy"
       tracking:
+        condition: "service_healthy"
+      pricing:
         condition: "service_healthy"
     networks:
       - "aspire"

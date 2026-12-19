@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Waybill.Billing.Infrastructure;
 using Waybill.Billing.Infrastructure.Persistence;
@@ -10,6 +11,7 @@ using Waybill.Notifications.Infrastructure;
 using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure;
 using Waybill.Pricing.Infrastructure.Persistence;
+using Waybill.Shipments.Application;
 using Waybill.Shipments.Infrastructure;
 using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure;
@@ -21,8 +23,9 @@ namespace Waybill.Infrastructure.Tests.Support;
 
 /// <summary>
 /// The modules and what they share, registered as the API registers them, in a host against a
-/// fresh migrated database and an empty broker. Tests replace services, such as the provider
-/// clients, through <c>configure</c>.
+/// fresh migrated database and an empty broker. The one call between modules that goes over HTTP, the
+/// quote, is answered by a fake. Tests replace other services, such as the provider clients, through
+/// <c>configure</c>.
 /// </summary>
 internal sealed class TestSystem(IHost host) : IAsyncDisposable
 {
@@ -58,6 +61,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
                 ["Waybill:PickupSlots:Capacity"] = $"{slotCapacity}",
                 ["Waybill:PaymentProvider:BaseAddress"] = "http://payments.test",
                 ["Waybill:NotificationProvider:BaseAddress"] = "http://notifications.test",
+                ["Waybill:Pricing:BaseAddress"] = "http://pricing.test",
             }
         );
         builder.Services.AddLogging();
@@ -70,6 +74,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         builder.Services.AddHostInfrastructure(builder.Configuration, typeof(TestSystem).Assembly);
         builder.Services.AddWolverineRuntimeCompilation();
         builder.Services.AddSchemaGuards();
+        builder.Services.Replace(ServiceDescriptor.Singleton<IPricing, FakePricing>());
         configure?.Invoke(builder.Services);
         builder.ConfigureContainer(
             new DefaultServiceProviderFactory(

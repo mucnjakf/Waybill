@@ -98,17 +98,21 @@ say "Every stored message is handled and the monolith is stopped."
 
 # --- 3. Move the data -----------------------------------------------------------------------------
 
-in_postgres bash -o pipefail -c "
-  pg_dump --username postgres --schema '$module' '$monolith_database' |
-    psql --username postgres --dbname '$module' --no-psqlrc --quiet --set ON_ERROR_STOP=1 --output /dev/null"
-sql "$module" "ANALYZE"
+if [ "$module" = pricing ]; then
+  say "Nothing to copy: the tariffs are reference data, which the service creates itself."
+else
+  in_postgres bash -o pipefail -c "
+    pg_dump --username postgres --schema '$module' '$monolith_database' |
+      psql --username postgres --dbname '$module' --no-psqlrc --quiet --set ON_ERROR_STOP=1 --output /dev/null"
+  sql "$module" "ANALYZE"
 
-# Compared before the new version starts, because it drops the old copy.
-old_rows=$(row_counts "$monolith_database")
-[ -n "$old_rows" ]
-[ "$old_rows" = "$(row_counts "$module")" ]
-say "Copied, with the same number of rows in both databases:"
-echo "$old_rows"
+  # Compared before the new version starts, because it drops the old copy.
+  old_rows=$(row_counts "$monolith_database")
+  [ -n "$old_rows" ]
+  [ "$old_rows" = "$(row_counts "$module")" ]
+  say "Copied, with the same number of rows in both databases:"
+  echo "$old_rows"
+fi
 
 # --- 4. Start the new version; the gateway starts last --------------------------------------------
 

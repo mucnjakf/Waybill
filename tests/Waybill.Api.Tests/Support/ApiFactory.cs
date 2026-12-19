@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
 using Testcontainers.RabbitMq;
 using Waybill.Billing.Application;
+using Waybill.Shipments.Application;
 
 [assembly: AssemblyFixture(typeof(Waybill.Api.Tests.Support.ApiFactory))]
 
@@ -14,7 +15,7 @@ namespace Waybill.Api.Tests.Support;
 
 /// <summary>
 /// The API host as it is deployed, on PostgreSQL and RabbitMQ containers, with the payment
-/// provider replaced by a fake the tests can steer.
+/// provider and the Pricing service replaced by fakes the tests can steer.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -48,7 +49,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Waybill:PickupSlots:Days", "2");
         builder.UseSetting("Waybill:PickupSlots:Capacity", "1000");
         builder.ConfigureTestServices(services =>
-            services.Replace(ServiceDescriptor.Singleton<IPaymentProvider>(PaymentProvider))
-        );
+        {
+            services.Replace(ServiceDescriptor.Singleton<IPaymentProvider>(PaymentProvider));
+            services.Replace(ServiceDescriptor.Singleton<IPricing>(new FakePricing()));
+        });
     }
 }

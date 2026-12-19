@@ -18,7 +18,10 @@ public static class ShipmentEndpoints
         public void MapShipmentEndpoints()
         {
             var shipments = app.MapGroup("/api/shipments").WithTags("Shipments");
-            shipments.MapPost("/", BookAsync).WithName("BookShipment");
+            shipments
+                .MapPost("/", BookAsync)
+                .WithName("BookShipment")
+                .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
             shipments.MapGet("/{id:guid}", GetAsync).WithName("GetShipment");
             shipments.MapPost("/{id:guid}/cancel", CancelAsync).WithName("CancelShipment");
         }
@@ -26,7 +29,8 @@ public static class ShipmentEndpoints
 
     /// <summary>
     /// O3. Asynchronous by contract in every stage: 202 with the current status, which clients poll
-    /// with O2. The booking goes on after the response: the shipment is still pending.
+    /// with O2. The booking goes on after the response: the shipment is still pending. 503 when Pricing
+    /// does not answer; nothing is saved then.
     /// </summary>
     private static async Task<
         Results<Accepted<ShipmentResponse>, ValidationProblem, UnprocessableEntity<ProblemDetails>>

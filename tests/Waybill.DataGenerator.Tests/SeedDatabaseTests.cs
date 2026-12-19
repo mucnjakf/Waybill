@@ -29,6 +29,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         var connectionString = postgres.NewDatabase();
         var notificationsConnectionString = postgres.NewDatabase();
         var trackingConnectionString = postgres.NewDatabase();
+        var pricingConnectionString = postgres.NewDatabase();
 
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
         await SeedNotificationsDatabase.SeedAsync(
@@ -37,6 +38,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             Cancellation
         );
         await SeedTrackingDatabase.SeedAsync(trackingConnectionString, dataSet, Cancellation);
+        await SeedPricingDatabase.SeedAsync(pricingConnectionString, Cancellation);
 
         await using var shipments = OpenShipments(connectionString);
         (await shipments.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
@@ -48,7 +50,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             .Be(dataSet.PickupSlots.Sum(s => s.Reserved));
         await using var billing = OpenBilling(connectionString);
         (await billing.Payments.ToListAsync(Cancellation)).Should().HaveCount(400);
-        await using var pricing = OpenPricing(connectionString);
+        await using var pricing = OpenPricing(pricingConnectionString);
         (await pricing.Tariffs.CountAsync(Cancellation)).Should().Be(60);
         await using var tracking = OpenTracking(trackingConnectionString);
         (await tracking.TrackingEvents.ToListAsync(Cancellation))
@@ -123,6 +125,13 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
     [Fact]
     public Task A_tracking_database_that_already_holds_data_is_refused() =>
         ShouldRefuseASecondSeedAsync(SeedTrackingDatabase.SeedAsync);
+
+    [Fact]
+    public Task A_pricing_database_that_already_holds_data_is_refused() =>
+        ShouldRefuseASecondSeedAsync(
+            (connectionString, _, cancellationToken) =>
+                SeedPricingDatabase.SeedAsync(connectionString, cancellationToken)
+        );
 
     private async Task ShouldRefuseASecondSeedAsync(
         Func<string, DataSet, CancellationToken, Task> seedAsync

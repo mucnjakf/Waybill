@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace Waybill.BuildingBlocks.Infrastructure.Providers;
 
 /// <summary>
-/// Where an external provider is reached. Each provider has its own address, so that fault injection
-/// can put a proxy in front of one provider without touching the other.
+/// Where an external provider or another service is reached. Each has its own address, so that fault
+/// injection can put a proxy in front of one without touching the others.
 /// </summary>
 public sealed class ProviderOptions
 {

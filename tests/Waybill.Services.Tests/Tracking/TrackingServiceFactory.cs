@@ -6,4 +6,4 @@ using Waybill.Services.Tests.Support;
 
 namespace Waybill.Services.Tests.Tracking;
 
-public sealed class TrackingServiceFactory : ServiceFactory<tracking::Program>;
+public sealed class TrackingServiceFactory : MessagingServiceFactory<tracking::Program>;

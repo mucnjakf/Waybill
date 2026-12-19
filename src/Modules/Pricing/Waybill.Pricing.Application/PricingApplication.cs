@@ -6,12 +6,11 @@ public static class PricingApplication
 {
     extension(IServiceCollection services)
     {
-        /// <summary>Registers Pricing's use cases and the handler of its requests.</summary>
+        /// <summary>Registers Pricing's use cases.</summary>
         public IServiceCollection AddPricingApplication()
         {
             services.AddScoped<GetQuote>();
             services.AddScoped<ListTariffs>();
-            services.AddScoped<QuoteShipmentHandler>();
             return services;
         }
     }

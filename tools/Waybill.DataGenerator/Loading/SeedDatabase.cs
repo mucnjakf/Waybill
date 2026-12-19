@@ -1,19 +1,16 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Pricing.Domain;
-using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.Shipments.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
 
 /// <summary>
 /// Creates the seed state of the monolith's database: every schema, migrated in the order the
-/// application migrates them, the tariff table, and its part of the generated data set, all in one
-/// transaction, then fresh planner statistics.
+/// application migrates them, and its part of the generated data set, in one transaction, then fresh
+/// planner statistics.
 /// </summary>
 internal static class SeedDatabase
 {
@@ -28,13 +25,7 @@ internal static class SeedDatabase
                 .Configure(new DbContextOptionsBuilder<ShipmentsDbContext>(), connectionString)
                 .Options
         );
-        await using var pricing = new PricingDbContext(
-            PricingDatabase
-                .Configure(new DbContextOptionsBuilder<PricingDbContext>(), connectionString)
-                .Options
-        );
         await shipments.Database.MigrateAsync(cancellationToken);
-        await pricing.Database.MigrateAsync(cancellationToken);
         await using (
             var billing = new BillingDbContext(
                 BillingDatabase
@@ -53,21 +44,13 @@ internal static class SeedDatabase
         );
         await delivery.Database.MigrateAsync(cancellationToken);
 
-        await EnsureEmptyAsync(shipments, pricing, delivery, cancellationToken);
+        await EnsureEmptyAsync(shipments, delivery, cancellationToken);
 
         await using (
             var transaction = await shipments.Database.BeginTransactionAsync(cancellationToken)
         )
         {
             var connection = (NpgsqlConnection)shipments.Database.GetDbConnection();
-            pricing.Database.SetDbConnection(connection);
-            await pricing.Database.UseTransactionAsync(
-                transaction.GetDbTransaction(),
-                cancellationToken
-            );
-            pricing.Tariffs.AddRange(TariffCatalog.Default());
-            await pricing.SaveChangesAsync(cancellationToken);
-
             await DataSetLoader.LoadAsync(connection, dataSet, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
@@ -81,14 +64,12 @@ internal static class SeedDatabase
     /// </summary>
     private static async Task EnsureEmptyAsync(
         ShipmentsDbContext shipments,
-        PricingDbContext pricing,
         DeliveryDbContext delivery,
         CancellationToken cancellationToken
     )
     {
         if (
-            await pricing.Tariffs.AnyAsync(cancellationToken)
-            || await delivery.PickupSlots.AnyAsync(cancellationToken)
+            await delivery.PickupSlots.AnyAsync(cancellationToken)
             || await shipments.Shipments.AnyAsync(cancellationToken)
         )
         {

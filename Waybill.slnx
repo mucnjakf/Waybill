@@ -40,6 +40,7 @@
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Contracts/Waybill.Pricing.Contracts.csproj" />
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Domain/Waybill.Pricing.Domain.csproj" />
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Infrastructure/Waybill.Pricing.Infrastructure.csproj" />
+    <Project Path="src/Modules/Pricing/Waybill.Pricing.Service/Waybill.Pricing.Service.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Shipments/">
     <Project Path="src/Modules/Shipments/Waybill.Shipments.Api/Waybill.Shipments.Api.csproj" />

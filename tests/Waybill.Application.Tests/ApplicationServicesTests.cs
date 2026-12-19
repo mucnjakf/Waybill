@@ -71,7 +71,7 @@ public sealed class ApplicationServicesTests
         services.AddScoped<IPaymentRepository, InMemoryPayments>();
         services.AddScoped<IDeliveryJobRepository, InMemoryDeliveryJobs>();
         services.AddScoped<IPickupSlotRepository, InMemoryPickupSlots>();
-        services.AddScoped<IPricing, InProcessPricing>();
+        services.AddScoped<IPricing, FakePricing>();
         services.AddScoped<INotificationRepository, InMemoryNotifications>();
         services.AddScoped<IPaymentProvider, FakePaymentProvider>();
         services.AddScoped<INotificationProvider, FakeNotificationProvider>();

@@ -43,7 +43,7 @@ public sealed class BookShipment(
     ) =>
         await pricing.QuoteAsync(QuoteRequest(command), cancellationToken) switch
         {
-            ShipmentQuote quote => await AcceptAsync(command, quote.Total, cancellationToken),
+            Money price => await AcceptAsync(command, price, cancellationToken),
             RuleViolation violation => violation,
         };
 
@@ -72,8 +72,8 @@ public sealed class BookShipment(
 
     private static QuoteShipment QuoteRequest(BookShipmentCommand command) =>
         new(
-            new RoutePoint(command.Sender.Address.PostalCode, command.Sender.Address.Country),
-            new RoutePoint(command.Recipient.Address.PostalCode, command.Recipient.Address.Country),
+            RouteOf(command.Sender),
+            RouteOf(command.Recipient),
             command.ServiceLevel,
             [
                 .. command.Parcels.Select(parcel => new ParcelMeasurements(
@@ -84,4 +84,7 @@ public sealed class BookShipment(
                 )),
             ]
         );
+
+    private static RoutePoint RouteOf(Party party) =>
+        new(party.Address.PostalCode.Value, party.Address.Country.Value);
 }

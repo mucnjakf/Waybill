@@ -1,7 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Http;
 using Waybill.Api.Tests.Support;
-using Waybill.SharedKernel;
 using Waybill.Shipments.Api;
 
 namespace Waybill.Api.Tests;
@@ -71,22 +70,6 @@ public sealed class ValidationApiTests(ApiFactory factory)
         );
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-    }
-
-    [Fact]
-    public async Task A_quote_with_an_invalid_route_is_400()
-    {
-        var errors = await InvalidAsync(
-            "/api/pricing/quotes",
-            new Pricing.Api.QuoteRequest(
-                new Pricing.Api.RouteEndpointDto("10000", "Croatia"),
-                new Pricing.Api.RouteEndpointDto("21000", "HR"),
-                ServiceLevel.Economy,
-                [new Pricing.Api.QuoteParcelDto(1m, 10, 10, 10)]
-            )
-        );
-
-        errors.Keys.Should().Equal("from.country");
     }
 
     private async Task<IDictionary<string, string[]>> InvalidAsync<T>(string path, T body)
