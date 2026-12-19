@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\..\src\Waybill.Api\Waybill.Api.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Notifications\Waybill.Notifications.Service\Waybill.Notifications.Service.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -4,7 +4,6 @@ using Npgsql;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Domain;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.Shipments.Infrastructure.Persistence;
@@ -13,9 +12,9 @@ using Waybill.Tracking.Infrastructure.Persistence;
 namespace Waybill.DataGenerator.Loading;
 
 /// <summary>
-/// Creates the seed state of a database: every schema, migrated in the order the application migrates
-/// them, the tariff table, and the generated data set, all in one transaction, then fresh planner
-/// statistics.
+/// Creates the seed state of the monolith's database: every schema, migrated in the order the
+/// application migrates them, the tariff table, and its part of the generated data set, all in one
+/// transaction, then fresh planner statistics.
 /// </summary>
 internal static class SeedDatabase
 {
@@ -46,19 +45,6 @@ internal static class SeedDatabase
         )
         {
             await tracking.Database.MigrateAsync(cancellationToken);
-        }
-        await using (
-            var notifications = new NotificationsDbContext(
-                NotificationsDatabase
-                    .Configure(
-                        new DbContextOptionsBuilder<NotificationsDbContext>(),
-                        connectionString
-                    )
-                    .Options
-            )
-        )
-        {
-            await notifications.Database.MigrateAsync(cancellationToken);
         }
         await using (
             var billing = new BillingDbContext(

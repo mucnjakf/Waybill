@@ -11,7 +11,7 @@ aspire do prepare-compose -o deploy/compose
 docker compose --project-directory deploy/compose --env-file deploy/compose/.env.Production up --detach --wait
 ```
 
-The first command builds the service images (`api:latest`, `gateway:latest`, `external-systems:latest`) and writes `docker-compose.yaml` and `.env.Production`. The second starts the stack and returns once every service is healthy. `.env.Production` holds the image names, the ports and a generated database password; Git ignores it.
+The first command builds the service images (`api:latest`, `notifications:latest`, `gateway:latest`, `external-systems:latest`) and writes `docker-compose.yaml` and `.env.Production`. The second starts the stack and returns once every service is healthy. `.env.Production` holds the image names, the ports and the generated passwords of the database and the broker; Git ignores it.
 
 Every service has a health check and restarts after a crash, and starts only after the services it depends on are healthy.
 
@@ -25,6 +25,22 @@ Every service has a health check and restarts after a crash, and starts only aft
 ```sh
 WAYBILL_GATEWAY_URL=http://localhost:5100 dotnet test --project tests/Waybill.AcceptanceTests
 ```
+
+## Cut over from an older version
+
+Moves a module out of the running monolith into its own service, with its data. The older version runs as a Compose stack; the checkout is the version in which the module is a service. From its repository root:
+
+```sh
+aspire do prepare-compose -o deploy/compose
+deploy/cut-over.sh notifications
+```
+
+1. The broker is started, if there is none yet, and the service's database is created. The old version still runs.
+2. The gateway is stopped, so no request comes in. Once the monolith has handled every message it had stored, it is stopped too.
+3. The module's schema is copied into the new database with `pg_dump`, migration history included, and the rows of every table are counted on both sides.
+4. The new version starts, the gateway last.
+
+The public API is down from step 2 to step 4; the script prints how long. If something fails before step 4, it starts the old version again and removes the new database. The monolith's copy of the data stays where it was.
 
 ## Crash a container (FS3)
 

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Loading;
+using Waybill.DataGenerator.Rows;
 using Waybill.DataGenerator.Tests.Support;
 using Waybill.Delivery.Domain;
 using Waybill.Delivery.Infrastructure.Persistence;
@@ -26,8 +27,14 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
     {
         var dataSet = TestDataSets.Generate(shipments: 400);
         var connectionString = postgres.NewDatabase();
+        var notificationsConnectionString = postgres.NewDatabase();
 
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
+        await SeedNotificationsDatabase.SeedAsync(
+            notificationsConnectionString,
+            dataSet,
+            Cancellation
+        );
 
         await using var shipments = OpenShipments(connectionString);
         (await shipments.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
@@ -45,7 +52,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         (await tracking.TrackingEvents.ToListAsync(Cancellation))
             .Should()
             .HaveSameCount(dataSet.TrackingEvents);
-        await using var notifications = OpenNotifications(connectionString);
+        await using var notifications = OpenNotifications(notificationsConnectionString);
         (await notifications.Notifications.ToListAsync(Cancellation))
             .Should()
             .HaveSameCount(dataSet.Notifications);
@@ -104,21 +111,22 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task A_database_that_already_holds_data_is_refused()
+    public Task A_database_that_already_holds_data_is_refused() =>
+        ShouldRefuseASecondSeedAsync(SeedDatabase.SeedAsync);
+
+    [Fact]
+    public Task A_notifications_database_that_already_holds_data_is_refused() =>
+        ShouldRefuseASecondSeedAsync(SeedNotificationsDatabase.SeedAsync);
+
+    private async Task ShouldRefuseASecondSeedAsync(
+        Func<string, DataSet, CancellationToken, Task> seedAsync
+    )
     {
         var connectionString = postgres.NewDatabase();
-        await SeedDatabase.SeedAsync(
-            connectionString,
-            TestDataSets.Generate(shipments: 50),
-            Cancellation
-        );
+        var dataSet = TestDataSets.Generate(shipments: 50);
+        await seedAsync(connectionString, dataSet, Cancellation);
 
-        var again = () =>
-            SeedDatabase.SeedAsync(
-                connectionString,
-                TestDataSets.Generate(shipments: 50),
-                Cancellation
-            );
+        var again = () => seedAsync(connectionString, dataSet, Cancellation);
 
         await again
             .Should()

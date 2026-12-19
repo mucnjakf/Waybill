@@ -5,8 +5,10 @@ namespace Waybill.BuildingBlocks.Application;
 
 /// <summary>
 /// Reacts to another module's integration event. The messaging infrastructure delivers each event
-/// after the change that raised it has been committed, at least once, and the events of one shipment
-/// in the order they were published. A handler runs in its own scope and saves its own changes.
+/// after the change that raised it has been committed, at least once, and the events one module publishes
+/// about a shipment in their order. Events of different modules can overtake each other: a handler that
+/// misses an earlier one throws <see cref="EarlyEventException"/>. It runs in its own scope and saves
+/// its own changes.
 /// </summary>
 [SuppressMessage(
     "Naming",

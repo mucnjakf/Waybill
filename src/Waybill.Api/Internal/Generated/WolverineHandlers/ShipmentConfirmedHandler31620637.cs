@@ -4,13 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Internal.Generated.WolverineHandlers
 {
-    // START: ShipmentConfirmed31620637_TrackingTimelineUpdaterHandler1167332658
+    // START: ShipmentConfirmedHandler31620637
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
-    public sealed class ShipmentConfirmed31620637_TrackingTimelineUpdaterHandler1167332658 : Wolverine.Runtime.Handlers.MessageHandler
+    public sealed class ShipmentConfirmedHandler31620637 : Wolverine.Runtime.Handlers.MessageHandler
     {
         private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _serviceScopeFactory;
 
-        public ShipmentConfirmed31620637_TrackingTimelineUpdaterHandler1167332658(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
+        public ShipmentConfirmedHandler31620637(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
         {
             _serviceScopeFactory = serviceScopeFactory;
         }
@@ -36,7 +36,7 @@ namespace Internal.Generated.WolverineHandlers
         }
     }
 
-    // END: ShipmentConfirmed31620637_TrackingTimelineUpdaterHandler1167332658
+    // END: ShipmentConfirmedHandler31620637
     
     
 }

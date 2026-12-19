@@ -8,16 +8,16 @@ using static Waybill.ArchitectureTests.WaybillArchitecture;
 namespace Waybill.ArchitectureTests;
 
 /// <summary>
-/// The boundaries of the modular monolith, checked in the compiled code: a module is used by the rest
-/// of the application only through its contracts, contracts carry nothing but the shared kernel, and
-/// the business logic knows neither the host nor the infrastructure.
+/// The boundaries of the modules, in the monolith and in the services, checked in the compiled code: a
+/// module is used by the rest of the application only through its contracts, contracts carry nothing
+/// but the shared kernel, and the business logic knows neither the host nor the infrastructure.
 /// </summary>
 public sealed class ModuleBoundaryTests
 {
     /// <summary>
     /// Wolverine's source generator adds a type of the same name to every assembly that uses it, which
-    /// would look like a dependency between those assemblies. The handler code it generates into the
-    /// host calls the handlers of every module.
+    /// would look like a dependency between those assemblies. The handler code it generates into a
+    /// host calls the handlers of its modules.
     /// </summary>
     private const string GeneratedNamespaces = @"^(JasperFx|Internal)\.Generated";
 
@@ -89,11 +89,11 @@ public sealed class ModuleBoundaryTests
             .Check(Architecture);
 
     [Fact]
-    public void The_host_only_wires_the_modules_together() =>
-        TypesIn([Host])
+    public void A_host_only_wires_modules_together() =>
+        TypesIn(Hosts)
             .Should()
             .NotDependOnAny(TypesIn([.. Modules.SelectMany(module => module.BusinessLayers)]))
-            .Because("the host registers modules and maps their endpoints, and holds no logic")
+            .Because("a host registers modules and maps their endpoints, and holds no logic")
             .Check(Architecture);
 
     private static GivenTypesConjunction TypesIn(Assembly[] assemblies) =>

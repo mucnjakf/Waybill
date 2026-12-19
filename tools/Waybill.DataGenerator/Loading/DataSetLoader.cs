@@ -4,17 +4,15 @@ using NpgsqlTypes;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Notifications.Infrastructure.Persistence;
-using Waybill.Shipments.Domain;
 using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
 
 /// <summary>
-/// Copies the data set into its schemas with PostgreSQL's binary <c>COPY</c>. The columns and
-/// value formats are those EF Core writes: enumerations by name, money as amount and currency, parcels
-/// and attempts as JSON with the property names of the domain types.
+/// Copies the monolith's part of the data set into its schemas. The columns and value formats are those
+/// EF Core writes: enumerations by name, money as amount and currency, parcels and attempts as JSON
+/// with the property names of the domain types.
 /// </summary>
 internal static class DataSetLoader
 {
@@ -26,8 +24,7 @@ internal static class DataSetLoader
         CancellationToken cancellationToken
     )
     {
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
             DeliveryDbContext.Schema,
             "pickup_slots (id, area, date, window_start, window_end, capacity, reserved)",
             dataSet.PickupSlots,
@@ -43,8 +40,7 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
             ShipmentsDbContext.Schema,
             """
             shipments (id, tracking_number, service_level, created_at, status, rejection_reason,
@@ -80,8 +76,7 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
             BillingDbContext.Schema,
             """
             payments (id, shipment_id, created_at, status, provider_reference, decline_reason,
@@ -103,8 +98,7 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
             DeliveryDbContext.Schema,
             """
             delivery_jobs (id, shipment_id, tracking_number, area, pickup_slot_id, assigned_courier,
@@ -132,8 +126,7 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
             TrackingDbContext.Schema,
             "tracking_events (id, tracking_number, shipment_id, type, description, occurred_at)",
             dataSet.TrackingEvents,
@@ -148,50 +141,7 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
-        await CopyAsync(
-            connection,
-            NotificationsDbContext.Schema,
-            """
-            notifications (id, shipment_id, channel, recipient, template, status, created_at,
-                provider_message_id, error)
-            """,
-            dataSet.Notifications,
-            async (row, notification, token) =>
-            {
-                await row.WriteAsync(notification.Id, NpgsqlDbType.Uuid, token);
-                await row.WriteAsync(notification.ShipmentId, NpgsqlDbType.Uuid, token);
-                await row.WriteAsync(notification.Channel.ToString(), NpgsqlDbType.Text, token);
-                await row.WriteAsync(notification.Recipient, NpgsqlDbType.Text, token);
-                await row.WriteAsync(notification.Template.ToString(), NpgsqlDbType.Text, token);
-                await row.WriteAsync(notification.Status.ToString(), NpgsqlDbType.Text, token);
-                await row.WriteAsync(notification.CreatedAt, NpgsqlDbType.TimestampTz, token);
-                await row.WriteAsync(notification.ProviderMessageId, NpgsqlDbType.Text, token);
-                await row.WriteNullAsync(token);
-            },
-            cancellationToken
-        );
-        await CopyAsync(
-            connection,
-            NotificationsDbContext.Schema,
-            "shipment_contacts (shipment_id, sender_email, recipient_email, recipient_phone)",
-            dataSet.Shipments.Where(WasConfirmed),
-            async (row, shipment, token) =>
-            {
-                await row.WriteAsync(shipment.Id, NpgsqlDbType.Uuid, token);
-                await row.WriteAsync(shipment.Sender.Email, NpgsqlDbType.Text, token);
-                await row.WriteAsync(shipment.Recipient.Email, NpgsqlDbType.Text, token);
-                await row.WriteAsync(shipment.Recipient.Phone, NpgsqlDbType.Text, token);
-            },
-            cancellationToken
-        );
     }
-
-    /// <summary>
-    /// Notifications keeps the contact details of every shipment it was told was confirmed: all but
-    /// the pending and the rejected ones.
-    /// </summary>
-    private static bool WasConfirmed(ShipmentRow shipment) =>
-        shipment.Status is not (ShipmentStatus.Pending or ShipmentStatus.Rejected);
 
     private static async Task WritePartyAsync(
         NpgsqlBinaryImporter row,
@@ -206,27 +156,5 @@ internal static class DataSetLoader
         await row.WriteAsync(party.Address.Country, NpgsqlDbType.Text, cancellationToken);
         await row.WriteAsync(party.Address.PostalCode, NpgsqlDbType.Text, cancellationToken);
         await row.WriteAsync(party.Address.Street, NpgsqlDbType.Text, cancellationToken);
-    }
-
-    private static async Task CopyAsync<T>(
-        NpgsqlConnection connection,
-        string schema,
-        string tableAndColumns,
-        IEnumerable<T> items,
-        Func<NpgsqlBinaryImporter, T, CancellationToken, Task> writeRow,
-        CancellationToken cancellationToken
-    )
-    {
-        await using var importer = await connection.BeginBinaryImportAsync(
-            $"COPY {schema}.{tableAndColumns} FROM STDIN (FORMAT BINARY)",
-            cancellationToken
-        );
-        foreach (var item in items)
-        {
-            await importer.StartRowAsync(cancellationToken);
-            await writeRow(importer, item, cancellationToken);
-        }
-
-        await importer.CompleteAsync(cancellationToken);
     }
 }

@@ -9,6 +9,7 @@ var postgres = builder
     .WithImageTag("19")
     .PublishWithHealthCheck("CMD", "pg_isready", "--username", "postgres");
 var database = postgres.AddDatabase("waybill");
+var notificationsDatabase = postgres.AddDatabase("notifications-database", "notifications");
 
 const int amqpPort = 5672;
 var rabbitmq = builder
@@ -34,10 +35,25 @@ var api = builder
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService();
 
+var notifications = builder
+    .AddDotnetProject("notifications", "../Modules/Notifications/Waybill.Notifications.Service")
+    .WithReference(notificationsDatabase, connectionName: "waybill")
+    .WaitFor(notificationsDatabase)
+    .WithReference(externalSystems)
+    .WaitFor(externalSystems)
+    .WithReference(rabbitmq)
+    .WaitFor(rabbitmq)
+    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
+    .PublishAsService();
+
+// The gateway waits for every consumer of events, not only for what it routes to: the broker drops an
+// event for which no queue exists yet, and a consumer creates its queue on its first start.
 builder
     .AddDotnetProject("gateway", "../Waybill.Gateway")
     .WithReference(api)
     .WaitFor(api)
+    .WithReference(notifications)
+    .WaitFor(notifications)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService()
     .PublishOnHostPort(5100)

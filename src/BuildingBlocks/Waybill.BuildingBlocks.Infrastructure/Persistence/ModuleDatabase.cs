@@ -4,8 +4,8 @@ using Microsoft.Extensions.Configuration;
 namespace Waybill.BuildingBlocks.Infrastructure.Persistence;
 
 /// <summary>
-/// The database settings every module shares. All modules use the same PostgreSQL database; each
-/// owns one schema.
+/// The database settings every module shares. The modules of one host use the same PostgreSQL database,
+/// the one its connection string <c>waybill</c> names; each owns one schema.
 /// </summary>
 public static class ModuleDatabase
 {

@@ -3,8 +3,6 @@ using Waybill.Billing.Infrastructure;
 using Waybill.BuildingBlocks.Hosting;
 using Waybill.Delivery.Api;
 using Waybill.Delivery.Infrastructure;
-using Waybill.Notifications.Api;
-using Waybill.Notifications.Infrastructure;
 using Waybill.Pricing.Api;
 using Waybill.Pricing.Infrastructure;
 using Waybill.Shipments.Api;
@@ -22,7 +20,6 @@ return await ServiceHost.RunAsync(
         services.AddShipmentsModule(configuration);
         services.AddPricingModule(configuration);
         services.AddTrackingModule(configuration);
-        services.AddNotificationsModule(configuration);
         services.AddBillingModule(configuration);
         services.AddDeliveryModule(configuration);
         services.AddOpenApi();
@@ -34,6 +31,5 @@ return await ServiceHost.RunAsync(
         app.MapPricingEndpoints();
         app.MapBillingEndpoints();
         app.MapDeliveryEndpoints();
-        app.MapNotificationEndpoints();
     }
 );

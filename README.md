@@ -8,7 +8,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 
 - **S0, the monolith:** complete, tagged `s0-final`.
 - **S1, the modular monolith:** complete, tagged `s1-final`. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. All six contexts (Pricing, Tracking, Notifications, Billing, Delivery and Shipments) are modules, each with its own schema; the API only wires them together. Booking is a saga: the request checks the pickup slot, obtains the quote and saves the shipment as pending, and the payment and the pickup are then reserved step by step through durable messages, with the payment voided if the slot is full. Architecture tests check what every project may reference and use, and every integration test fails if a module's SQL leaves its own schema.
-- **S2, the microservices:** in progress. Integration events go through RabbitMQ, with a queue per consuming context; all modules still run in one process.
+- **S2, the microservices:** in progress. Integration events go through RabbitMQ, with a queue per consuming context. Notifications is a service with its own database; the other modules still run in the monolith.
 
 ## Contents
 
@@ -16,10 +16,10 @@ Waybill is the reference application and experiment for the graduation thesis *I
 |---|---|
 | [`docs/preregistration.md`](docs/preregistration.md) | Research questions, hypotheses, thresholds and procedures, fixed before any code was written |
 | [`docs/deviations.md`](docs/deviations.md) | Log of changes to the protocol after preregistration |
-| [`src/`](src) | The application: the shared kernel, the building blocks every module uses, the modules (`src/Modules`), the API that hosts them, the gateway and the Aspire host |
+| [`src/`](src) | The application: the shared kernel, the building blocks every module uses, the modules (`src/Modules`), each with its service once it is extracted, the API that hosts the others, the gateway and the Aspire host |
 | [`tests/`](tests) | Unit, integration, API and architecture tests, and the acceptance suite shared by every stage |
 | [`tools/`](tools) | The simulated external providers and the seed data generator |
-| [`deploy/compose/`](deploy/compose) | The Docker Compose deployment used for measurement |
+| [`deploy/`](deploy) | The Docker Compose deployment used for measurement, and the script that cuts over to a version with one more service |
 | [`experiments/`](experiments) | The measurements: so far the regression replay of the migration steps |
 
 ## Development
@@ -29,8 +29,8 @@ Requires the .NET SDK pinned in `global.json`, the Aspire CLI and Docker.
 - **Run the system:** `aspire run`, from the repository root.
 - **Test:** `dotnet test --solution Waybill.slnx`. The acceptance suite starts the whole system under Aspire.
 - **Check formatting:** `dotnet csharpier check .`
-- **Add a migration** to a module's schema: `dotnet ef migrations add <Name> --project <the module's Infrastructure project> --output-dir Persistence/Migrations`. The API migrates the schemas on start, Shipments' first: it keeps the monolith's migrations, and the other modules' first migrations take their tables over from the monolith's schema.
-- **Regenerate the message handler code** after adding, removing or changing a message handler or the messaging configuration: `dotnet run --project src/Waybill.Api -- codegen write`. Every environment runs this pre-generated code (`src/Waybill.Api/Internal/Generated`), and the API refuses to start if it is missing. The command needs two connection strings but neither a running database nor a broker, for example `ConnectionStrings__waybill="Host=localhost;Database=codegen;Username=codegen;Password=codegen"` and `ConnectionStrings__rabbitmq="amqp://localhost"`.
+- **Add a migration** to a module's schema: `dotnet ef migrations add <Name> --project <the module's Infrastructure project> --output-dir Persistence/Migrations`. Each host migrates the schemas of its modules on start, in the monolith Shipments' first: it keeps the monolith's migrations, and the other modules' first migrations take their tables over from the monolith's schema.
+- **Regenerate the message handler code** after adding, removing or changing a message handler or the messaging configuration: `dotnet run --project <the host> -- codegen write`, for `src/Waybill.Api` and for each service (`src/Modules/<Module>/Waybill.<Module>.Service`). Every environment runs this pre-generated code (`Internal/Generated` in the host), and a host refuses to start if it is missing. The command needs two connection strings but neither a running database nor a broker, for example `ConnectionStrings__waybill="Host=localhost;Database=codegen;Username=codegen;Password=codegen"` and `ConnectionStrings__rabbitmq="amqp://localhost"`.
 
 ## Running a stage
 

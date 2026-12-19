@@ -5,15 +5,13 @@ using Architecture = ArchUnitNET.Domain.Architecture;
 namespace Waybill.ArchitectureTests;
 
 /// <summary>
-/// The application's assemblies, grouped the way the rules speak of them: the host, the shared ones
+/// The application's assemblies, grouped the way the rules speak of them: the hosts, the shared ones
 /// and each module. They are found through the project references, so a new module is covered as soon
-/// as the host uses it.
+/// as a host uses it.
 /// </summary>
 internal static class WaybillArchitecture
 {
     private const string DomainSuffix = ".Domain";
-
-    public static Assembly Host { get; } = Assembly.Load("Waybill.Api");
 
     public static Assembly Kernel { get; } = Assembly.Load("Waybill.SharedKernel");
 
@@ -35,10 +33,14 @@ internal static class WaybillArchitecture
             .Select(project => LoadModule(project[..^DomainSuffix.Length])),
     ];
 
+    /// <summary>What is left of the monolith, and the services extracted from it.</summary>
+    public static Assembly[] Hosts { get; } =
+    [Assembly.Load("Waybill.Api"), .. Modules.Select(module => module.Service).OfType<Assembly>()];
+
     public static Architecture Architecture { get; } =
         new ArchLoader()
             .LoadAssemblies([
-                Host,
+                .. Hosts,
                 Kernel,
                 .. BuildingBlockAssemblies,
                 .. Modules.SelectMany(module => module.Assemblies),
@@ -49,14 +51,17 @@ internal static class WaybillArchitecture
 
     private static Module LoadModule(string prefix)
     {
-        var contracts = $"{prefix}.Contracts";
         return new(
             prefix.Split('.')[^1],
-            ProjectGraph.References.ContainsKey(contracts) ? Assembly.Load(contracts) : null,
+            LoadIfAny($"{prefix}.Contracts"),
             Assembly.Load($"{prefix}.Domain"),
             Assembly.Load($"{prefix}.Application"),
             Assembly.Load($"{prefix}.Infrastructure"),
-            Assembly.Load($"{prefix}.Api")
+            Assembly.Load($"{prefix}.Api"),
+            LoadIfAny($"{prefix}.Service")
         );
     }
+
+    private static Assembly? LoadIfAny(string project) =>
+        ProjectGraph.References.ContainsKey(project) ? Assembly.Load(project) : null;
 }

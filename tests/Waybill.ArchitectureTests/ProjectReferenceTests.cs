@@ -34,10 +34,16 @@ public sealed class ProjectReferenceTests
             [_, "Api"] =>
             [
                 $"{BuildingBlocks}.Hosting",
-                .. OfEveryModule("Api"),
-                .. OfEveryModule("Infrastructure"),
+                .. OfEveryModuleInTheMonolith("Api"),
+                .. OfEveryModuleInTheMonolith("Infrastructure"),
             ],
             [_, _, "Contracts"] => [Kernel],
+            [_, var module, "Service"] =>
+            [
+                $"{BuildingBlocks}.Hosting",
+                $"Waybill.{module}.Api",
+                $"Waybill.{module}.Infrastructure",
+            ],
             [_, var module, "Domain"] => [Kernel, $"Waybill.{module}.Contracts"],
             [_, var module, "Application"] =>
             [
@@ -55,4 +61,10 @@ public sealed class ProjectReferenceTests
 
     private static IEnumerable<string> OfEveryModule(string layer) =>
         WaybillArchitecture.Modules.Select(module => $"Waybill.{module.Name}.{layer}");
+
+    /// <summary>A module that has become a service is no longer part of the monolith.</summary>
+    private static IEnumerable<string> OfEveryModuleInTheMonolith(string layer) =>
+        WaybillArchitecture
+            .Modules.Where(module => module.Service is null)
+            .Select(module => $"Waybill.{module.Name}.{layer}");
 }

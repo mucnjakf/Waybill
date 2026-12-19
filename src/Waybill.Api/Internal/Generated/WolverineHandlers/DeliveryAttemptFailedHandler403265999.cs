@@ -4,13 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Internal.Generated.WolverineHandlers
 {
-    // START: DeliveryAttemptFailed403265999_TrackingTimelineUpdaterHandler1167332658
+    // START: DeliveryAttemptFailedHandler403265999
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
-    public sealed class DeliveryAttemptFailed403265999_TrackingTimelineUpdaterHandler1167332658 : Wolverine.Runtime.Handlers.MessageHandler
+    public sealed class DeliveryAttemptFailedHandler403265999 : Wolverine.Runtime.Handlers.MessageHandler
     {
         private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _serviceScopeFactory;
 
-        public DeliveryAttemptFailed403265999_TrackingTimelineUpdaterHandler1167332658(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
+        public DeliveryAttemptFailedHandler403265999(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
         {
             _serviceScopeFactory = serviceScopeFactory;
         }
@@ -36,7 +36,7 @@ namespace Internal.Generated.WolverineHandlers
         }
     }
 
-    // END: DeliveryAttemptFailed403265999_TrackingTimelineUpdaterHandler1167332658
+    // END: DeliveryAttemptFailedHandler403265999
     
     
 }

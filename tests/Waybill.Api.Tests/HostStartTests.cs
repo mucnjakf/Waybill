@@ -4,7 +4,6 @@ using Waybill.Api.Tests.Support;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Delivery.Infrastructure.Persistence;
-using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.Shipments.Infrastructure.Persistence;
 using Waybill.Tracking.Infrastructure.Persistence;
@@ -37,7 +36,6 @@ public sealed class HostStartTests(ApiFactory api)
                 typeof(DatabaseMigrator<ShipmentsDbContext>),
                 typeof(DatabaseMigrator<PricingDbContext>),
                 typeof(DatabaseMigrator<TrackingDbContext>),
-                typeof(DatabaseMigrator<NotificationsDbContext>),
                 typeof(DatabaseMigrator<BillingDbContext>),
                 typeof(DatabaseMigrator<DeliveryDbContext>),
             ]);

@@ -5,6 +5,7 @@ using JasperFx.CodeGeneration.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Waybill.BuildingBlocks.Application;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.SharedKernel;
 using Wolverine;
@@ -110,6 +111,11 @@ internal static class MessagingServices
         // Each module adds its own handlers and event consumers.
         options.Discovery.DisableConventionalDiscovery();
 
+        // Not retried in place: the event would hold up the one it waits for, which is in the same queue.
+        options
+            .OnException<EarlyEventException>()
+            .ScheduleRetry(CommandRetryPolicy.Delays)
+            .Then.MoveToErrorQueue();
         options
             .OnException<DbUpdateConcurrencyException>()
             .RetryWithCooldown(ConcurrencyRetryCooldowns)

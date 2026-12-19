@@ -22,7 +22,7 @@ internal sealed class CommandRetryPolicy(Type handler) : IHandlerPolicy
     ];
 
     /// <summary>The message is put back in the database until it is due, so others go ahead.</summary>
-    private static readonly TimeSpan[] Delays =
+    internal static readonly TimeSpan[] Delays =
     [
         TimeSpan.FromSeconds(5),
         TimeSpan.FromSeconds(30),

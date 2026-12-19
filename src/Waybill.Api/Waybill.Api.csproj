@@ -7,8 +7,6 @@
     <ProjectReference Include="..\Modules\Billing\Waybill.Billing.Infrastructure\Waybill.Billing.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Delivery\Waybill.Delivery.Api\Waybill.Delivery.Api.csproj" />
     <ProjectReference Include="..\Modules\Delivery\Waybill.Delivery.Infrastructure\Waybill.Delivery.Infrastructure.csproj" />
-    <ProjectReference Include="..\Modules\Notifications\Waybill.Notifications.Api\Waybill.Notifications.Api.csproj" />
-    <ProjectReference Include="..\Modules\Notifications\Waybill.Notifications.Infrastructure\Waybill.Notifications.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Shipments\Waybill.Shipments.Api\Waybill.Shipments.Api.csproj" />
     <ProjectReference Include="..\Modules\Shipments\Waybill.Shipments.Infrastructure\Waybill.Shipments.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Tracking\Waybill.Tracking.Api\Waybill.Tracking.Api.csproj" />

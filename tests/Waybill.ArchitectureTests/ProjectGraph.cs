@@ -11,7 +11,7 @@ internal static class ProjectGraph
 {
     private const string Prefix = "Waybill.";
 
-    /// <summary>Every project the API host is built from, itself included, by name.</summary>
+    /// <summary>Every project the hosts are built from, the hosts included, by name.</summary>
     public static IReadOnlyDictionary<string, string[]> References { get; } = Load();
 
     private static Dictionary<string, string[]> Load()

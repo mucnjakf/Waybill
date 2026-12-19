@@ -107,16 +107,16 @@ public sealed class NotificationSender(
     }
 
     /// <summary>
-    /// Every milestone after the confirmation finds the contacts kept from it; events of one shipment
-    /// arrive in order, so a missing entry is a fault, not a race.
+    /// Every milestone after the confirmation finds the contacts kept from it. If there are none, the
+    /// confirmation is still on its way: it comes from Shipments, most of the milestones from Delivery.
     /// </summary>
     private async Task<ShipmentContacts> ContactsOfAsync(
         ShipmentId shipmentId,
         CancellationToken cancellationToken
     ) =>
         await shipmentContacts.FindAsync(shipmentId, cancellationToken)
-        ?? throw new InvalidOperationException(
-            $"Notification for shipment {shipmentId}, whose confirmation was never received."
+        ?? throw new EarlyEventException(
+            $"The confirmation of shipment {shipmentId} has not been received yet."
         );
 
     private async Task SendAsync(

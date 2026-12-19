@@ -1,6 +1,6 @@
 using Waybill.Notifications.Application;
 
-namespace Waybill.Api.Tests.Support;
+namespace Waybill.Services.Tests.Notifications;
 
 internal sealed class FakeNotificationProvider : INotificationProvider
 {

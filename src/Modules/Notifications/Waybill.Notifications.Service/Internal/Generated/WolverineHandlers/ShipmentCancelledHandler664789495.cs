@@ -5,14 +5,14 @@ using System;
 
 namespace Internal.Generated.WolverineHandlers
 {
-    // START: ShipmentConfirmed31620637_NotificationSenderHandler181299898
+    // START: ShipmentCancelledHandler664789495
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
-    public sealed class ShipmentConfirmed31620637_NotificationSenderHandler181299898 : Wolverine.Runtime.Handlers.MessageHandler
+    public sealed class ShipmentCancelledHandler664789495 : Wolverine.Runtime.Handlers.MessageHandler
     {
         private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _serviceScopeFactory;
         private readonly System.TimeProvider _timeProvider;
 
-        public ShipmentConfirmed31620637_NotificationSenderHandler181299898(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory, System.TimeProvider timeProvider)
+        public ShipmentCancelledHandler664789495(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory, System.TimeProvider timeProvider)
         {
             _serviceScopeFactory = serviceScopeFactory;
             _timeProvider = timeProvider;
@@ -43,18 +43,18 @@ namespace Internal.Generated.WolverineHandlers
             */
             var shipmentContactsRepository = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Notifications.Application.IShipmentContactsRepository>(serviceScope.ServiceProvider);
             // The actual message body
-            var shipmentConfirmed = (Waybill.Shipments.Contracts.ShipmentConfirmed)context.Envelope.Message;
+            var shipmentCancelled = (Waybill.Shipments.Contracts.ShipmentCancelled)context.Envelope.Message;
 
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("message.handler", "Waybill.Notifications.Application.NotificationSender");
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("handler.type", "Waybill.Notifications.Application.NotificationSender");
             var notificationSender = new Waybill.Notifications.Application.NotificationSender(shipmentContactsRepository, notificationRepository, notificationProvider, notificationsUnitOfWork, _timeProvider);
             
             // The actual message execution
-            await notificationSender.HandleAsync(shipmentConfirmed, cancellation).ConfigureAwait(false);
+            await notificationSender.HandleAsync(shipmentCancelled, cancellation).ConfigureAwait(false);
         }
     }
 
-    // END: ShipmentConfirmed31620637_NotificationSenderHandler181299898
+    // END: ShipmentCancelledHandler664789495
     
     
 }

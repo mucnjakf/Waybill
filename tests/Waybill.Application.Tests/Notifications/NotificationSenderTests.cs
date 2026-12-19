@@ -1,4 +1,5 @@
 using Waybill.Application.Tests.Support;
+using Waybill.BuildingBlocks.Application;
 using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.Delivery.Contracts;
 using Waybill.Notifications.Domain;
@@ -97,7 +98,7 @@ public sealed class NotificationSenderTests
     }
 
     [Fact]
-    public async Task A_milestone_of_a_shipment_never_confirmed_is_refused_and_nothing_is_sent()
+    public async Task A_milestone_before_the_confirmation_is_too_early_and_nothing_is_sent()
     {
         var act = () =>
             _scenario
@@ -107,7 +108,7 @@ public sealed class NotificationSenderTests
                     CancellationToken.None
                 );
 
-        await act.Should().ThrowAsync<InvalidOperationException>();
+        await act.Should().ThrowAsync<EarlyEventException>();
         _scenario.NotificationProvider.Sent.Should().BeEmpty();
         _scenario.Notifications.All.Should().BeEmpty();
     }

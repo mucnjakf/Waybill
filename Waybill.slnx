@@ -32,6 +32,7 @@
     <Project Path="src/Modules/Notifications/Waybill.Notifications.Application/Waybill.Notifications.Application.csproj" />
     <Project Path="src/Modules/Notifications/Waybill.Notifications.Domain/Waybill.Notifications.Domain.csproj" />
     <Project Path="src/Modules/Notifications/Waybill.Notifications.Infrastructure/Waybill.Notifications.Infrastructure.csproj" />
+    <Project Path="src/Modules/Notifications/Waybill.Notifications.Service/Waybill.Notifications.Service.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Pricing/">
     <Project Path="src/Modules/Pricing/Waybill.Pricing.Api/Waybill.Pricing.Api.csproj" />
@@ -62,6 +63,7 @@
     <Project Path="tests/Waybill.Domain.Tests/Waybill.Domain.Tests.csproj" />
     <Project Path="tests/Waybill.ExternalSystems.Tests/Waybill.ExternalSystems.Tests.csproj" />
     <Project Path="tests/Waybill.Infrastructure.Tests/Waybill.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Waybill.Services.Tests/Waybill.Services.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Waybill.DataGenerator/Waybill.DataGenerator.csproj" />

@@ -5,14 +5,14 @@ using System;
 
 namespace Internal.Generated.WolverineHandlers
 {
-    // START: DeliveryAttemptFailed403265999_NotificationSenderHandler181299898
+    // START: ParcelDeliveredHandler1750788242
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
-    public sealed class DeliveryAttemptFailed403265999_NotificationSenderHandler181299898 : Wolverine.Runtime.Handlers.MessageHandler
+    public sealed class ParcelDeliveredHandler1750788242 : Wolverine.Runtime.Handlers.MessageHandler
     {
         private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _serviceScopeFactory;
         private readonly System.TimeProvider _timeProvider;
 
-        public DeliveryAttemptFailed403265999_NotificationSenderHandler181299898(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory, System.TimeProvider timeProvider)
+        public ParcelDeliveredHandler1750788242(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory, System.TimeProvider timeProvider)
         {
             _serviceScopeFactory = serviceScopeFactory;
             _timeProvider = timeProvider;
@@ -43,18 +43,18 @@ namespace Internal.Generated.WolverineHandlers
             */
             var shipmentContactsRepository = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Notifications.Application.IShipmentContactsRepository>(serviceScope.ServiceProvider);
             // The actual message body
-            var deliveryAttemptFailed = (Waybill.Delivery.Contracts.DeliveryAttemptFailed)context.Envelope.Message;
+            var parcelDelivered = (Waybill.Delivery.Contracts.ParcelDelivered)context.Envelope.Message;
 
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("message.handler", "Waybill.Notifications.Application.NotificationSender");
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("handler.type", "Waybill.Notifications.Application.NotificationSender");
             var notificationSender = new Waybill.Notifications.Application.NotificationSender(shipmentContactsRepository, notificationRepository, notificationProvider, notificationsUnitOfWork, _timeProvider);
             
             // The actual message execution
-            await notificationSender.HandleAsync(deliveryAttemptFailed, cancellation).ConfigureAwait(false);
+            await notificationSender.HandleAsync(parcelDelivered, cancellation).ConfigureAwait(false);
         }
     }
 
-    // END: DeliveryAttemptFailed403265999_NotificationSenderHandler181299898
+    // END: ParcelDeliveredHandler1750788242
     
     
 }
