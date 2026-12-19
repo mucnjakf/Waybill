@@ -9,8 +9,6 @@
     <ProjectReference Include="..\Modules\Delivery\Waybill.Delivery.Infrastructure\Waybill.Delivery.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Shipments\Waybill.Shipments.Api\Waybill.Shipments.Api.csproj" />
     <ProjectReference Include="..\Modules\Shipments\Waybill.Shipments.Infrastructure\Waybill.Shipments.Infrastructure.csproj" />
-    <ProjectReference Include="..\Modules\Tracking\Waybill.Tracking.Api\Waybill.Tracking.Api.csproj" />
-    <ProjectReference Include="..\Modules\Tracking\Waybill.Tracking.Infrastructure\Waybill.Tracking.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

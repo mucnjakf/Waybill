@@ -28,6 +28,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         var dataSet = TestDataSets.Generate(shipments: 400);
         var connectionString = postgres.NewDatabase();
         var notificationsConnectionString = postgres.NewDatabase();
+        var trackingConnectionString = postgres.NewDatabase();
 
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
         await SeedNotificationsDatabase.SeedAsync(
@@ -35,6 +36,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             dataSet,
             Cancellation
         );
+        await SeedTrackingDatabase.SeedAsync(trackingConnectionString, dataSet, Cancellation);
 
         await using var shipments = OpenShipments(connectionString);
         (await shipments.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
@@ -48,7 +50,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         (await billing.Payments.ToListAsync(Cancellation)).Should().HaveCount(400);
         await using var pricing = OpenPricing(connectionString);
         (await pricing.Tariffs.CountAsync(Cancellation)).Should().Be(60);
-        await using var tracking = OpenTracking(connectionString);
+        await using var tracking = OpenTracking(trackingConnectionString);
         (await tracking.TrackingEvents.ToListAsync(Cancellation))
             .Should()
             .HaveSameCount(dataSet.TrackingEvents);
@@ -117,6 +119,10 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
     [Fact]
     public Task A_notifications_database_that_already_holds_data_is_refused() =>
         ShouldRefuseASecondSeedAsync(SeedNotificationsDatabase.SeedAsync);
+
+    [Fact]
+    public Task A_tracking_database_that_already_holds_data_is_refused() =>
+        ShouldRefuseASecondSeedAsync(SeedTrackingDatabase.SeedAsync);
 
     private async Task ShouldRefuseASecondSeedAsync(
         Func<string, DataSet, CancellationToken, Task> seedAsync

@@ -6,15 +6,15 @@ using System;
 
 namespace Internal.Generated.WolverineHandlers
 {
-    // START: ShipmentCancelled664789495_PaymentSettlementHandler1195865202
+    // START: PaymentSettlementHandler1195865202
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
-    public sealed class ShipmentCancelled664789495_PaymentSettlementHandler1195865202 : Wolverine.Runtime.Handlers.MessageHandler
+    public sealed class PaymentSettlementHandler1195865202 : Wolverine.Runtime.Handlers.MessageHandler
     {
         private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _serviceScopeFactory;
         private readonly Microsoft.Extensions.Logging.ILogger<Waybill.Billing.Application.PaymentSettlement> _loggerOfPaymentSettlement;
         private readonly System.TimeProvider _timeProvider;
 
-        public ShipmentCancelled664789495_PaymentSettlementHandler1195865202(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory, Microsoft.Extensions.Logging.ILogger<Waybill.Billing.Application.PaymentSettlement> loggerOfPaymentSettlement, System.TimeProvider timeProvider)
+        public PaymentSettlementHandler1195865202(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory, Microsoft.Extensions.Logging.ILogger<Waybill.Billing.Application.PaymentSettlement> loggerOfPaymentSettlement, System.TimeProvider timeProvider)
         {
             _serviceScopeFactory = serviceScopeFactory;
             _loggerOfPaymentSettlement = loggerOfPaymentSettlement;
@@ -50,18 +50,18 @@ namespace Internal.Generated.WolverineHandlers
             */
             var paymentRepository = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Billing.Application.IPaymentRepository>(serviceScope.ServiceProvider);
             // The actual message body
-            var shipmentCancelled = (Waybill.Shipments.Contracts.ShipmentCancelled)context.Envelope.Message;
+            var parcelPickedUp = (Waybill.Delivery.Contracts.ParcelPickedUp)context.Envelope.Message;
 
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("message.handler", "Waybill.Billing.Application.PaymentSettlement");
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("handler.type", "Waybill.Billing.Application.PaymentSettlement");
             var paymentSettlement = new Waybill.Billing.Application.PaymentSettlement(paymentRepository, paymentProvider, paymentAuthorizer, billingUnitOfWork, _timeProvider, _loggerOfPaymentSettlement);
             
             // The actual message execution
-            await paymentSettlement.HandleAsync(shipmentCancelled, cancellation).ConfigureAwait(false);
+            await paymentSettlement.HandleAsync(parcelPickedUp, cancellation).ConfigureAwait(false);
         }
     }
 
-    // END: ShipmentCancelled664789495_PaymentSettlementHandler1195865202
+    // END: PaymentSettlementHandler1195865202
     
     
 }

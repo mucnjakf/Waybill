@@ -6,6 +6,10 @@
       Aliases="notifications"
     />
     <ProjectReference
+      Include="..\..\src\Modules\Tracking\Waybill.Tracking.Service\Waybill.Tracking.Service.csproj"
+      Aliases="tracking"
+    />
+    <ProjectReference
       Include="..\..\src\Waybill.Gateway\Waybill.Gateway.csproj"
       Aliases="gateway"
     />

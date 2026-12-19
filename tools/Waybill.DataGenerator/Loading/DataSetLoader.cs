@@ -5,7 +5,6 @@ using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
 using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Shipments.Infrastructure.Persistence;
-using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
 
@@ -123,21 +122,6 @@ internal static class DataSetLoader
                     NpgsqlDbType.Jsonb,
                     token
                 );
-            },
-            cancellationToken
-        );
-        await connection.CopyAsync(
-            TrackingDbContext.Schema,
-            "tracking_events (id, tracking_number, shipment_id, type, description, occurred_at)",
-            dataSet.TrackingEvents,
-            async (row, trackingEvent, token) =>
-            {
-                await row.WriteAsync(trackingEvent.Id, NpgsqlDbType.Uuid, token);
-                await row.WriteAsync(trackingEvent.TrackingNumber, NpgsqlDbType.Text, token);
-                await row.WriteAsync(trackingEvent.ShipmentId, NpgsqlDbType.Uuid, token);
-                await row.WriteAsync(trackingEvent.Type.ToString(), NpgsqlDbType.Text, token);
-                await row.WriteAsync(trackingEvent.Description, NpgsqlDbType.Text, token);
-                await row.WriteAsync(trackingEvent.OccurredAt, NpgsqlDbType.TimestampTz, token);
             },
             cancellationToken
         );

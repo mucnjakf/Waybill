@@ -8,8 +8,8 @@ using Waybill.Shipments.Domain;
 namespace Waybill.DataGenerator.Loading;
 
 /// <summary>
-/// Creates the seed state of the Notifications service's database: its schema, migrated the way the
-/// service does it, and its part of the data set in one transaction, then fresh planner statistics.
+/// The Notifications service's part of the data set: every notification, and the contact details of
+/// the confirmed shipments.
 /// </summary>
 internal static class SeedNotificationsDatabase
 {
@@ -26,24 +26,12 @@ internal static class SeedNotificationsDatabase
                 .Configure(new DbContextOptionsBuilder<NotificationsDbContext>(), connectionString)
                 .Options
         );
-        await notifications.Database.MigrateAsync(cancellationToken);
-        if (await notifications.Notifications.AnyAsync(cancellationToken))
-        {
-            throw new InvalidOperationException(
-                "The notifications database already holds data. Seed a newly created database."
-            );
-        }
-
-        await using (
-            var transaction = await notifications.Database.BeginTransactionAsync(cancellationToken)
-        )
-        {
-            var connection = (NpgsqlConnection)notifications.Database.GetDbConnection();
-            await LoadAsync(connection, dataSet, cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-        }
-
-        await notifications.Database.ExecuteSqlRawAsync("VACUUM (ANALYZE)", cancellationToken);
+        await ServiceDatabase.SeedAsync(
+            notifications,
+            notifications.Notifications,
+            connection => LoadAsync(connection, dataSet, cancellationToken),
+            cancellationToken
+        );
     }
 
     private static async Task LoadAsync(

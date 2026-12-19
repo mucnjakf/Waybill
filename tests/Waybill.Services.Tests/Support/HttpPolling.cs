@@ -1,3 +1,4 @@
+using System.Net;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -21,7 +22,7 @@ internal static class HttpPolling
 
     extension(HttpClient http)
     {
-        /// <summary>Reads a resource until it satisfies the condition.</summary>
+        /// <summary>Reads a resource until it exists and satisfies the condition.</summary>
         public async Task<T> EventuallyAsync<T>(
             string path,
             Func<T, bool> condition,
@@ -31,8 +32,14 @@ internal static class HttpPolling
             var started = TimeProvider.System.GetTimestamp();
             while (true)
             {
-                var current = (await http.GetFromJsonAsync<T>(path, Json, Cancellation))!;
-                if (condition(current))
+                using var response = await http.GetAsync(path, Cancellation);
+                var current =
+                    response.StatusCode == HttpStatusCode.NotFound
+                        ? default
+                        : await response
+                            .EnsureSuccessStatusCode()
+                            .Content.ReadFromJsonAsync<T>(Json, Cancellation);
+                if (current is not null && condition(current))
                 {
                     return current;
                 }

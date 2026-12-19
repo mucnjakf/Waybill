@@ -4,8 +4,6 @@ using Waybill.Delivery.Api;
 using Waybill.Delivery.Domain;
 using Waybill.Shipments.Api;
 using Waybill.Shipments.Domain;
-using Waybill.Tracking.Api;
-using Waybill.Tracking.Domain;
 
 namespace Waybill.Api.Tests;
 
@@ -53,20 +51,6 @@ public sealed class DeliveryApiTests(ApiFactory factory)
         await _client.EventuallyAsync<ShipmentResponse>($"/api/shipments/{shipment.Id}", s =>
             s.Status == ShipmentStatus.Delivered
         );
-        (
-            await _client.EventuallyAsync<TrackingTimelineResponse>(
-                $"/api/tracking/{shipment.TrackingNumber}",
-                timeline => timeline.Events.Count == 4
-            )
-        )
-            .Events.Select(e => e.Type)
-            .Should()
-            .Equal(
-                TrackingEventType.Booked,
-                TrackingEventType.PickedUp,
-                TrackingEventType.DeliveryAttemptFailed,
-                TrackingEventType.Delivered
-            );
     }
 
     [Fact]
@@ -111,13 +95,5 @@ public sealed class DeliveryApiTests(ApiFactory factory)
 
         invalid.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         unknown.StatusCode.Should().Be(HttpStatusCode.NotFound);
-    }
-
-    [Fact]
-    public async Task An_unknown_tracking_number_is_404()
-    {
-        using var response = await _client.GetAsync("/api/tracking/WB000000000000");
-
-        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }

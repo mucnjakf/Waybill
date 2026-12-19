@@ -8,7 +8,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 
 - **S0, the monolith:** complete, tagged `s0-final`.
 - **S1, the modular monolith:** complete, tagged `s1-final`. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. All six contexts (Pricing, Tracking, Notifications, Billing, Delivery and Shipments) are modules, each with its own schema; the API only wires them together. Booking is a saga: the request checks the pickup slot, obtains the quote and saves the shipment as pending, and the payment and the pickup are then reserved step by step through durable messages, with the payment voided if the slot is full. Architecture tests check what every project may reference and use, and every integration test fails if a module's SQL leaves its own schema.
-- **S2, the microservices:** in progress. Integration events go through RabbitMQ, with a queue per consuming context. Notifications is a service with its own database; the other modules still run in the monolith.
+- **S2, the microservices:** in progress. Integration events go through RabbitMQ, with a queue per consuming context. Notifications and Tracking are services, each with its own database; the other modules still run in the monolith.
 
 ## Contents
 

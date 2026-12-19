@@ -4,13 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Internal.Generated.WolverineHandlers
 {
-    // START: ParcelPickedUp1750181487_ShipmentProgressHandler1593357108
+    // START: ParcelDeliveredHandler1750788242
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
-    public sealed class ParcelPickedUp1750181487_ShipmentProgressHandler1593357108 : Wolverine.Runtime.Handlers.MessageHandler
+    public sealed class ParcelDeliveredHandler1750788242 : Wolverine.Runtime.Handlers.MessageHandler
     {
         private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _serviceScopeFactory;
 
-        public ParcelPickedUp1750181487_ShipmentProgressHandler1593357108(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
+        public ParcelDeliveredHandler1750788242(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
         {
             _serviceScopeFactory = serviceScopeFactory;
         }
@@ -30,18 +30,18 @@ namespace Internal.Generated.WolverineHandlers
             */
             var shipmentRepository = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Shipments.Application.IShipmentRepository>(serviceScope.ServiceProvider);
             // The actual message body
-            var parcelPickedUp = (Waybill.Delivery.Contracts.ParcelPickedUp)context.Envelope.Message;
+            var parcelDelivered = (Waybill.Delivery.Contracts.ParcelDelivered)context.Envelope.Message;
 
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("message.handler", "Waybill.Shipments.Application.ShipmentProgress");
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("handler.type", "Waybill.Shipments.Application.ShipmentProgress");
             var shipmentProgress = new Waybill.Shipments.Application.ShipmentProgress(shipmentRepository, shipmentsUnitOfWork);
             
             // The actual message execution
-            await shipmentProgress.HandleAsync(parcelPickedUp, cancellation).ConfigureAwait(false);
+            await shipmentProgress.HandleAsync(parcelDelivered, cancellation).ConfigureAwait(false);
         }
     }
 
-    // END: ParcelPickedUp1750181487_ShipmentProgressHandler1593357108
+    // END: ParcelDeliveredHandler1750788242
     
     
 }

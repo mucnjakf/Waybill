@@ -8,7 +8,7 @@ Against newly created, empty databases, before the application starts on them:
 
 ```sh
 SERVER="Host=localhost;Port=5432;Username=postgres;Password=..."
-dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:waybill="$SERVER;Database=waybill" --ConnectionStrings:notifications="$SERVER;Database=notifications"
+dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:waybill="$SERVER;Database=waybill" --ConnectionStrings:notifications="$SERVER;Database=notifications" --ConnectionStrings:tracking="$SERVER;Database=tracking"
 ```
 
 It creates the databases that do not exist, applies the migrations, loads each database in one transaction with PostgreSQL's binary `COPY`, and finishes with `VACUUM (ANALYZE)`. On the laptop this takes about 20 s. It refuses a database that already holds data: once the application has started on a database, its pickup slots have random identifiers.

@@ -64,14 +64,6 @@ public sealed class ValidationApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task A_malformed_tracking_number_is_400()
-    {
-        using var response = await _client.GetAsync("/api/tracking/XX123");
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-    }
-
-    [Fact]
     public async Task A_malformed_postal_code_for_pickup_slots_is_400()
     {
         using var response = await _client.GetAsync(

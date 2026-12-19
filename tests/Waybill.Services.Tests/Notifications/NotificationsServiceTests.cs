@@ -10,7 +10,6 @@ using Waybill.Notifications.Infrastructure.Persistence;
 using Waybill.Services.Tests.Support;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Contracts;
-using Wolverine;
 
 namespace Waybill.Services.Tests.Notifications;
 
@@ -42,15 +41,17 @@ public sealed class NotificationsServiceTests(NotificationsServiceFactory servic
     [Fact]
     public async Task Every_milestone_of_a_shipment_is_notified()
     {
-        await PublishAsync(Confirmed);
+        await service.PublishAsync(Confirmed);
         await NotifiedAsync(1);
-        await PublishAsync(PickedUp);
+        await service.PublishAsync(PickedUp);
         await NotifiedAsync(2);
-        await PublishAsync(
+        await service.PublishAsync(
             new DeliveryAttemptFailed(_shipmentId, _trackingNumber, 1, "Nobody at home", Now)
         );
         await NotifiedAsync(3);
-        await PublishAsync(new ParcelDelivered(_shipmentId, _trackingNumber, "Ivo Ivić", Now));
+        await service.PublishAsync(
+            new ParcelDelivered(_shipmentId, _trackingNumber, "Ivo Ivić", Now)
+        );
 
         var notifications = await NotifiedAsync(4);
 
@@ -73,10 +74,10 @@ public sealed class NotificationsServiceTests(NotificationsServiceFactory servic
     [Fact]
     public async Task An_event_that_arrives_before_the_confirmation_is_notified_after_it()
     {
-        await PublishAsync(PickedUp);
+        await service.PublishAsync(PickedUp);
         await WaitingForAnotherAttemptAsync();
 
-        await PublishAsync(Confirmed);
+        await service.PublishAsync(Confirmed);
 
         (await NotifiedAsync(2))
             .Select(n => n.Template)
@@ -101,12 +102,12 @@ public sealed class NotificationsServiceTests(NotificationsServiceFactory servic
             typeof(ShipmentConfirmed).FullName!,
             cancellationToken: Cancellation
         );
-        await PublishAsync(Confirmed);
+        await service.PublishAsync(Confirmed);
         await NotifiedAsync(1);
 
         await DeliverAgainAsync(channel, copies);
         // The events of one shipment are handled in order: after the pickup, the copy has been handled.
-        await PublishAsync(PickedUp);
+        await service.PublishAsync(PickedUp);
 
         (await NotifiedAsync(2))
             .Select(n => n.Template)
@@ -128,14 +129,6 @@ public sealed class NotificationsServiceTests(NotificationsServiceFactory servic
             .Select(operation => operation.Value.GetProperty("operationId").GetString())
             .Should()
             .Equal("ListNotifications");
-    }
-
-    private async Task PublishAsync(IIntegrationEvent integrationEvent)
-    {
-        await using var scope = service.Services.CreateAsyncScope();
-        await scope
-            .ServiceProvider.GetRequiredService<IMessageBus>()
-            .PublishAsync(integrationEvent);
     }
 
     /// <summary>Puts this shipment's message, unchanged, into the service's queue once more.</summary>

@@ -7,7 +7,6 @@ using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Pricing.Domain;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.Shipments.Infrastructure.Persistence;
-using Waybill.Tracking.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
 
@@ -36,16 +35,6 @@ internal static class SeedDatabase
         );
         await shipments.Database.MigrateAsync(cancellationToken);
         await pricing.Database.MigrateAsync(cancellationToken);
-        await using (
-            var tracking = new TrackingDbContext(
-                TrackingDatabase
-                    .Configure(new DbContextOptionsBuilder<TrackingDbContext>(), connectionString)
-                    .Options
-            )
-        )
-        {
-            await tracking.Database.MigrateAsync(cancellationToken);
-        }
         await using (
             var billing = new BillingDbContext(
                 BillingDatabase

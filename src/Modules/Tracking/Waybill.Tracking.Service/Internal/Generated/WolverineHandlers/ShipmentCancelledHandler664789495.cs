@@ -4,13 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Internal.Generated.WolverineHandlers
 {
-    // START: ParcelPickedUp1750181487_TrackingTimelineUpdaterHandler1167332658
+    // START: ShipmentCancelledHandler664789495
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
-    public sealed class ParcelPickedUp1750181487_TrackingTimelineUpdaterHandler1167332658 : Wolverine.Runtime.Handlers.MessageHandler
+    public sealed class ShipmentCancelledHandler664789495 : Wolverine.Runtime.Handlers.MessageHandler
     {
         private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _serviceScopeFactory;
 
-        public ParcelPickedUp1750181487_TrackingTimelineUpdaterHandler1167332658(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
+        public ShipmentCancelledHandler664789495(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
         {
             _serviceScopeFactory = serviceScopeFactory;
         }
@@ -25,18 +25,18 @@ namespace Internal.Generated.WolverineHandlers
             */
             var trackingEventRepository = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Waybill.Tracking.Application.ITrackingEventRepository>(serviceScope.ServiceProvider);
             // The actual message body
-            var parcelPickedUp = (Waybill.Delivery.Contracts.ParcelPickedUp)context.Envelope.Message;
+            var shipmentCancelled = (Waybill.Shipments.Contracts.ShipmentCancelled)context.Envelope.Message;
 
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("message.handler", "Waybill.Tracking.Application.TrackingTimelineUpdater");
             Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("handler.type", "Waybill.Tracking.Application.TrackingTimelineUpdater");
             var trackingTimelineUpdater = new Waybill.Tracking.Application.TrackingTimelineUpdater(trackingEventRepository);
             
             // The actual message execution
-            await trackingTimelineUpdater.HandleAsync(parcelPickedUp, cancellation).ConfigureAwait(false);
+            await trackingTimelineUpdater.HandleAsync(shipmentCancelled, cancellation).ConfigureAwait(false);
         }
     }
 
-    // END: ParcelPickedUp1750181487_TrackingTimelineUpdaterHandler1167332658
+    // END: ShipmentCancelledHandler664789495
     
     
 }

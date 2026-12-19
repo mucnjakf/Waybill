@@ -6,7 +6,6 @@ using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Pricing.Infrastructure.Persistence;
 using Waybill.Shipments.Infrastructure.Persistence;
-using Waybill.Tracking.Infrastructure.Persistence;
 using Wolverine.Runtime;
 
 namespace Waybill.Api.Tests;
@@ -35,7 +34,6 @@ public sealed class HostStartTests(ApiFactory api)
             .BeEquivalentTo([
                 typeof(DatabaseMigrator<ShipmentsDbContext>),
                 typeof(DatabaseMigrator<PricingDbContext>),
-                typeof(DatabaseMigrator<TrackingDbContext>),
                 typeof(DatabaseMigrator<BillingDbContext>),
                 typeof(DatabaseMigrator<DeliveryDbContext>),
             ]);

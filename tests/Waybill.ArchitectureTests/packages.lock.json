@@ -865,9 +865,7 @@
           "Waybill.Pricing.Api": "[1.0.0, )",
           "Waybill.Pricing.Infrastructure": "[1.0.0, )",
           "Waybill.Shipments.Api": "[1.0.0, )",
-          "Waybill.Shipments.Infrastructure": "[1.0.0, )",
-          "Waybill.Tracking.Api": "[1.0.0, )",
-          "Waybill.Tracking.Infrastructure": "[1.0.0, )"
+          "Waybill.Shipments.Infrastructure": "[1.0.0, )"
         }
       },
       "waybill.billing.api": {
@@ -1141,6 +1139,15 @@
           "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "Waybill.Tracking.Application": "[1.0.0, )",
           "WolverineFx": "[7.2.0, )"
+        }
+      },
+      "waybill.tracking.service": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
+          "Waybill.BuildingBlocks.Hosting": "[1.0.0, )",
+          "Waybill.Tracking.Api": "[1.0.0, )",
+          "Waybill.Tracking.Infrastructure": "[1.0.0, )"
         }
       },
       "EFCore.NamingConventions": {

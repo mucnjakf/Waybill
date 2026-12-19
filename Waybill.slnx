@@ -53,6 +53,7 @@
     <Project Path="src/Modules/Tracking/Waybill.Tracking.Application/Waybill.Tracking.Application.csproj" />
     <Project Path="src/Modules/Tracking/Waybill.Tracking.Domain/Waybill.Tracking.Domain.csproj" />
     <Project Path="src/Modules/Tracking/Waybill.Tracking.Infrastructure/Waybill.Tracking.Infrastructure.csproj" />
+    <Project Path="src/Modules/Tracking/Waybill.Tracking.Service/Waybill.Tracking.Service.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Waybill.AcceptanceTests/Waybill.AcceptanceTests.csproj" />
