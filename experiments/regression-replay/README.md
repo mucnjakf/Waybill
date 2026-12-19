@@ -10,6 +10,7 @@ dotnet run experiments/regression-replay/replay.cs -- s2-tracking-start s2-track
 dotnet run experiments/regression-replay/replay.cs -- s2-pricing-start s2-pricing-end experiments/regression-replay/results/s2-pricing.csv
 dotnet run experiments/regression-replay/replay.cs -- s2-billing-start s2-billing-end experiments/regression-replay/results/s2-billing.csv
 dotnet run experiments/regression-replay/replay.cs -- s2-delivery-start s2-delivery-end experiments/regression-replay/results/s2-delivery.csv
+dotnet run experiments/regression-replay/replay.cs -- s2-shipments-start s2-shipments-end experiments/regression-replay/results/s2-shipments.csv
 ```
 
 Run it from the repository root. It needs Docker and the pinned .NET SDK, and nothing else should be running on the machine, because the suite waits a limited time for asynchronous results.
