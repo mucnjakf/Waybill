@@ -7,8 +7,8 @@ using Waybill.Infrastructure.Persistence;
 namespace Waybill.DataGenerator.Loading;
 
 /// <summary>
-/// Copies the data set into the monolith's schema with PostgreSQL's binary <c>COPY</c>. The columns and
-/// value formats are those EF Core writes: enumerations by name, money as amount and currency, parcels
+/// Copies the monolith's part of the data set into its schema. The columns and value formats are those
+/// EF Core writes: enumerations by name, money as amount and currency, parcels
 /// and attempts as JSON with the property names of the domain types.
 /// </summary>
 internal static class DataSetLoader
@@ -21,8 +21,8 @@ internal static class DataSetLoader
         CancellationToken cancellationToken
     )
     {
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
+            WaybillDbContext.Schema,
             "pickup_slots (id, area, date, window_start, window_end, capacity, reserved)",
             dataSet.PickupSlots,
             async (row, slot, token) =>
@@ -37,8 +37,8 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
+            WaybillDbContext.Schema,
             """
             shipments (id, tracking_number, service_level, created_at, status, rejection_reason,
                 confirmed_at, rejected_at, cancelled_at, picked_up_at, delivered_at, price_amount,
@@ -73,8 +73,8 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
+            WaybillDbContext.Schema,
             """
             payments (id, shipment_id, created_at, status, provider_reference, decline_reason,
                 captured_at, voided_at, amount, currency)
@@ -95,8 +95,8 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
+            WaybillDbContext.Schema,
             """
             delivery_jobs (id, shipment_id, tracking_number, area, pickup_slot_id, assigned_courier,
                 created_at, status, picked_up_by, picked_up_at, delivered_at, attempts)
@@ -123,8 +123,8 @@ internal static class DataSetLoader
             },
             cancellationToken
         );
-        await CopyAsync(
-            connection,
+        await connection.CopyAsync(
+            WaybillDbContext.Schema,
             "tracking_events (id, tracking_number, shipment_id, type, description, occurred_at)",
             dataSet.TrackingEvents,
             async (row, trackingEvent, token) =>
@@ -135,27 +135,6 @@ internal static class DataSetLoader
                 await row.WriteAsync(trackingEvent.Type.ToString(), NpgsqlDbType.Text, token);
                 await row.WriteAsync(trackingEvent.Description, NpgsqlDbType.Text, token);
                 await row.WriteAsync(trackingEvent.OccurredAt, NpgsqlDbType.TimestampTz, token);
-            },
-            cancellationToken
-        );
-        await CopyAsync(
-            connection,
-            """
-            notifications (id, shipment_id, channel, recipient, template, status, created_at,
-                provider_message_id, error)
-            """,
-            dataSet.Notifications,
-            async (row, notification, token) =>
-            {
-                await row.WriteAsync(notification.Id, NpgsqlDbType.Uuid, token);
-                await row.WriteAsync(notification.ShipmentId, NpgsqlDbType.Uuid, token);
-                await row.WriteAsync(notification.Channel.ToString(), NpgsqlDbType.Text, token);
-                await row.WriteAsync(notification.Recipient, NpgsqlDbType.Text, token);
-                await row.WriteAsync(notification.Template.ToString(), NpgsqlDbType.Text, token);
-                await row.WriteAsync(notification.Status.ToString(), NpgsqlDbType.Text, token);
-                await row.WriteAsync(notification.CreatedAt, NpgsqlDbType.TimestampTz, token);
-                await row.WriteAsync(notification.ProviderMessageId, NpgsqlDbType.Text, token);
-                await row.WriteNullAsync(token);
             },
             cancellationToken
         );
@@ -174,26 +153,5 @@ internal static class DataSetLoader
         await row.WriteAsync(party.Address.Country, NpgsqlDbType.Text, cancellationToken);
         await row.WriteAsync(party.Address.PostalCode, NpgsqlDbType.Text, cancellationToken);
         await row.WriteAsync(party.Address.Street, NpgsqlDbType.Text, cancellationToken);
-    }
-
-    private static async Task CopyAsync<T>(
-        NpgsqlConnection connection,
-        string tableAndColumns,
-        IEnumerable<T> items,
-        Func<NpgsqlBinaryImporter, T, CancellationToken, Task> writeRow,
-        CancellationToken cancellationToken
-    )
-    {
-        await using var importer = await connection.BeginBinaryImportAsync(
-            $"COPY {WaybillDbContext.Schema}.{tableAndColumns} FROM STDIN (FORMAT BINARY)",
-            cancellationToken
-        );
-        foreach (var item in items)
-        {
-            await importer.StartRowAsync(cancellationToken);
-            await writeRow(importer, item, cancellationToken);
-        }
-
-        await importer.CompleteAsync(cancellationToken);
     }
 }

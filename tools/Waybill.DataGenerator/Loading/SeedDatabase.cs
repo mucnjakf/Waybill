@@ -7,8 +7,8 @@ using Waybill.Infrastructure.Persistence;
 namespace Waybill.DataGenerator.Loading;
 
 /// <summary>
-/// Creates the seed state of a database: the monolith's schema, the tariff table, and the generated
-/// data set, all in one transaction, then fresh planner statistics.
+/// Creates the seed state of the monolith's database: its schema, the tariff table, and its part of the
+/// generated data set, all in one transaction, then fresh planner statistics.
 /// </summary>
 internal static class SeedDatabase
 {

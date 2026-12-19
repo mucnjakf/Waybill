@@ -1,8 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.DataGenerator.Loading;
+using Waybill.DataGenerator.Rows;
 using Waybill.DataGenerator.Tests.Support;
 using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
+using Waybill.Domain.Shipments;
+using Waybill.Infrastructure.Notifications.Persistence;
 using Waybill.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Tests;
@@ -20,8 +23,14 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
     {
         var dataSet = TestDataSets.Generate(shipments: 400);
         var connectionString = postgres.NewDatabase();
+        var notificationsConnectionString = postgres.NewDatabase();
 
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
+        await SeedNotificationsDatabase.SeedAsync(
+            notificationsConnectionString,
+            dataSet,
+            Cancellation
+        );
 
         await using var dbContext = Open(connectionString);
         (await dbContext.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
@@ -30,14 +39,31 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         (await dbContext.TrackingEvents.ToListAsync(Cancellation))
             .Should()
             .HaveSameCount(dataSet.TrackingEvents);
-        (await dbContext.Notifications.ToListAsync(Cancellation))
-            .Should()
-            .HaveSameCount(dataSet.Notifications);
         (await dbContext.PickupSlots.ToListAsync(Cancellation))
             .Sum(s => s.Reserved)
             .Should()
             .Be(dataSet.PickupSlots.Sum(s => s.Reserved));
         (await dbContext.Tariffs.CountAsync(Cancellation)).Should().Be(60);
+
+        await using var notifications = OpenNotifications(notificationsConnectionString);
+        (await notifications.Notifications.ToListAsync(Cancellation))
+            .Should()
+            .HaveSameCount(dataSet.Notifications);
+        var contacts = await notifications.ShipmentContacts.ToListAsync(Cancellation);
+        contacts
+            .Should()
+            .HaveCount(
+                dataSet.Shipments.Count(s =>
+                    s.Status is not (ShipmentStatus.Pending or ShipmentStatus.Rejected)
+                )
+            );
+        contacts
+            .Select(c => c.ShipmentId.Value)
+            .Should()
+            .Contain(
+                dataSet.Notifications.Select(n => n.ShipmentId).Distinct(),
+                "every shipment with notifications can be notified again"
+            );
     }
 
     [Fact]
@@ -77,21 +103,22 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task A_database_that_already_holds_data_is_refused()
+    public Task A_database_that_already_holds_data_is_refused() =>
+        ShouldRefuseASecondSeedAsync(SeedDatabase.SeedAsync);
+
+    [Fact]
+    public Task A_notifications_database_that_already_holds_data_is_refused() =>
+        ShouldRefuseASecondSeedAsync(SeedNotificationsDatabase.SeedAsync);
+
+    private async Task ShouldRefuseASecondSeedAsync(
+        Func<string, DataSet, CancellationToken, Task> seedAsync
+    )
     {
         var connectionString = postgres.NewDatabase();
-        await SeedDatabase.SeedAsync(
-            connectionString,
-            TestDataSets.Generate(shipments: 50),
-            Cancellation
-        );
+        var dataSet = TestDataSets.Generate(shipments: 50);
+        await seedAsync(connectionString, dataSet, Cancellation);
 
-        var again = () =>
-            SeedDatabase.SeedAsync(
-                connectionString,
-                TestDataSets.Generate(shipments: 50),
-                Cancellation
-            );
+        var again = () => seedAsync(connectionString, dataSet, Cancellation);
 
         await again
             .Should()
@@ -103,6 +130,13 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         new(
             WaybillDatabase
                 .Configure(new DbContextOptionsBuilder<WaybillDbContext>(), connectionString)
+                .Options
+        );
+
+    private static NotificationsDbContext OpenNotifications(string connectionString) =>
+        new(
+            NotificationsDatabase
+                .Configure(new DbContextOptionsBuilder<NotificationsDbContext>(), connectionString)
                 .Options
         );
 }

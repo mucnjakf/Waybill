@@ -44,6 +44,7 @@ say() {
 }
 
 # Until the new version starts, the old containers are only stopped, and the old data is untouched.
+# The new monolith drops its notifications when it starts.
 roll_back() {
   trap - EXIT
   say "Failed. Starting the old version again."

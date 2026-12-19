@@ -892,10 +892,20 @@
       "waybill.application.common": {
         "type": "Project"
       },
+      "waybill.application.notifications": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Common": "[1.0.0, )",
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
+          "Waybill.Domain.Notifications": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )"
+        }
+      },
       "waybill.datagenerator": {
         "type": "Project",
         "dependencies": {
-          "Waybill.Infrastructure": "[1.0.0, )"
+          "Waybill.Infrastructure": "[1.0.0, )",
+          "Waybill.Infrastructure.Notifications": "[1.0.0, )"
         }
       },
       "waybill.delivery.contracts": {
@@ -924,7 +934,6 @@
         "dependencies": {
           "Waybill.Application": "[1.0.0, )",
           "Waybill.Domain": "[1.0.0, )",
-          "Waybill.Domain.Notifications": "[1.0.0, )",
           "Waybill.Infrastructure.Common": "[1.0.0, )"
         }
       },
@@ -943,6 +952,13 @@
           "WolverineFx.EntityFrameworkCore": "[7.2.0, )",
           "WolverineFx.Postgresql": "[7.2.0, )",
           "WolverineFx.RabbitMQ": "[7.2.0, )"
+        }
+      },
+      "waybill.infrastructure.notifications": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Notifications": "[1.0.0, )",
+          "Waybill.Infrastructure.Common": "[1.0.0, )"
         }
       },
       "waybill.shipments.contracts": {

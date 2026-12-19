@@ -789,7 +789,6 @@
         "dependencies": {
           "Waybill.Application": "[1.0.0, )",
           "Waybill.Domain": "[1.0.0, )",
-          "Waybill.Domain.Notifications": "[1.0.0, )",
           "Waybill.Infrastructure.Common": "[1.0.0, )"
         }
       },

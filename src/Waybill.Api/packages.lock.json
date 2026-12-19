@@ -483,18 +483,11 @@
       "waybill.domain.common": {
         "type": "Project"
       },
-      "waybill.domain.notifications": {
-        "type": "Project",
-        "dependencies": {
-          "Waybill.Domain.Common": "[1.0.0, )"
-        }
-      },
       "waybill.infrastructure": {
         "type": "Project",
         "dependencies": {
           "Waybill.Application": "[1.0.0, )",
           "Waybill.Domain": "[1.0.0, )",
-          "Waybill.Domain.Notifications": "[1.0.0, )",
           "Waybill.Infrastructure.Common": "[1.0.0, )"
         }
       },

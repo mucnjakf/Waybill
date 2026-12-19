@@ -30,6 +30,6 @@ internal static partial class GeneratorLog
         TimeSpan elapsed
     );
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded the database in {Elapsed}.")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded the databases in {Elapsed}.")]
     public static partial void Seeded(ILogger logger, TimeSpan elapsed);
 }

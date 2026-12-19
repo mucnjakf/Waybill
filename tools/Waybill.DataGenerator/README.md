@@ -1,16 +1,17 @@
 # Data generator
 
-Creates the seed state every trial starts from (preregistration §5.1): the monolith's schema, the tariff table, all pickup slots, and 100,000 shipments with their payments, delivery jobs, tracking events and notifications.
+Creates the seed state every trial starts from (preregistration §5.1): the databases of the monolith and of the Notifications service, the tariff table, all pickup slots, and 100,000 shipments with their payments, delivery jobs, tracking events and notifications. Notifications also gets the contact details of every confirmed shipment, the copy it keeps from the confirmation events. The data set itself is the same as in the version without the service.
 
 ## Run
 
-Against a newly created, empty database, before the application starts on it:
+Against newly created, empty databases, before the application starts on them:
 
 ```sh
-dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:waybill="Host=localhost;Port=5432;Username=postgres;Password=...;Database=waybill"
+SERVER="Host=localhost;Port=5432;Username=postgres;Password=..."
+dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:waybill="$SERVER;Database=waybill" --ConnectionStrings:notifications="$SERVER;Database=notifications"
 ```
 
-It applies the migrations, loads everything in one transaction with PostgreSQL's binary `COPY`, and finishes with `VACUUM (ANALYZE)`. On the laptop this takes about 20 s. It refuses a database that already holds data: once the application has started on a database, its pickup slots have random identifiers.
+It creates the databases that do not exist, applies the migrations, loads each database in one transaction with PostgreSQL's binary `COPY`, and finishes with `VACUUM (ANALYZE)`. On the laptop this takes about 20 s. It refuses a database that already holds data: once the application has started on a database, its pickup slots have random identifiers.
 
 The settings are in `appsettings.json`: the seed, the number of shipments, the days of history, and the pickup slot window. The window must match the API's `Waybill:PickupSlots`, so that the application's own seeding finds every slot already in place.
 

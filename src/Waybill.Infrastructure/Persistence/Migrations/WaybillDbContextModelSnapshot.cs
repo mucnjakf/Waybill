@@ -17,7 +17,7 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217200652_InitialSchema";
+    public override string LastMigrationId => "20261219224204_DropNotifications";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -209,57 +209,6 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("ck_pickup_slots_reserved_within_capacity", "reserved >= 0 AND reserved <= capacity");
                     });
-            });
-
-        modelBuilder.Entity("Waybill.Domain.Notifications.Notification", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<string>("Channel")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("channel");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("Error")
-                    .HasColumnType("text")
-                    .HasColumnName("error");
-
-                b.Property<string>("ProviderMessageId")
-                    .HasColumnType("text")
-                    .HasColumnName("provider_message_id");
-
-                b.Property<string>("Recipient")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("recipient");
-
-                b.Property<Guid>("ShipmentId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("shipment_id");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("status");
-
-                b.Property<string>("Template")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("template");
-
-                b.HasKey("Id")
-                    .HasName("pk_notifications");
-
-                b.HasIndex("ShipmentId")
-                    .HasDatabaseName("ix_notifications_shipment_id");
-
-                b.ToTable("notifications", "waybill");
             });
 
         modelBuilder.Entity("Waybill.Domain.Pricing.Tariff", b =>
@@ -556,16 +505,6 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("fk_delivery_jobs_shipments_shipment_id");
-            });
-
-        modelBuilder.Entity("Waybill.Domain.Notifications.Notification", b =>
-            {
-                b.HasOne("Waybill.Domain.Shipments.Shipment", null)
-                    .WithMany()
-                    .HasForeignKey("ShipmentId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("fk_notifications_shipments_shipment_id");
             });
 
         modelBuilder.Entity("Waybill.Domain.Tracking.TrackingEvent", b =>

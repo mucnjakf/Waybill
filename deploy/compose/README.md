@@ -40,7 +40,7 @@ deploy/cut-over.sh
 3. The notifications and the contacts of every confirmed shipment are copied into the service's database, and the rows are counted on both sides.
 4. The new version starts, the gateway last.
 
-The public API is down from step 2 to step 4; the script prints how long. If something fails in between, it starts the old version again and removes the broker, the service and its database. Never start the new version on the old database without this script: the service would not have the old notifications, nor the contacts of the shipments that are still on their way.
+The public API is down from step 2 to step 4; the script prints how long. If something fails before step 4, it starts the old version again and removes the broker, the service and its database. In step 4 the new monolith drops its old copy of the notifications, so from then on there is no way back. For the same reason, never start the new version on the old database without this script: the notifications would be dropped without having been copied.
 
 ## Crash a container (FS3)
 

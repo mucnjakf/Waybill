@@ -5,6 +5,7 @@ using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Tracking;
+using Waybill.Infrastructure.Notifications.Persistence;
 using Waybill.Infrastructure.Persistence;
 using Waybill.Infrastructure.Tests.Support;
 
@@ -91,21 +92,12 @@ public sealed class RoundTripTests(PostgresFixture postgres)
             "The shipment was booked.",
             TestData.Now
         );
-        var notification = Notification.Failed(
-            shipment.Id,
-            NotificationChannel.Sms,
-            "+385922222222",
-            NotificationTemplate.DeliveryAttemptFailed,
-            "Timed out",
-            TestData.Now
-        );
 
         await SaveAsync(system, db =>
         {
             db.Shipments.Add(shipment);
             db.Payments.Add(payment);
             db.TrackingEvents.Add(trackingEvent);
-            db.Notifications.Add(notification);
         });
 
         (await system.QueryAsync(db => db.Payments.SingleAsync()))
@@ -114,9 +106,42 @@ public sealed class RoundTripTests(PostgresFixture postgres)
         (await system.QueryAsync(db => db.TrackingEvents.SingleAsync()))
             .Should()
             .BeEquivalentTo(trackingEvent);
-        (await system.QueryAsync(db => db.Notifications.SingleAsync()))
+    }
+
+    [Fact]
+    public async Task A_notification_and_the_contacts_read_back_from_the_service_database()
+    {
+        var connectionString = postgres.NewDatabase();
+        var contacts = ShipmentContacts.Record(
+            ShipmentId.New(TestData.Now),
+            TestData.Sender.Email,
+            TestData.Recipient.Email,
+            TestData.Recipient.Phone
+        );
+        var notification = Notification.Failed(
+            contacts.ShipmentId,
+            NotificationChannel.Sms,
+            contacts.RecipientPhone,
+            NotificationTemplate.DeliveryAttemptFailed,
+            "Timed out",
+            TestData.Now
+        );
+
+        await using (var dbContext = OpenNotifications(connectionString))
+        {
+            await dbContext.Database.MigrateAsync(TestContext.Current.CancellationToken);
+            dbContext.Add(contacts);
+            dbContext.Add(notification);
+            await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        await using var stored = OpenNotifications(connectionString);
+        (await stored.Notifications.SingleAsync(TestContext.Current.CancellationToken))
             .Should()
             .BeEquivalentTo(notification);
+        (await stored.ShipmentContacts.SingleAsync(TestContext.Current.CancellationToken))
+            .Should()
+            .BeEquivalentTo(contacts);
     }
 
     [Fact]
@@ -151,4 +176,11 @@ public sealed class RoundTripTests(PostgresFixture postgres)
             change(dbContext);
             await dbContext.SaveChangesAsync();
         });
+
+    private static NotificationsDbContext OpenNotifications(string connectionString) =>
+        new(
+            NotificationsDatabase
+                .Configure(new DbContextOptionsBuilder<NotificationsDbContext>(), connectionString)
+                .Options
+        );
 }

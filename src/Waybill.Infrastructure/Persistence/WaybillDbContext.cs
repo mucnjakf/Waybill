@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Notifications;
 using Waybill.Domain.Pricing;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Tracking;
@@ -24,7 +23,6 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     [
         typeof(ShipmentId).Assembly,
         typeof(Shipment).Assembly,
-        typeof(Notification).Assembly,
     ];
 
     public DbSet<Shipment> Shipments => Set<Shipment>();
@@ -38,8 +36,6 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     public DbSet<Tariff> Tariffs => Set<Tariff>();
 
     public DbSet<TrackingEvent> TrackingEvents => Set<TrackingEvent>();
-
-    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
