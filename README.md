@@ -1,5 +1,6 @@
 # Waybill
 
+| [`experiments/`](experiments) | The measurements: so far the regression replay of the migration steps |
 A parcel delivery system built three times: as a monolith, as a modular monolith, and as microservices.
 
 Waybill is the reference application and experiment for the graduation thesis *Incremental migration and comparative evaluation of monolithic, modular monolithic and microservice architectures* (Algebra Bernays University). The system is migrated step by step, first from a monolith to a modular monolith and then to microservices, one module at a time behind a gateway. Every stage is measured as a running system, and every migration step is measured for its cost.
@@ -7,7 +8,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 ## Status
 
 - **S0, the monolith:** complete, tagged `s0-final`.
-- **Step 1, S0 to the modular monolith S1:** in progress. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. All six contexts (Pricing, Tracking, Notifications, Billing, Delivery and Shipments) are modules, each with its own schema; the API only wires them together. Booking is a saga: the request checks the pickup slot, obtains the quote and saves the shipment as pending, and the payment and the pickup are then reserved step by step through durable messages, with the payment voided if the slot is full. Architecture tests check what every project may reference and use, and every integration test fails if a module's SQL leaves its own schema.
+- **S1, the modular monolith:** complete, tagged `s1-final`. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. All six contexts (Pricing, Tracking, Notifications, Billing, Delivery and Shipments) are modules, each with its own schema; the API only wires them together. Booking is a saga: the request checks the pickup slot, obtains the quote and saves the shipment as pending, and the payment and the pickup are then reserved step by step through durable messages, with the payment voided if the slot is full. Architecture tests check what every project may reference and use, and every integration test fails if a module's SQL leaves its own schema.
 
 ## Contents
 
@@ -32,7 +33,7 @@ Requires the .NET SDK pinned in `global.json`, the Aspire CLI and Docker.
 
 ## Running a stage
 
-Each stage is a tag on `main`: `s0-final` (the monolith), `s1-final` (the modular monolith) and `s2-final` (microservices), once each is reached. Until a stage is tagged, `main` holds its work in progress, which runs and passes every test after each commit. The feature experiments are branches from these tags (`exp/F<n>-S<m>`).
+Each stage is a tag on `main`: `s0-final` (the monolith), `s1-final` (the modular monolith) and, once it is reached, `s2-final` (microservices). Until a stage is tagged, `main` holds its work in progress, which runs and passes every test after each commit. The feature experiments are branches from these tags (`exp/F<n>-S<m>`).
 
 Check a stage out into a folder of its own with a worktree, so the main checkout stays as it is, and run it from there:
 
