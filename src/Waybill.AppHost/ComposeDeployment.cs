@@ -61,6 +61,20 @@ internal static class ComposeDeployment
         public IResourceBuilder<T> PublishWithHttpHealthCheck() =>
             resource.PublishWithHealthCheck("CMD", "bash", "-c", HttpProbe);
 
+        /// <summary>
+        /// A Compose health check that opens a connection to a port of the container. For RabbitMQ: its
+        /// own check, <c>rabbitmq-diagnostics ping</c>, starts an Erlang program that takes seconds of CPU
+        /// per probe, about half a core all the time, which would count against the one stage that has
+        /// a broker.
+        /// </summary>
+        public IResourceBuilder<T> PublishWithTcpHealthCheck(int port) =>
+            resource.PublishWithHealthCheck(
+                "CMD",
+                "bash",
+                "-c",
+                $"exec 3<>/dev/tcp/127.0.0.1/{port}"
+            );
+
         /// <summary>A Compose health check that runs the given command in the container.</summary>
         public IResourceBuilder<T> PublishWithHealthCheck(params string[] test) =>
             resource.PublishAsDockerComposeService(

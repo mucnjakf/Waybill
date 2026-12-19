@@ -18,7 +18,7 @@ public static class HostInfrastructure
         /// they are registered, so every schema is migrated before the messaging starts and may
         /// deliver an event kept from the last run.
         /// </summary>
-        /// <param name="configuration">The connection string.</param>
+        /// <param name="configuration">The connection strings of the database and the broker.</param>
         /// <param name="hostAssembly">
         /// The host's assembly, which holds the message handler code generated ahead of time
         /// (<c>Internal/Generated</c>, written by <c>dotnet run -- codegen write</c>).
@@ -30,7 +30,7 @@ public static class HostInfrastructure
         {
             services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new DatabaseTimeProvider()));
             services.AddOpenTelemetry().WithTracing(tracing => tracing.AddNpgsql());
-            services.AddMessaging(ModuleDatabase.ConnectionString(configuration), hostAssembly);
+            services.AddMessaging(configuration, hostAssembly);
             return services;
         }
     }

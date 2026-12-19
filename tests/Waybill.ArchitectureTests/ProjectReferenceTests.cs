@@ -26,10 +26,14 @@ public sealed class ProjectReferenceTests
             [_, "SharedKernel" or "ServiceDefaults"] => [],
             [_, "BuildingBlocks", "Application" or "Api"] => [Kernel],
             [_, "BuildingBlocks", "Infrastructure"] => [Kernel, $"{BuildingBlocks}.Application"],
-            [_, "Api"] =>
+            [_, "BuildingBlocks", "Hosting"] =>
             [
                 "Waybill.ServiceDefaults",
                 $"{BuildingBlocks}.Infrastructure",
+            ],
+            [_, "Api"] =>
+            [
+                $"{BuildingBlocks}.Hosting",
                 .. OfEveryModule("Api"),
                 .. OfEveryModule("Infrastructure"),
             ],

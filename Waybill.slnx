@@ -9,6 +9,7 @@
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Application/Waybill.BuildingBlocks.Application.csproj" />
     <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Api/Waybill.BuildingBlocks.Api.csproj" />
+    <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Hosting/Waybill.BuildingBlocks.Hosting.csproj" />
     <Project Path="src/BuildingBlocks/Waybill.BuildingBlocks.Infrastructure/Waybill.BuildingBlocks.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />

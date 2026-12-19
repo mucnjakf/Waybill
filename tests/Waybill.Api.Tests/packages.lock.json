@@ -28,6 +28,15 @@
           "Testcontainers": "4.17.0"
         }
       },
+      "Testcontainers.RabbitMq": {
+        "type": "Direct",
+        "requested": "[4.17.0, )",
+        "resolved": "4.17.0",
+        "contentHash": "Zwv0VLdwDTVfu0BiWOnFtTsRi//8NyJXKgBa5SHXJ+j+FF1Qo6eEcS8bEns/5Enj2CGx4bICEiQlOjVEvUGOHg==",
+        "dependencies": {
+          "Testcontainers": "4.17.0"
+        }
+      },
       "xunit.v3.mtp-v2": {
         "type": "Direct",
         "requested": "[4.0.3, )",
@@ -641,6 +650,11 @@
         "resolved": "4.0.1",
         "contentHash": "jegBasNndmG21G3BmT51suFDCIz/sLN81j+IxmkZ4iWoaDi8LygeHiyNnYbXz5OQh9nCRJFIx1+PJrlYi1Gc9Q=="
       },
+      "Newtonsoft.Json": {
+        "type": "Transitive",
+        "resolved": "13.0.3",
+        "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
+      },
       "Npgsql": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -698,6 +712,14 @@
         "contentHash": "ehTImQ/eUyO07VYW2WvwSmU9rRH200SKJ/3jku9rOkyWE0A2JxNFmAVms8dSn49QLSjmjFRRSgfNyOgr/2PSmA==",
         "dependencies": {
           "Polly.Core": "8.4.2",
+          "System.Threading.RateLimiting": "8.0.0"
+        }
+      },
+      "RabbitMQ.Client": {
+        "type": "Transitive",
+        "resolved": "7.2.2",
+        "contentHash": "k4b6RnTXpLbsF96V93ooNYxgPMnoA2tEm24B6AXNJr1mG8wwNYdA1XJtgU66L5xqeGyveS7SJriRzlX3cbqQNA==",
+        "dependencies": {
           "System.Threading.RateLimiting": "8.0.0"
         }
       },
@@ -839,6 +861,15 @@
         "resolved": "7.2.0",
         "contentHash": "VTWqTfwp49nY1K0aqXwVXN/oook1HQUBcQ4T9+GTwOAx+1KOD3pVwzQuvJriQ3hYFyMNgZBaopwWg3tkaACrag=="
       },
+      "WolverineFx.Newtonsoft": {
+        "type": "Transitive",
+        "resolved": "7.2.0",
+        "contentHash": "BX1RfrYjc7obJ9aSoe3wB+9D8w21+N1sKQOKMgmIMQ39z4h41DawCLf58rwyX9RiMzqJIcrb+/T+BNQrLs1jyw==",
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.3",
+          "WolverineFx": "7.2.0"
+        }
+      },
       "WolverineFx.RDBMS": {
         "type": "Transitive",
         "resolved": "7.2.0",
@@ -910,17 +941,15 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
-          "Scalar.AspNetCore": "[3.3.0, )",
           "Waybill.Billing.Api": "[1.0.0, )",
           "Waybill.Billing.Infrastructure": "[1.0.0, )",
-          "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "Waybill.BuildingBlocks.Hosting": "[1.0.0, )",
           "Waybill.Delivery.Api": "[1.0.0, )",
           "Waybill.Delivery.Infrastructure": "[1.0.0, )",
           "Waybill.Notifications.Api": "[1.0.0, )",
           "Waybill.Notifications.Infrastructure": "[1.0.0, )",
           "Waybill.Pricing.Api": "[1.0.0, )",
           "Waybill.Pricing.Infrastructure": "[1.0.0, )",
-          "Waybill.ServiceDefaults": "[1.0.0, )",
           "Waybill.Shipments.Api": "[1.0.0, )",
           "Waybill.Shipments.Infrastructure": "[1.0.0, )",
           "Waybill.Tracking.Api": "[1.0.0, )",
@@ -977,6 +1006,15 @@
           "Waybill.SharedKernel": "[1.0.0, )"
         }
       },
+      "waybill.buildingblocks.hosting": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
+          "Scalar.AspNetCore": "[3.3.0, )",
+          "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "Waybill.ServiceDefaults": "[1.0.0, )"
+        }
+      },
       "waybill.buildingblocks.infrastructure": {
         "type": "Project",
         "dependencies": {
@@ -989,7 +1027,8 @@
           "Waybill.SharedKernel": "[1.0.0, )",
           "WolverineFx": "[7.2.0, )",
           "WolverineFx.EntityFrameworkCore": "[7.2.0, )",
-          "WolverineFx.Postgresql": "[7.2.0, )"
+          "WolverineFx.Postgresql": "[7.2.0, )",
+          "WolverineFx.RabbitMQ": "[7.2.0, )"
         }
       },
       "waybill.delivery.api": {
@@ -1387,6 +1426,17 @@
         "dependencies": {
           "Weasel.Postgresql": "10.2.0",
           "WolverineFx.RDBMS": "7.2.0"
+        }
+      },
+      "WolverineFx.RabbitMQ": {
+        "type": "CentralTransitive",
+        "requested": "[7.2.0, )",
+        "resolved": "7.2.0",
+        "contentHash": "JCwGhqaGiTCpzIwEDN/uZbcTxnPBr7CzZAufC+wgj/dJ8dvPcJQJBTWIFifeeQpYIAjmDFP4UCBuLGZqOt3tIQ==",
+        "dependencies": {
+          "RabbitMQ.Client": "7.2.2",
+          "WolverineFx": "7.2.0",
+          "WolverineFx.Newtonsoft": "7.2.0"
         }
       }
     }

@@ -10,6 +10,12 @@ var postgres = builder
     .PublishWithHealthCheck("CMD", "pg_isready", "--username", "postgres");
 var database = postgres.AddDatabase("waybill");
 
+const int amqpPort = 5672;
+var rabbitmq = builder
+    .AddRabbitMQ("rabbitmq")
+    .WithImageTag("4.4")
+    .PublishWithTcpHealthCheck(amqpPort);
+
 // The experiment harness reaches the mock providers' control endpoints on this host port.
 var externalSystems = builder
     .AddDotnetProject("external-systems", "../../tools/Waybill.ExternalSystems")
@@ -23,6 +29,8 @@ var api = builder
     .WaitFor(database)
     .WithReference(externalSystems)
     .WaitFor(externalSystems)
+    .WithReference(rabbitmq)
+    .WaitFor(rabbitmq)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService();
 

@@ -8,6 +8,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 
 - **S0, the monolith:** complete, tagged `s0-final`.
 - **S1, the modular monolith:** complete, tagged `s1-final`. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. All six contexts (Pricing, Tracking, Notifications, Billing, Delivery and Shipments) are modules, each with its own schema; the API only wires them together. Booking is a saga: the request checks the pickup slot, obtains the quote and saves the shipment as pending, and the payment and the pickup are then reserved step by step through durable messages, with the payment voided if the slot is full. Architecture tests check what every project may reference and use, and every integration test fails if a module's SQL leaves its own schema.
+- **S2, the microservices:** in progress. Integration events go through RabbitMQ, with a queue per consuming context; all modules still run in one process.
 
 ## Contents
 
@@ -29,7 +30,7 @@ Requires the .NET SDK pinned in `global.json`, the Aspire CLI and Docker.
 - **Test:** `dotnet test --solution Waybill.slnx`. The acceptance suite starts the whole system under Aspire.
 - **Check formatting:** `dotnet csharpier check .`
 - **Add a migration** to a module's schema: `dotnet ef migrations add <Name> --project <the module's Infrastructure project> --output-dir Persistence/Migrations`. The API migrates the schemas on start, Shipments' first: it keeps the monolith's migrations, and the other modules' first migrations take their tables over from the monolith's schema.
-- **Regenerate the message handler code** after adding, removing or changing a message handler or the messaging configuration: `dotnet run --project src/Waybill.Api -- codegen write`. Every environment runs this pre-generated code (`src/Waybill.Api/Internal/Generated`), and the API refuses to start if it is missing. The command needs a connection string but no running database, for example `ConnectionStrings__waybill="Host=localhost;Database=codegen;Username=codegen;Password=codegen"`.
+- **Regenerate the message handler code** after adding, removing or changing a message handler or the messaging configuration: `dotnet run --project src/Waybill.Api -- codegen write`. Every environment runs this pre-generated code (`src/Waybill.Api/Internal/Generated`), and the API refuses to start if it is missing. The command needs two connection strings but neither a running database nor a broker, for example `ConnectionStrings__waybill="Host=localhost;Database=codegen;Username=codegen;Password=codegen"` and `ConnectionStrings__rabbitmq="amqp://localhost"`.
 
 ## Running a stage
 
@@ -43,7 +44,7 @@ cd ../waybill-s0
 aspire run
 ```
 
-`aspire run` starts the database, the mock providers, the application and the gateway, and opens the Aspire dashboard. To run a stage the way it is measured, start its Docker Compose deployment instead ([`deploy/compose/`](deploy/compose)).
+`aspire run` starts the database, the broker (from step 2 on), the mock providers, the application and the gateway, and opens the Aspire dashboard. To run a stage the way it is measured, start its Docker Compose deployment instead ([`deploy/compose/`](deploy/compose)).
 
 Run one stage at a time: every stage uses the same Compose project name and the same host ports (gateway 5100, mock providers 5300). Remove the folder afterwards with `git worktree remove ../waybill-s0`.
 

@@ -3,26 +3,34 @@ using System.Text.Json;
 using JasperFx;
 using JasperFx.CodeGeneration.Model;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.SharedKernel;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.ErrorHandling;
 using Wolverine.Postgresql;
+using Wolverine.RabbitMQ;
 
 namespace Waybill.BuildingBlocks.Infrastructure.Messaging;
 
 /// <summary>
-/// In-process messaging on Wolverine. Integration events are stored in a transactional outbox together
-/// with the change that raised them, and delivered after the commit to one durable local queue per
-/// consuming context. Within a queue, the events of one shipment are handled one at a time, in order;
+/// Messaging on Wolverine. Integration events are stored in a transactional outbox together with the
+/// change that raised them, and published to RabbitMQ after the commit, where each consuming context
+/// has a queue. Within a queue, the events of one shipment are handled one at a time, in order;
 /// different shipments are handled in parallel. Commands, which a saga sends one at a time per
-/// shipment, have a durable local queue per type.
+/// shipment, stay in the process and have a durable local queue per type.
 /// </summary>
 internal static class MessagingServices
 {
     /// <summary>The database schema of the message store (outbox, inbox and dead letters).</summary>
     public const string Schema = "wolverine";
+
+    private const string BrokerConnectionStringName = "rabbitmq";
+
+    /// <summary>The transport asks for a name, but failed messages are kept in the database.</summary>
+    private const string UnusedDeadLetterQueue = "dead-letters";
 
     /// <summary>
     /// How many commands of one type are handled at the same time, whatever the machine. Most of the
@@ -43,26 +51,48 @@ internal static class MessagingServices
 
     extension(IServiceCollection services)
     {
-        /// <param name="connectionString">The database of the message store.</param>
+        /// <param name="configuration">The database of the message store, and the broker.</param>
         /// <param name="hostAssembly">The assembly holding the generated handler code.</param>
-        public void AddMessaging(string connectionString, Assembly hostAssembly) =>
+        public void AddMessaging(IConfiguration configuration, Assembly hostAssembly)
+        {
+            var database = ModuleDatabase.ConnectionString(configuration);
+            var broker = BrokerConnectionString(configuration);
             services.AddWolverine(ExtensionDiscovery.ManualOnly, options =>
-                Configure(options, connectionString, hostAssembly)
+                Configure(options, database, broker, hostAssembly)
             );
+        }
     }
 
     private static void Configure(
         WolverineOptions options,
-        string connectionString,
+        string database,
+        string broker,
         Assembly hostAssembly
     )
     {
-        options.ServiceName = "waybill";
+        options.ServiceName = hostAssembly.GetName().Name!;
         options.ApplicationAssembly = hostAssembly;
-        options.PersistMessagesWithPostgresql(connectionString, Schema);
+        options.PersistMessagesWithPostgresql(database, Schema);
         options.AutoBuildMessageStorageOnStartup = AutoCreate.CreateOrUpdate;
         options.UseEntityFrameworkCoreTransactions();
         options.Policies.UseDurableLocalQueues();
+
+        // A failed message stays in the database with the other messages, not in a queue of the broker.
+        options
+            .UseRabbitMq(new Uri(broker))
+            .AutoProvision()
+            .CustomizeDeadLetterQueueing(
+                new DeadLetterQueue(UnusedDeadLetterQueue)
+                {
+                    Mode = DeadLetterQueueMode.WolverineStorage,
+                }
+            );
+        options.Policies.UseDurableOutboxOnAllSendingEndpoints();
+        options.PublishIntegrationEvents();
+
+        // Contexts in the same process receive the same event from different queues. By its id alone,
+        // the inbox would take the second copy for a repeated one and drop it.
+        options.Durability.MessageIdentity = MessageIdentity.IdAndDestination;
         options.UseSystemTextJsonForSerialization(ConfigureJson);
 
         // The handlers depend on the pooled DbContext and on typed HTTP clients, both registered
@@ -86,6 +116,12 @@ internal static class MessagingServices
             .Then.MoveToErrorQueue();
         options.OnAnyException().MoveToErrorQueue();
     }
+
+    private static string BrokerConnectionString(IConfiguration configuration) =>
+        configuration.GetConnectionString(BrokerConnectionStringName)
+        ?? throw new InvalidOperationException(
+            $"The connection string '{BrokerConnectionStringName}' is not configured."
+        );
 
     /// <summary>The message serializer settings; tests read events back with them.</summary>
     internal static void ConfigureJson(JsonSerializerOptions json)

@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http.Json;
 
-namespace Waybill.Api.Common;
+namespace Waybill.BuildingBlocks.Hosting;
 
 /// <summary>
 /// The JSON contract of the public API: enums as their names (numbers are refused), and missing or

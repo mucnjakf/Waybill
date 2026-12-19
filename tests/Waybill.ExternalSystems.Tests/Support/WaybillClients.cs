@@ -19,6 +19,7 @@ internal static class WaybillClients
                 new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:waybill"] = "Host=unused",
+                    ["ConnectionStrings:rabbitmq"] = "amqp://unused",
                     ["Waybill:PaymentProvider:BaseAddress"] = "http://localhost",
                     ["Waybill:NotificationProvider:BaseAddress"] = "http://localhost",
                 }

@@ -21,6 +21,7 @@ internal static class WaybillArchitecture
     [
         Assembly.Load("Waybill.BuildingBlocks.Api"),
         Assembly.Load("Waybill.BuildingBlocks.Application"),
+        Assembly.Load("Waybill.BuildingBlocks.Hosting"),
         Assembly.Load("Waybill.BuildingBlocks.Infrastructure"),
     ];
 

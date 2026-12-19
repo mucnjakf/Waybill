@@ -21,8 +21,8 @@ namespace Waybill.Infrastructure.Tests.Support;
 
 /// <summary>
 /// The modules and what they share, registered as the API registers them, in a host against a
-/// fresh migrated database. Tests replace services, such as the provider clients, through
-/// <c>configure</c>.
+/// fresh migrated database and an empty broker. Tests replace services, such as the provider
+/// clients, through <c>configure</c>.
 /// </summary>
 internal sealed class TestSystem(IHost host) : IAsyncDisposable
 {
@@ -43,6 +43,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         string? connectionString = null
     )
     {
+        var broker = (await TestContext.Current.GetFixture<RabbitMqFixture>())!;
         // Development: the handlers are compiled at runtime here; the API runs generated code.
         var builder = Host.CreateEmptyApplicationBuilder(
             new HostApplicationBuilderSettings { EnvironmentName = Environments.Development }
@@ -51,6 +52,7 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
             new Dictionary<string, string?>
             {
                 ["ConnectionStrings:waybill"] = connectionString ?? postgres.NewDatabase(),
+                ["ConnectionStrings:rabbitmq"] = await broker.NewVirtualHostAsync(),
                 ["Waybill:PickupSlots:FirstDate"] = "2027-01-04",
                 ["Waybill:PickupSlots:Days"] = $"{PickupDays}",
                 ["Waybill:PickupSlots:Capacity"] = $"{slotCapacity}",
@@ -104,7 +106,9 @@ internal sealed class TestSystem(IHost host) : IAsyncDisposable
         Action<TrackedSessionConfiguration>? configure = null
     )
     {
-        var session = host.TrackActivity(MessagingTimeout);
+        var session = host.TrackActivity(MessagingTimeout)
+            .IncludeExternalTransports()
+            .WaitForCondition(new EveryMessageIsHandled());
         configure?.Invoke(session);
         return session.ExecuteAndWaitAsync(
             (Func<IMessageContext, Task>)(

@@ -41,5 +41,15 @@ public sealed class EventDeliveryTests(PostgresFixture postgres)
         (await system.QueryNotificationsAsync(db => db.Notifications.CountAsync()))
             .Should()
             .Be(1, "the notifications consumer is not affected by the tracking failure");
+        (
+            await system.QueryAsync(db =>
+                db.Database.SqlQuery<int>(
+                        $"SELECT count(*)::int AS \"Value\" FROM wolverine.wolverine_dead_letters"
+                    )
+                    .SingleAsync()
+            )
+        )
+            .Should()
+            .Be(1, "a failed event stays in the database, where it can be replayed");
     }
 }

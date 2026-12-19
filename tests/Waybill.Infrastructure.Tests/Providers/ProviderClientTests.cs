@@ -196,6 +196,7 @@ public sealed class ProviderClientTests
                 new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:waybill"] = "Host=unused",
+                    ["ConnectionStrings:rabbitmq"] = "amqp://unused",
                     ["Waybill:PaymentProvider:BaseAddress"] = "http://payments.test",
                     ["Waybill:NotificationProvider:BaseAddress"] = "http://notifications.test",
                 }
