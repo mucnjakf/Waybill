@@ -90,7 +90,7 @@ public sealed class ValidationApiTests(ApiFactory factory)
                 new Pricing.RouteEndpointDto("10000", "Croatia"),
                 new Pricing.RouteEndpointDto("21000", "HR"),
                 ServiceLevel.Economy,
-                [new ParcelDto(1m, 10, 10, 10)]
+                [new Pricing.QuoteParcelDto(1m, 10, 10, 10)]
             )
         );
 

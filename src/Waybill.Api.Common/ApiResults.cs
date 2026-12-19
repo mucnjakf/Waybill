@@ -1,7 +1,8 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Waybill.Domain.Common;
-using MissingResource = Waybill.Application.Common.NotFound;
+using MissingResource = Waybill.Domain.Common.NotFound;
 
 namespace Waybill.Api.Common;
 
@@ -10,7 +11,7 @@ namespace Waybill.Api.Common;
 /// missing resource 404, a refused state change 409, and a well-formed request that a business
 /// rule refuses 422. Every error body is a problem details document.
 /// </summary>
-internal static class ApiResults
+public static class ApiResults
 {
     public static ValidationProblem Invalid(RequestErrors errors) =>
         TypedResults.ValidationProblem(errors.ToDictionary());

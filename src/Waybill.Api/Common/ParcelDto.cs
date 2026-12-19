@@ -1,5 +1,4 @@
 using System.Globalization;
-using Waybill.Domain.Pricing;
 using Waybill.Domain.Shipments;
 
 namespace Waybill.Api.Common;
@@ -46,13 +45,4 @@ public sealed record ParcelDto(decimal WeightKg, int LengthCm, int WidthCm, int 
             .ToList();
         return valid.All(parcel => parcel is not null) ? [.. valid.OfType<Parcel>()] : null;
     }
-
-    internal static IReadOnlyList<ParcelSpec>? ToSpecs(
-        IReadOnlyList<ParcelDto> parcels,
-        string field,
-        RequestErrors errors
-    ) =>
-        ToParcels(parcels, field, errors) is { } valid
-            ? [.. valid.Select(p => new ParcelSpec(p.WeightKg, p.LengthCm, p.WidthCm, p.HeightCm))]
-            : null;
 }

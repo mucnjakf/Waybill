@@ -20,7 +20,7 @@ public sealed class PricingApiTests(ApiFactory factory)
                 new RouteEndpointDto("10000", "HR"),
                 new RouteEndpointDto("10430", "HR"),
                 ServiceLevel.Economy,
-                [new ParcelDto(0.5m, 10, 10, 10), new ParcelDto(4m, 40, 30, 20)]
+                [new QuoteParcelDto(0.5m, 10, 10, 10), new QuoteParcelDto(4m, 40, 30, 20)]
             )
         );
 

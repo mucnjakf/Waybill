@@ -1,8 +1,13 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Waybill.Api.Common/Waybill.Api.Common.csproj" />
+    <Project Path="src/Waybill.Api.Pricing/Waybill.Api.Pricing.csproj" />
     <Project Path="src/Waybill.Api/Waybill.Api.csproj" />
     <Project Path="src/Waybill.AppHost/Waybill.AppHost.csproj" />
+    <Project Path="src/Waybill.Application.Pricing/Waybill.Application.Pricing.csproj" />
     <Project Path="src/Waybill.Application/Waybill.Application.csproj" />
+    <Project Path="src/Waybill.Domain.Common/Waybill.Domain.Common.csproj" />
+    <Project Path="src/Waybill.Domain.Pricing/Waybill.Domain.Pricing.csproj" />
     <Project Path="src/Waybill.Domain/Waybill.Domain.csproj" />
     <Project Path="src/Waybill.Gateway/Waybill.Gateway.csproj" />
     <Project Path="src/Waybill.Infrastructure/Waybill.Infrastructure.csproj" />

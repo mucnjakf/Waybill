@@ -249,11 +249,30 @@
       "waybill.application": {
         "type": "Project",
         "dependencies": {
+          "Waybill.Application.Pricing": "[1.0.0, )",
           "Waybill.Domain": "[1.0.0, )"
         }
       },
+      "waybill.application.pricing": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Domain.Pricing": "[1.0.0, )"
+        }
+      },
       "waybill.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Domain.Common": "[1.0.0, )"
+        }
+      },
+      "waybill.domain.common": {
         "type": "Project"
+      },
+      "waybill.domain.pricing": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Domain.Common": "[1.0.0, )"
+        }
       },
       "waybill.infrastructure": {
         "type": "Project",

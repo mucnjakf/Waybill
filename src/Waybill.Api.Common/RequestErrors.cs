@@ -6,7 +6,7 @@ namespace Waybill.Api.Common;
 /// Collects what is wrong with a request, field by field, so that a client learns about every
 /// problem at once. Each check returns the valid value, or <see langword="null"/> after recording why.
 /// </summary>
-internal sealed class RequestErrors
+public sealed class RequestErrors
 {
     private readonly Dictionary<string, List<string>> _errors = [];
 

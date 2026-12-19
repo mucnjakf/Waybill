@@ -80,10 +80,17 @@ public static class DataSetGenerator
             tariffs,
             serviceLevel,
             TariffZones.Between(Endpoint(sender), Endpoint(recipient)),
-            [.. parcels.Select(p => new ParcelSpec(p.WeightKg, p.LengthCm, p.WidthCm, p.HeightCm))]
+            [.. parcels.Select(Spec)]
         ) switch
         {
             Quote quote => quote.Total,
+            RuleViolation violation => throw new InvalidOperationException(violation.Reason),
+        };
+
+    private static ParcelSpec Spec(ParcelRow parcel) =>
+        ParcelSpec.Create(parcel.WeightKg, parcel.LengthCm, parcel.WidthCm, parcel.HeightCm) switch
+        {
+            ParcelSpec spec => spec,
             RuleViolation violation => throw new InvalidOperationException(violation.Reason),
         };
 

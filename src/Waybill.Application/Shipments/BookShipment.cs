@@ -187,12 +187,11 @@ public sealed class BookShipment(
             ServiceLevel = command.ServiceLevel,
             Parcels =
             [
-                .. command.Parcels.Select(parcel => new ParcelSpec(
-                    parcel.WeightKg,
-                    parcel.LengthCm,
-                    parcel.WidthCm,
-                    parcel.HeightCm
-                )),
+                .. command.Parcels.Select(parcel =>
+                    ParcelSpec
+                        .Create(parcel.WeightKg, parcel.LengthCm, parcel.WidthCm, parcel.HeightCm)
+                        .OrThrow()
+                ),
             ],
         };
 }

@@ -12,7 +12,7 @@ public sealed class DomainEventDispatcherTests
 {
     public static TheoryData<Type> DomainEventTypes =>
         [
-            .. typeof(IDomainEvent)
+            .. typeof(ShipmentRejected)
                 .Assembly.GetTypes()
                 .Where(type => type.IsAssignableTo(typeof(IDomainEvent)) && !type.IsAbstract),
         ];

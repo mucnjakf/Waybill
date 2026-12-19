@@ -4,7 +4,7 @@ using Waybill.Api.Common;
 using Waybill.Application.Shipments;
 using Waybill.Domain.Common;
 using Waybill.Domain.Shipments;
-using MissingResource = Waybill.Application.Common.NotFound;
+using MissingResource = Waybill.Domain.Common.NotFound;
 
 namespace Waybill.Api.Shipments;
 

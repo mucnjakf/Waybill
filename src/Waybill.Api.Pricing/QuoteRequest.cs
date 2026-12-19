@@ -8,14 +8,14 @@ public sealed record QuoteRequest(
     RouteEndpointDto From,
     RouteEndpointDto To,
     ServiceLevel ServiceLevel,
-    IReadOnlyList<ParcelDto> Parcels
+    IReadOnlyList<QuoteParcelDto> Parcels
 )
 {
     internal GetQuoteQuery? ToQuery(RequestErrors errors)
     {
         var from = From.ToRouteEndpoint("from", errors);
         var to = To.ToRouteEndpoint("to", errors);
-        var parcels = ParcelDto.ToSpecs(Parcels, "parcels", errors);
+        var parcels = QuoteParcelDto.ToSpecs(Parcels, "parcels", errors);
         return (from, to, parcels) is ({ } f, { } t, { } p)
             ? new GetQuoteQuery
             {

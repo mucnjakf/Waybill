@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
 using Waybill.Api.Common;
 using Waybill.Application.Pricing;
 using Waybill.Domain.Common;
@@ -7,7 +10,7 @@ using Waybill.Domain.Pricing;
 
 namespace Waybill.Api.Pricing;
 
-internal static class PricingEndpoints
+public static class PricingEndpoints
 {
     extension(IEndpointRouteBuilder app)
     {
