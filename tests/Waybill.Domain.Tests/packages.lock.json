@@ -128,6 +128,12 @@
         }
       },
       "waybill.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Domain.Common": "[1.0.0, )"
+        }
+      },
+      "waybill.domain.common": {
         "type": "Project"
       }
     }

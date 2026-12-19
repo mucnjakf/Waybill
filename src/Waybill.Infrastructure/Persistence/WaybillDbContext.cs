@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Waybill.Domain.Billing;
 using Waybill.Domain.Common;
@@ -17,6 +18,14 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     : DbContext(options)
 {
     public const string Schema = "waybill";
+
+    /// <summary>Where the value objects are found that the conventions map.</summary>
+    private static readonly Assembly[] DomainAssemblies =
+    [
+        typeof(ShipmentId).Assembly,
+        typeof(Shipment).Assembly,
+        typeof(Notification).Assembly,
+    ];
 
     public DbSet<Shipment> Shipments => Set<Shipment>();
 
@@ -41,7 +50,7 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<Enum>().HaveConversion<string>();
-        foreach (var valueObject in SingleValueObjectType.In(typeof(ShipmentId).Assembly))
+        foreach (var valueObject in DomainAssemblies.SelectMany(SingleValueObjectType.In))
         {
             configurationBuilder
                 .Properties(valueObject.Type)

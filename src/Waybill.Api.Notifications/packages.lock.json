@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0": {
+      "waybill.application.common": {
+        "type": "Project"
+      },
+      "waybill.application.notifications": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Common": "[1.0.0, )",
+          "Waybill.Domain.Notifications": "[1.0.0, )"
+        }
+      },
+      "waybill.domain.common": {
+        "type": "Project"
+      },
+      "waybill.domain.notifications": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Domain.Common": "[1.0.0, )"
+        }
+      }
+    },
+    "net11.0/linux-arm64": {},
+    "net11.0/linux-x64": {}
+  }
+}

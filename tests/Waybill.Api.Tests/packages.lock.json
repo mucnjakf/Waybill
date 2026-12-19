@@ -635,19 +635,50 @@
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
           "Scalar.AspNetCore": "[3.3.0, )",
+          "Waybill.Api.Notifications": "[1.0.0, )",
           "Waybill.Application": "[1.0.0, )",
           "Waybill.Infrastructure": "[1.0.0, )",
           "Waybill.ServiceDefaults": "[1.0.0, )"
         }
       },
+      "waybill.api.notifications": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Notifications": "[1.0.0, )"
+        }
+      },
       "waybill.application": {
         "type": "Project",
         "dependencies": {
+          "Waybill.Application.Common": "[1.0.0, )",
+          "Waybill.Application.Notifications": "[1.0.0, )",
           "Waybill.Domain": "[1.0.0, )"
         }
       },
-      "waybill.domain": {
+      "waybill.application.common": {
         "type": "Project"
+      },
+      "waybill.application.notifications": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Common": "[1.0.0, )",
+          "Waybill.Domain.Notifications": "[1.0.0, )"
+        }
+      },
+      "waybill.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Domain.Common": "[1.0.0, )"
+        }
+      },
+      "waybill.domain.common": {
+        "type": "Project"
+      },
+      "waybill.domain.notifications": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Domain.Common": "[1.0.0, )"
+        }
       },
       "waybill.infrastructure": {
         "type": "Project",

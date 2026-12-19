@@ -1,9 +1,14 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Waybill.Api/Waybill.Api.csproj" />
+    <Project Path="src/Waybill.Api.Notifications/Waybill.Api.Notifications.csproj" />
     <Project Path="src/Waybill.AppHost/Waybill.AppHost.csproj" />
     <Project Path="src/Waybill.Application/Waybill.Application.csproj" />
+    <Project Path="src/Waybill.Application.Common/Waybill.Application.Common.csproj" />
+    <Project Path="src/Waybill.Application.Notifications/Waybill.Application.Notifications.csproj" />
     <Project Path="src/Waybill.Domain/Waybill.Domain.csproj" />
+    <Project Path="src/Waybill.Domain.Common/Waybill.Domain.Common.csproj" />
+    <Project Path="src/Waybill.Domain.Notifications/Waybill.Domain.Notifications.csproj" />
     <Project Path="src/Waybill.Gateway/Waybill.Gateway.csproj" />
     <Project Path="src/Waybill.Infrastructure/Waybill.Infrastructure.csproj" />
     <Project Path="src/Waybill.ServiceDefaults/Waybill.ServiceDefaults.csproj" />

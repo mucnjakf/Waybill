@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Routing;
 using Waybill.Application.Notifications;
 using Waybill.Domain.Common;
 
 namespace Waybill.Api.Notifications;
 
-internal static class NotificationEndpoints
+public static class NotificationEndpoints
 {
     extension(IEndpointRouteBuilder app)
     {

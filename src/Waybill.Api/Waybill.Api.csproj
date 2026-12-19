@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
+    <ProjectReference Include="..\Waybill.Api.Notifications\Waybill.Api.Notifications.csproj" />
     <ProjectReference Include="..\Waybill.Application\Waybill.Application.csproj" />
     <ProjectReference Include="..\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
     <ProjectReference Include="..\Waybill.ServiceDefaults\Waybill.ServiceDefaults.csproj" />
