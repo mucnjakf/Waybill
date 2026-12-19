@@ -6,12 +6,17 @@ using Waybill.SharedKernel;
 namespace Waybill.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// Pricing's schema is reached two ways: a database the monolith's migrations created hands its
-/// tariff table over, and a database without one gets a new table. Both must end in the same state.
+/// Pricing's schema is reached two ways: up to S1 the monolith handed its tariff table over, and the
+/// service creates a new table in its own database. Both must end in the same state. The monolith then
+/// drops its copy.
 /// </summary>
 public sealed class PricingSchemaTests(PostgresFixture postgres)
 {
-    private const string MonolithSchemaMigration = "20261217200652_InitialSchema";
+    /// <summary>The last monolith migration that still owns the tariffs.</summary>
+    private const string MonolithMigrationOwningTariffs = "20261217200652_InitialSchema";
+
+    /// <summary>The last migration before Pricing became a service.</summary>
+    private const string LastMigrationWithPricing = "20261219135856_DropTrackingEvents";
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -29,49 +34,23 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Starting_keeps_the_tariffs_in_the_pricing_schema_only()
-    {
-        var connectionString = postgres.NewDatabase();
-        await using var system = await TestSystem.StartAsync(
-            postgres,
-            connectionString: connectionString
-        );
-
-        (await TariffTablesAsync(connectionString)).Should().Equal("pricing.tariffs");
-    }
-
-    [Fact]
     public async Task A_monolith_database_hands_its_tariffs_over_with_their_rows()
     {
-        var connectionString = postgres.NewDatabase();
-        await using (var monolith = ModuleContexts.Shipments(connectionString))
-        {
-            await monolith.Database.MigrateAsync(MonolithSchemaMigration, Cancellation);
-            await monolith.Database.ExecuteSqlRawAsync(
-                """
-                INSERT INTO waybill.tariffs
-                    (id, service_level, zone, min_weight_kg, max_weight_kg, price_amount, price_currency)
-                VALUES (1, 'Standard', 'Local', 0, 1, 9.99, 'EUR')
-                """,
-                Cancellation
-            );
-        }
+        var connectionString = await HandedOverDatabaseAsync();
 
-        await using var system = await TestSystem.StartAsync(
-            postgres,
-            connectionString: connectionString
-        );
-
-        var tariffs = await system.QueryPricingAsync(db => db.Tariffs.ToListAsync(Cancellation));
-        tariffs.Should().ContainSingle().Which.Price.Should().Be(Money.Eur(9.99m));
+        await using var pricing = ModuleContexts.Pricing(connectionString);
+        (await pricing.Tariffs.ToListAsync(Cancellation))
+            .Should()
+            .ContainSingle()
+            .Which.Price.Should()
+            .Be(Money.Eur(9.99m));
         (await TariffTablesAsync(connectionString)).Should().Equal("pricing.tariffs");
     }
 
     [Fact]
-    public async Task Pricing_alone_creates_the_table_the_monolith_hands_over()
+    public async Task The_service_creates_the_table_the_monolith_handed_over()
     {
-        var handedOver = postgres.NewDatabase();
-        await using (await TestSystem.StartAsync(postgres, connectionString: handedOver)) { }
+        var handedOver = await HandedOverDatabaseAsync();
 
         var created = postgres.NewDatabase();
         await using (var pricing = ModuleContexts.Pricing(created))
@@ -83,6 +62,60 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
         (await DescribeTariffTableAsync(created))
             .Should()
             .Equal(await DescribeTariffTableAsync(handedOver));
+    }
+
+    [Fact]
+    public async Task The_monolith_drops_its_copy()
+    {
+        var connectionString = await HandedOverDatabaseAsync();
+
+        await using var monolith = ModuleContexts.Shipments(connectionString);
+        await monolith.Database.MigrateAsync(Cancellation);
+
+        (
+            await SchemaInspector.TablesInSchemaAsync(
+                connectionString,
+                PricingDbContext.Schema,
+                Cancellation
+            )
+        )
+            .Should()
+            .BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_new_monolith_database_holds_no_tariffs()
+    {
+        var connectionString = postgres.NewDatabase();
+        await using var monolith = ModuleContexts.Shipments(connectionString);
+
+        await monolith.Database.MigrateAsync(Cancellation);
+
+        (await TariffTablesAsync(connectionString)).Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// A database of the version before: the monolith left one tariff, and the Pricing module took it
+    /// over.
+    /// </summary>
+    private async Task<string> HandedOverDatabaseAsync()
+    {
+        var connectionString = postgres.NewDatabase();
+        await using var monolith = ModuleContexts.Shipments(connectionString);
+        await monolith.Database.MigrateAsync(MonolithMigrationOwningTariffs, Cancellation);
+        await monolith.Database.ExecuteSqlRawAsync(
+            """
+            INSERT INTO waybill.tariffs
+                (id, service_level, zone, min_weight_kg, max_weight_kg, price_amount, price_currency)
+            VALUES (1, 'Standard', 'Local', 0, 1, 9.99, 'EUR')
+            """,
+            Cancellation
+        );
+        await monolith.Database.MigrateAsync(LastMigrationWithPricing, Cancellation);
+
+        await using var pricing = ModuleContexts.Pricing(connectionString);
+        await pricing.Database.MigrateAsync(Cancellation);
+        return connectionString;
     }
 
     private static Task<List<string>> TariffTablesAsync(string connectionString) =>
