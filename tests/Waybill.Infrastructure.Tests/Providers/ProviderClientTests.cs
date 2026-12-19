@@ -8,8 +8,8 @@ using Waybill.Application.Common.Providers;
 using Waybill.Application.Notifications;
 using Waybill.Domain.Common;
 using Waybill.Domain.Notifications;
+using Waybill.Infrastructure.Notifications.Providers;
 using Waybill.Infrastructure.Providers;
-using Waybill.Infrastructure.Providers.Notifications;
 using Waybill.Infrastructure.Providers.Payments;
 
 namespace Waybill.Infrastructure.Tests.Providers;
@@ -181,10 +181,10 @@ public sealed class ProviderClientTests
         };
 
     private static IPaymentProvider PaymentProvider(StubHandler stub) =>
-        Services(ProviderOptions.PaymentProvider, stub).GetRequiredService<IPaymentProvider>();
+        Services(PaymentProviderClient.Section, stub).GetRequiredService<IPaymentProvider>();
 
     private static INotificationProvider NotificationProvider(StubHandler stub) =>
-        Services(ProviderOptions.NotificationProvider, stub)
+        Services(NotificationProviderClient.Section, stub)
             .GetRequiredService<INotificationProvider>();
 
     private static ServiceProvider Services(string clientName, StubHandler stub)
@@ -194,6 +194,7 @@ public sealed class ProviderClientTests
                 new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:waybill"] = "Host=unused",
+                    ["ConnectionStrings:rabbitmq"] = "amqp://unused",
                     ["Waybill:PickupSlots:FirstDate"] = "2027-01-04",
                     ["Waybill:PickupSlots:Days"] = "1",
                     ["Waybill:PaymentProvider:BaseAddress"] = "http://payments.test",
@@ -205,7 +206,10 @@ public sealed class ProviderClientTests
         services.AddSingleton<IConfiguration>(configuration);
         services.AddLogging();
         services.AddApplication();
-        services.AddInfrastructure(configuration);
+        services.AddInfrastructure(configuration, typeof(ProviderClientTests).Assembly);
+        services.AddProviderClient<INotificationProvider, NotificationProviderClient>(
+            NotificationProviderClient.Section
+        );
         services.AddHttpClient(clientName).ConfigurePrimaryHttpMessageHandler(() => stub);
         return services.BuildServiceProvider();
     }

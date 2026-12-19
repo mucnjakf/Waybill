@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Waybill.Notifications.Service.Tests" />
+    <InternalsVisibleTo Include="Waybill.Infrastructure.Tests" />
+    <InternalsVisibleTo Include="Waybill.ExternalSystems.Tests" />
+    <InternalsVisibleTo Include="Waybill.DataGenerator" />
+    <InternalsVisibleTo Include="Waybill.DataGenerator.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Waybill.Application.Notifications\Waybill.Application.Notifications.csproj" />
+    <ProjectReference Include="..\Waybill.Infrastructure.Common\Waybill.Infrastructure.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

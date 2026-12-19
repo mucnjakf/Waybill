@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Waybill.Application.Billing;
 using Waybill.Application.Common.Events;
 using Waybill.Application.Delivery;
-using Waybill.Application.Notifications;
 using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tracking;
@@ -37,30 +36,24 @@ public static class ApplicationServices
             services.AddScoped<ConfirmPickup>();
             services.AddScoped<RecordDeliveryAttempt>();
             services.AddScoped<GetTrackingTimeline>();
-            services.AddScoped<ListNotifications>();
 
-            // Handlers run in registration order: state changes first, the external provider last.
+            // Handlers run in registration order: state changes first.
             services.AddScoped<IDomainEventHandler<ShipmentConfirmed>, TrackingTimelineUpdater>();
-            services.AddScoped<IDomainEventHandler<ShipmentConfirmed>, NotificationSender>();
 
             services.AddScoped<IDomainEventHandler<ShipmentCancelled>, PaymentSettlement>();
             services.AddScoped<IDomainEventHandler<ShipmentCancelled>, TrackingTimelineUpdater>();
-            services.AddScoped<IDomainEventHandler<ShipmentCancelled>, NotificationSender>();
 
             services.AddScoped<IDomainEventHandler<ParcelPickedUp>, ShipmentProgress>();
             services.AddScoped<IDomainEventHandler<ParcelPickedUp>, PaymentSettlement>();
             services.AddScoped<IDomainEventHandler<ParcelPickedUp>, TrackingTimelineUpdater>();
-            services.AddScoped<IDomainEventHandler<ParcelPickedUp>, NotificationSender>();
 
             services.AddScoped<
                 IDomainEventHandler<DeliveryAttemptFailed>,
                 TrackingTimelineUpdater
             >();
-            services.AddScoped<IDomainEventHandler<DeliveryAttemptFailed>, NotificationSender>();
 
             services.AddScoped<IDomainEventHandler<ParcelDelivered>, ShipmentProgress>();
             services.AddScoped<IDomainEventHandler<ParcelDelivered>, TrackingTimelineUpdater>();
-            services.AddScoped<IDomainEventHandler<ParcelDelivered>, NotificationSender>();
 
             return services;
         }

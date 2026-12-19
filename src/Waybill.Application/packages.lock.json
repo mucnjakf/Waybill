@@ -5,11 +5,10 @@
       "waybill.application.common": {
         "type": "Project"
       },
-      "waybill.application.notifications": {
+      "waybill.delivery.contracts": {
         "type": "Project",
         "dependencies": {
-          "Waybill.Application.Common": "[1.0.0, )",
-          "Waybill.Domain.Notifications": "[1.0.0, )"
+          "Waybill.Application.Common": "[1.0.0, )"
         }
       },
       "waybill.domain": {
@@ -21,10 +20,10 @@
       "waybill.domain.common": {
         "type": "Project"
       },
-      "waybill.domain.notifications": {
+      "waybill.shipments.contracts": {
         "type": "Project",
         "dependencies": {
-          "Waybill.Domain.Common": "[1.0.0, )"
+          "Waybill.Application.Common": "[1.0.0, )"
         }
       }
     },

@@ -5,9 +5,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Waybill.Infrastructure.Notifications\Waybill.Infrastructure.Notifications.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" />
   </ItemGroup>
 </Project>

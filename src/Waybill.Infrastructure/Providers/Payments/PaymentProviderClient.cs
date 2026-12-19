@@ -16,6 +16,8 @@ namespace Waybill.Infrastructure.Providers.Payments;
 /// </summary>
 internal sealed class PaymentProviderClient(HttpClient httpClient) : IPaymentProvider
 {
+    public const string Section = "Waybill:PaymentProvider";
+
     public async Task<PaymentAuthorization> AuthorizeAsync(
         ShipmentId shipmentId,
         Money amount,

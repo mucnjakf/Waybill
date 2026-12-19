@@ -11,7 +11,7 @@ aspire do prepare-compose -o deploy/compose
 docker compose --project-directory deploy/compose --env-file deploy/compose/.env.Production up --detach --wait
 ```
 
-The first command builds the service images (`api:latest`, `gateway:latest`, `external-systems:latest`) and writes `docker-compose.yaml` and `.env.Production`. The second starts the stack and returns once every service is healthy. `.env.Production` holds the image names, the ports and a generated database password; Git ignores it.
+The first command builds the service images (`api:latest`, `notifications:latest`, `gateway:latest`, `external-systems:latest`) and writes `docker-compose.yaml` and `.env.Production`. The second starts the stack and returns once every service is healthy. `.env.Production` holds the image names, the ports and the generated passwords of the database and the broker; Git ignores it.
 
 Every service has a health check and restarts after a crash, and starts only after the services it depends on are healthy.
 
@@ -25,6 +25,22 @@ Every service has a health check and restarts after a crash, and starts only aft
 ```sh
 WAYBILL_GATEWAY_URL=http://localhost:5100 dotnet test --project tests/Waybill.AcceptanceTests
 ```
+
+## Cut over from the version without the service
+
+Moves Notifications out of the running monolith, with its data. The old version runs as a Compose stack; the checkout is the version in which Notifications is a service. From its repository root:
+
+```sh
+aspire do prepare-compose -o deploy/compose
+deploy/cut-over.sh
+```
+
+1. The broker and the service are started. The service creates its tables and its queue. The old version still runs.
+2. The gateway is stopped, so no request comes in, and then the monolith.
+3. The notifications and the contacts of every confirmed shipment are copied into the service's database, and the rows are counted on both sides.
+4. The new version starts, the gateway last.
+
+The public API is down from step 2 to step 4; the script prints how long. If something fails in between, it starts the old version again and removes the broker, the service and its database. Never start the new version on the old database without this script: the service would not have the old notifications, nor the contacts of the shipments that are still on their way.
 
 ## Crash a container (FS3)
 

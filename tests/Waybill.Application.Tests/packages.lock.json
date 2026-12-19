@@ -143,8 +143,9 @@
         "type": "Project",
         "dependencies": {
           "Waybill.Application.Common": "[1.0.0, )",
-          "Waybill.Application.Notifications": "[1.0.0, )",
-          "Waybill.Domain": "[1.0.0, )"
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
+          "Waybill.Domain": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )"
         }
       },
       "waybill.application.common": {
@@ -154,7 +155,15 @@
         "type": "Project",
         "dependencies": {
           "Waybill.Application.Common": "[1.0.0, )",
-          "Waybill.Domain.Notifications": "[1.0.0, )"
+          "Waybill.Delivery.Contracts": "[1.0.0, )",
+          "Waybill.Domain.Notifications": "[1.0.0, )",
+          "Waybill.Shipments.Contracts": "[1.0.0, )"
+        }
+      },
+      "waybill.delivery.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Common": "[1.0.0, )"
         }
       },
       "waybill.domain": {
@@ -170,6 +179,12 @@
         "type": "Project",
         "dependencies": {
           "Waybill.Domain.Common": "[1.0.0, )"
+        }
+      },
+      "waybill.shipments.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Common": "[1.0.0, )"
         }
       }
     }

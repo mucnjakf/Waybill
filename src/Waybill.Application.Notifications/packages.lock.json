@@ -5,6 +5,12 @@
       "waybill.application.common": {
         "type": "Project"
       },
+      "waybill.delivery.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Common": "[1.0.0, )"
+        }
+      },
       "waybill.domain.common": {
         "type": "Project"
       },
@@ -12,6 +18,12 @@
         "type": "Project",
         "dependencies": {
           "Waybill.Domain.Common": "[1.0.0, )"
+        }
+      },
+      "waybill.shipments.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Common": "[1.0.0, )"
         }
       }
     },

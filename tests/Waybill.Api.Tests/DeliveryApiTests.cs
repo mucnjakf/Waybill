@@ -1,11 +1,9 @@
 using System.Net;
 using Waybill.Api.Delivery;
-using Waybill.Api.Notifications;
 using Waybill.Api.Shipments;
 using Waybill.Api.Tests.Support;
 using Waybill.Api.Tracking;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Tracking;
 
@@ -67,19 +65,6 @@ public sealed class DeliveryApiTests(ApiFactory factory)
                 TrackingEventType.PickedUp,
                 TrackingEventType.DeliveryAttemptFailed,
                 TrackingEventType.Delivered
-            );
-        (
-            await _client.GetAsync<List<NotificationResponse>>(
-                $"/api/notifications?shipmentId={shipment.Id}"
-            )
-        )
-            .Select(n => n.Template)
-            .Should()
-            .Equal(
-                NotificationTemplate.BookingConfirmed,
-                NotificationTemplate.ParcelPickedUp,
-                NotificationTemplate.DeliveryAttemptFailed,
-                NotificationTemplate.ParcelDelivered
             );
     }
 

@@ -35,6 +35,10 @@ internal sealed class Scenario
 
     public FakeUnitOfWork UnitOfWork { get; } = new();
 
+    public InMemoryShipmentContacts ShipmentContacts { get; } = new();
+
+    public FakeNotificationsUnitOfWork NotificationsUnitOfWork { get; } = new();
+
     public BookShipment BookShipment() =>
         new(
             new GetQuote(new InMemoryTariffs()),
@@ -66,7 +70,7 @@ internal sealed class Scenario
     public TrackingTimelineUpdater TrackingTimelineUpdater() => new(TrackingEvents, UnitOfWork);
 
     public NotificationSender NotificationSender() =>
-        new(Shipments, Notifications, NotificationProvider, UnitOfWork, Clock);
+        new(ShipmentContacts, Notifications, NotificationProvider, NotificationsUnitOfWork, Clock);
 
     public PickupSlot OpenSlot(int capacity = 10, int reserved = 0) =>
         PickupSlots.Add(TestData.SlotIn(TestData.SenderArea, capacity), reserved);

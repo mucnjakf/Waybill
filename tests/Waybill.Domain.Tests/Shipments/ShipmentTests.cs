@@ -48,7 +48,15 @@ public sealed class ShipmentTests
             .DomainEvents.Should()
             .ContainSingle()
             .Which.Should()
-            .Be(new ShipmentConfirmed(shipment.Id, shipment.TrackingNumber, TestData.Now));
+            .Be(
+                new ShipmentConfirmed(
+                    shipment.Id,
+                    shipment.TrackingNumber,
+                    shipment.Sender,
+                    shipment.Recipient,
+                    TestData.Now
+                )
+            );
     }
 
     [Fact]

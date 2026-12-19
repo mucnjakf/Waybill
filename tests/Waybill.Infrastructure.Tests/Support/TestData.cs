@@ -44,9 +44,9 @@ internal static class TestData
             PickupSlotId = slotId,
         };
 
-    public static Shipment ShipmentWithTwoParcels() =>
+    public static Shipment ShipmentWithTwoParcels(TrackingNumber? trackingNumber = null) =>
         Shipment.Create(
-            TrackingNumber.New(),
+            trackingNumber ?? TrackingNumber.New(),
             Sender,
             Recipient,
             [ParcelOf(2m), ParcelOf(12.5m)],

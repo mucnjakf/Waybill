@@ -22,6 +22,26 @@ services:
       timeout: "3s"
       retries: 5
       start_period: "30s"
+  rabbitmq:
+    image: "docker.io/library/rabbitmq:4.4"
+    environment:
+      RABBITMQ_DEFAULT_USER: "guest"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"
+    expose:
+      - "5672"
+    networks:
+      - "aspire"
+    restart: "unless-stopped"
+    healthcheck:
+      test:
+        - "CMD"
+        - "bash"
+        - "-c"
+        - "exec 3<>/dev/tcp/127.0.0.1/5672"
+      interval: "5s"
+      timeout: "3s"
+      retries: 5
+      start_period: "30s"
   external-systems:
     image: "${EXTERNAL_SYSTEMS_IMAGE}"
     environment:
@@ -62,12 +82,65 @@ services:
       EXTERNAL_SYSTEMS_HTTP: "http://external-systems:${EXTERNAL_SYSTEMS_PORT}"
       services__external-systems__http__0: "http://external-systems:${EXTERNAL_SYSTEMS_PORT}"
       EXTERNAL_SYSTEMS_HTTPS: "https://external-systems:${EXTERNAL_SYSTEMS_PORT}"
+      ConnectionStrings__rabbitmq: "amqp://guest:${RABBITMQ_PASSWORD}@rabbitmq:5672"
+      RABBITMQ_HOST: "rabbitmq"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USERNAME: "guest"
+      RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD}"
+      RABBITMQ_URI: "amqp://guest:${RABBITMQ_PASSWORD}@rabbitmq:5672"
     expose:
       - "${API_PORT}"
     depends_on:
       postgres:
         condition: "service_healthy"
       external-systems:
+        condition: "service_healthy"
+      rabbitmq:
+        condition: "service_healthy"
+    networks:
+      - "aspire"
+    restart: "unless-stopped"
+    healthcheck:
+      test:
+        - "CMD"
+        - "bash"
+        - "-c"
+        - "exec 3<>/dev/tcp/127.0.0.1/$${HTTP_PORTS%%;*} && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"
+      interval: "5s"
+      timeout: "3s"
+      retries: 5
+      start_period: "30s"
+  notifications:
+    image: "${NOTIFICATIONS_IMAGE}"
+    environment:
+      OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY: "in_memory"
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      HTTP_PORTS: "${NOTIFICATIONS_PORT}"
+      ConnectionStrings__notifications: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=notifications"
+      NOTIFICATIONS_HOST: "postgres"
+      NOTIFICATIONS_PORT: "5432"
+      NOTIFICATIONS_USERNAME: "postgres"
+      NOTIFICATIONS_PASSWORD: "${POSTGRES_PASSWORD}"
+      NOTIFICATIONS_URI: "postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/notifications"
+      NOTIFICATIONS_JDBCCONNECTIONSTRING: "jdbc:postgresql://postgres:5432/notifications"
+      NOTIFICATIONS_DATABASENAME: "notifications"
+      EXTERNAL_SYSTEMS_HTTP: "http://external-systems:${EXTERNAL_SYSTEMS_PORT}"
+      services__external-systems__http__0: "http://external-systems:${EXTERNAL_SYSTEMS_PORT}"
+      EXTERNAL_SYSTEMS_HTTPS: "https://external-systems:${EXTERNAL_SYSTEMS_PORT}"
+      ConnectionStrings__rabbitmq: "amqp://guest:${RABBITMQ_PASSWORD}@rabbitmq:5672"
+      RABBITMQ_HOST: "rabbitmq"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USERNAME: "guest"
+      RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD}"
+      RABBITMQ_URI: "amqp://guest:${RABBITMQ_PASSWORD}@rabbitmq:5672"
+    expose:
+      - "${NOTIFICATIONS_PORT}"
+    depends_on:
+      postgres:
+        condition: "service_healthy"
+      external-systems:
+        condition: "service_healthy"
+      rabbitmq:
         condition: "service_healthy"
     networks:
       - "aspire"
@@ -91,10 +164,15 @@ services:
       API_HTTP: "http://api:${API_PORT}"
       services__api__http__0: "http://api:${API_PORT}"
       API_HTTPS: "https://api:${API_PORT}"
+      NOTIFICATIONS_HTTP: "http://notifications:${NOTIFICATIONS_PORT}"
+      services__notifications__http__0: "http://notifications:${NOTIFICATIONS_PORT}"
+      NOTIFICATIONS_HTTPS: "https://notifications:${NOTIFICATIONS_PORT}"
     ports:
       - "5100:${GATEWAY_PORT}"
     depends_on:
       api:
+        condition: "service_healthy"
+      notifications:
         condition: "service_healthy"
     networks:
       - "aspire"

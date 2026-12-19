@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\tools\Waybill.ExternalSystems\Waybill.ExternalSystems.csproj" />
     <ProjectReference Include="..\..\src\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Waybill.Infrastructure.Notifications\Waybill.Infrastructure.Notifications.csproj" />
   </ItemGroup>
 
   <ItemGroup>

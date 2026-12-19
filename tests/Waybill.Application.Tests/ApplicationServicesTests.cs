@@ -5,7 +5,6 @@ using Waybill.Application.Billing;
 using Waybill.Application.Common;
 using Waybill.Application.Common.Events;
 using Waybill.Application.Delivery;
-using Waybill.Application.Notifications;
 using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
@@ -51,7 +50,7 @@ public sealed class ApplicationServicesTests
     }
 
     [Fact]
-    public void Pickup_changes_state_before_it_calls_the_notification_provider()
+    public void Pickup_changes_state_before_it_records_the_timeline()
     {
         using var scope = BuildServiceProvider().CreateScope();
 
@@ -62,8 +61,7 @@ public sealed class ApplicationServicesTests
             .Equal(
                 typeof(ShipmentProgress),
                 typeof(PaymentSettlement),
-                typeof(TrackingTimelineUpdater),
-                typeof(NotificationSender)
+                typeof(TrackingTimelineUpdater)
             );
     }
 
@@ -78,9 +76,7 @@ public sealed class ApplicationServicesTests
         services.AddScoped<IPickupSlotRepository, InMemoryPickupSlots>();
         services.AddScoped<ITariffRepository, InMemoryTariffs>();
         services.AddScoped<ITrackingEventRepository, InMemoryTrackingEvents>();
-        services.AddScoped<INotificationRepository, InMemoryNotifications>();
         services.AddScoped<IPaymentProvider, FakePaymentProvider>();
-        services.AddScoped<INotificationProvider, FakeNotificationProvider>();
         services.AddScoped<IUnitOfWork, FakeUnitOfWork>();
         return services.BuildServiceProvider(
             new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }

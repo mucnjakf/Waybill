@@ -1,17 +1,23 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Waybill.Api/Waybill.Api.csproj" />
+    <Project Path="src/Waybill.Api.Common/Waybill.Api.Common.csproj" />
     <Project Path="src/Waybill.Api.Notifications/Waybill.Api.Notifications.csproj" />
     <Project Path="src/Waybill.AppHost/Waybill.AppHost.csproj" />
     <Project Path="src/Waybill.Application/Waybill.Application.csproj" />
     <Project Path="src/Waybill.Application.Common/Waybill.Application.Common.csproj" />
     <Project Path="src/Waybill.Application.Notifications/Waybill.Application.Notifications.csproj" />
+    <Project Path="src/Waybill.Delivery.Contracts/Waybill.Delivery.Contracts.csproj" />
     <Project Path="src/Waybill.Domain/Waybill.Domain.csproj" />
     <Project Path="src/Waybill.Domain.Common/Waybill.Domain.Common.csproj" />
     <Project Path="src/Waybill.Domain.Notifications/Waybill.Domain.Notifications.csproj" />
     <Project Path="src/Waybill.Gateway/Waybill.Gateway.csproj" />
     <Project Path="src/Waybill.Infrastructure/Waybill.Infrastructure.csproj" />
+    <Project Path="src/Waybill.Infrastructure.Common/Waybill.Infrastructure.Common.csproj" />
+    <Project Path="src/Waybill.Infrastructure.Notifications/Waybill.Infrastructure.Notifications.csproj" />
+    <Project Path="src/Waybill.Notifications.Service/Waybill.Notifications.Service.csproj" />
     <Project Path="src/Waybill.ServiceDefaults/Waybill.ServiceDefaults.csproj" />
+    <Project Path="src/Waybill.Shipments.Contracts/Waybill.Shipments.Contracts.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Waybill.AcceptanceTests/Waybill.AcceptanceTests.csproj" />
@@ -21,6 +27,7 @@
     <Project Path="tests/Waybill.Domain.Tests/Waybill.Domain.Tests.csproj" />
     <Project Path="tests/Waybill.ExternalSystems.Tests/Waybill.ExternalSystems.Tests.csproj" />
     <Project Path="tests/Waybill.Infrastructure.Tests/Waybill.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Waybill.Notifications.Service.Tests/Waybill.Notifications.Service.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Waybill.DataGenerator/Waybill.DataGenerator.csproj" />

@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\Waybill.Application.Common\Waybill.Application.Common.csproj" />
+    <ProjectReference Include="..\Waybill.Delivery.Contracts\Waybill.Delivery.Contracts.csproj" />
     <ProjectReference Include="..\Waybill.Domain.Notifications\Waybill.Domain.Notifications.csproj" />
+    <ProjectReference Include="..\Waybill.Shipments.Contracts\Waybill.Shipments.Contracts.csproj" />
   </ItemGroup>
 </Project>
