@@ -1022,8 +1022,7 @@
         "dependencies": {
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.1, )",
           "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
-          "Waybill.Pricing.Application": "[1.0.0, )",
-          "WolverineFx": "[7.2.0, )"
+          "Waybill.Pricing.Application": "[1.0.0, )"
         }
       },
       "waybill.sharedkernel": {

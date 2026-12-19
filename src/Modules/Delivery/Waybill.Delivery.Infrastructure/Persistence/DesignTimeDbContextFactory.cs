@@ -11,7 +11,7 @@ internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<D
             DeliveryDatabase
                 .Configure(
                     new DbContextOptionsBuilder<DeliveryDbContext>(),
-                    "Host=localhost;Database=waybill;Username=postgres"
+                    "Host=localhost;Database=delivery;Username=postgres"
                 )
                 .Options
         );

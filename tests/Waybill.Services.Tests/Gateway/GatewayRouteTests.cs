@@ -19,8 +19,8 @@ public sealed class GatewayRouteTests : IDisposable
         );
 
     [Theory]
-    [InlineData("/api/shipments", "api")]
-    [InlineData("/api/shipments/1/cancel", "api")]
+    [InlineData("/api/shipments", "shipments")]
+    [InlineData("/api/shipments/1/cancel", "shipments")]
     [InlineData("/api/pricing/quotes", "pricing")]
     [InlineData("/api/billing/payments/1", "billing")]
     [InlineData("/api/delivery/pickup-slots?postalCode=10000", "delivery")]
@@ -39,6 +39,7 @@ public sealed class GatewayRouteTests : IDisposable
     [InlineData("/internal/quotes")]
     [InlineData("/internal/pickup-slots/1")]
     [InlineData("/openapi/v1.json")]
+    [InlineData("/api/unknown")]
     [InlineData("/notifications")]
     public async Task Nothing_else_is_reachable(string path)
     {

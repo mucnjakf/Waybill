@@ -1,14 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Waybill.Api.Tests.Support;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Shipments.Infrastructure.Persistence;
 using Wolverine.Runtime;
 
-namespace Waybill.Api.Tests;
+namespace Waybill.Services.Tests.Shipments;
 
 /// <summary>The order in which the host starts its services, which is the order of registration.</summary>
-public sealed class HostStartTests(ApiFactory api)
+public sealed class HostStartTests(ShipmentsServiceFactory service)
 {
     /// <summary>
     /// The messaging may deliver an event kept from the last run as soon as it starts, so the schema
@@ -17,7 +16,7 @@ public sealed class HostStartTests(ApiFactory api)
     [Fact]
     public void The_messaging_starts_after_the_migration()
     {
-        var started = api
+        var started = service
             .Services.GetServices<IHostedService>()
             .Select(service =>
                 service is IWolverineRuntime ? typeof(IWolverineRuntime) : service.GetType()

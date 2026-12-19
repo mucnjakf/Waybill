@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using NpgsqlTypes;
 using Waybill.DataGenerator.Rows;
@@ -7,15 +8,36 @@ using Waybill.Shipments.Infrastructure.Persistence;
 namespace Waybill.DataGenerator.Loading;
 
 /// <summary>
-/// Copies the monolith's part of the data set, the shipments, into its schema. The columns and value formats are those
+/// The Shipments service's part of the data set: the shipments. The columns and value formats are those
 /// EF Core writes: enumerations by name, money as amount and currency, parcels as JSON with the
 /// property names of the domain type.
 /// </summary>
-internal static class DataSetLoader
+internal static class SeedShipmentsDatabase
 {
+    public const string ConnectionStringName = "shipments";
+
     private static readonly JsonSerializerOptions Json = new();
 
-    public static async Task LoadAsync(
+    public static async Task SeedAsync(
+        string connectionString,
+        DataSet dataSet,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var shipments = new ShipmentsDbContext(
+            ShipmentsDatabase
+                .Configure(new DbContextOptionsBuilder<ShipmentsDbContext>(), connectionString)
+                .Options
+        );
+        await ServiceDatabase.SeedAsync(
+            shipments,
+            shipments.Shipments,
+            connection => LoadAsync(connection, dataSet, cancellationToken),
+            cancellationToken
+        );
+    }
+
+    private static async Task LoadAsync(
         NpgsqlConnection connection,
         DataSet dataSet,
         CancellationToken cancellationToken

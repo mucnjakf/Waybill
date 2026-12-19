@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/Waybill.Api/Waybill.Api.csproj" />
     <Project Path="src/Waybill.AppHost/Waybill.AppHost.csproj" />
     <Project Path="src/Waybill.Gateway/Waybill.Gateway.csproj" />
     <Project Path="src/Waybill.ServiceDefaults/Waybill.ServiceDefaults.csproj" />
@@ -50,6 +49,7 @@
     <Project Path="src/Modules/Shipments/Waybill.Shipments.Contracts/Waybill.Shipments.Contracts.csproj" />
     <Project Path="src/Modules/Shipments/Waybill.Shipments.Domain/Waybill.Shipments.Domain.csproj" />
     <Project Path="src/Modules/Shipments/Waybill.Shipments.Infrastructure/Waybill.Shipments.Infrastructure.csproj" />
+    <Project Path="src/Modules/Shipments/Waybill.Shipments.Service/Waybill.Shipments.Service.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Tracking/">
     <Project Path="src/Modules/Tracking/Waybill.Tracking.Api/Waybill.Tracking.Api.csproj" />
@@ -60,7 +60,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Waybill.AcceptanceTests/Waybill.AcceptanceTests.csproj" />
-    <Project Path="tests/Waybill.Api.Tests/Waybill.Api.Tests.csproj" />
     <Project Path="tests/Waybill.ArchitectureTests/Waybill.ArchitectureTests.csproj" />
     <Project Path="tests/Waybill.Application.Tests/Waybill.Application.Tests.csproj" />
     <Project Path="tests/Waybill.DataGenerator.Tests/Waybill.DataGenerator.Tests.csproj" />

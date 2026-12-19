@@ -105,7 +105,7 @@ public sealed class DeliverySchemaTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task A_new_monolith_database_holds_no_slots_and_no_jobs()
+    public async Task A_new_database_of_Shipments_holds_no_slots_and_no_jobs()
     {
         var connectionString = postgres.NewDatabase();
         await using var monolith = ModuleContexts.Shipments(connectionString);

@@ -7,7 +7,9 @@
 #
 #   deploy/cut-over.sh notifications
 #
-# The module's schema, its new database and its service all have this name.
+# The module's schema, its new database and its service all have this name. Shipments comes last and
+# has nothing to move: its service replaces what is left of the monolith and takes over its database,
+# which is renamed.
 
 set -euo pipefail
 
@@ -17,6 +19,16 @@ drain_timeout=300
 
 compose() {
   docker compose --project-directory deploy/compose --env-file deploy/compose/.env.Production "$@"
+}
+
+# The running container of a service of the old version, which the new Compose file may not know.
+old_container() {
+  docker ps --quiet --filter label=com.docker.compose.project=waybill \
+    --filter "label=com.docker.compose.service=$1"
+}
+
+takes_the_monoliths_database() {
+  [ "$module" = shipments ]
 }
 
 # The server asks for the password on local connections too.
@@ -55,8 +67,8 @@ roll_back() {
   trap - EXIT
   say "Failed. Starting the old version again."
   # Not through Compose: the new file makes the gateway depend on a service that does not exist yet.
-  docker start $old_containers
-  in_postgres dropdb --username postgres --if-exists "$module"
+  docker start "$monolith" "$gateway"
+  takes_the_monoliths_database || in_postgres dropdb --username postgres --if-exists "$module"
   exit 1
 }
 
@@ -77,29 +89,41 @@ if [ "$failed" -ne 0 ]; then
 fi
 
 compose up --detach --wait --no-recreate postgres rabbitmq
-in_postgres createdb --username postgres "$module"
-say "The broker runs and the database '$module' exists."
+if takes_the_monoliths_database; then
+  say "The broker runs."
+else
+  in_postgres createdb --username postgres "$module"
+  say "The broker runs and the database '$module' exists."
+fi
 
 # --- 2. Stop the requests and let the monolith finish ---------------------------------------------
 
-old_containers=$(compose ps --quiet api gateway)
+monolith=$(old_container api)
+gateway=$(old_container gateway)
+if [ -z "$monolith" ] || [ -z "$gateway" ]; then
+  echo "The old version does not run: no container of the API or of the gateway." >&2
+  exit 1
+fi
 # On EXIT, because a trap on ERR does not run for a command that fails inside a function.
 trap roll_back EXIT
 stopped_at=$SECONDS
-compose stop gateway
+docker stop "$gateway"
 say "The public API is down."
 
 until [ "$(stored_messages)" -eq 0 ]; do
   [ $((SECONDS - stopped_at)) -lt "$drain_timeout" ]
   sleep 0.5
 done
-compose stop api
+docker stop "$monolith"
 [ "$(stored_messages)" -eq 0 ]
 say "Every stored message is handled and the monolith is stopped."
 
 # --- 3. Move the data -----------------------------------------------------------------------------
 
-if [ "$module" = pricing ]; then
+if takes_the_monoliths_database; then
+  sql postgres "ALTER DATABASE $monolith_database RENAME TO $module"
+  say "Nothing to copy: the monolith's database is now called '$module'."
+elif [ "$module" = pricing ]; then
   say "Nothing to copy: the tariffs are reference data, which the service creates itself."
 else
   in_postgres bash -o pipefail -c "
@@ -117,6 +141,7 @@ fi
 
 # --- 4. Start the new version; the gateway starts last --------------------------------------------
 
+# With Shipments, the monolith's container is no longer part of the deployment.
 trap - EXIT
-compose up --detach --wait
+compose up --detach --wait --remove-orphans
 say "The public API is up again after $((SECONDS - stopped_at)) s."

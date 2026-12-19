@@ -11,7 +11,7 @@ internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<T
             TrackingDatabase
                 .Configure(
                     new DbContextOptionsBuilder<TrackingDbContext>(),
-                    "Host=localhost;Database=waybill;Username=postgres"
+                    "Host=localhost;Database=tracking;Username=postgres"
                 )
                 .Options
         );

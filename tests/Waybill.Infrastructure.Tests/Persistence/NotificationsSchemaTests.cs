@@ -100,7 +100,7 @@ public sealed class NotificationsSchemaTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task A_new_monolith_database_holds_no_notifications()
+    public async Task A_new_database_of_Shipments_holds_no_notifications()
     {
         var connectionString = postgres.NewDatabase();
         await using var monolith = ModuleContexts.Shipments(connectionString);

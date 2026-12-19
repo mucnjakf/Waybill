@@ -3,7 +3,7 @@ using Waybill.Pricing.Contracts;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Application;
 
-namespace Waybill.Api.Tests.Support;
+namespace Waybill.Services.Tests.Shipments;
 
 /// <summary>
 /// Quotes the same price for every shipment except for two weights, so a test can provoke a declined

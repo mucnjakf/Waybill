@@ -17,7 +17,14 @@ namespace Waybill.Services.Tests.Support;
 public abstract class MessagingServiceFactory<TProgram> : ServiceFactory<TProgram>
     where TProgram : class
 {
-    private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("rabbitmq:4.4").Build();
+    /// <summary>
+    /// The broker is started again when it dies. The container lives on, because a restarted one
+    /// would get another port.
+    /// </summary>
+    private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("rabbitmq:4.4")
+        .WithEntrypoint("bash", "-c")
+        .WithCommand("while true; do docker-entrypoint.sh rabbitmq-server; done")
+        .Build();
 
     public Uri Broker => new(_rabbitMq.GetConnectionString());
 
@@ -29,6 +36,12 @@ public abstract class MessagingServiceFactory<TProgram> : ServiceFactory<TProgra
         await _rabbitMq.StartAsync();
         await base.InitializeAsync();
     }
+
+    /// <summary>The broker still accepts data, but reads none of it.</summary>
+    public Task FreezeBrokerAsync() => SignalBrokerAsync("STOP");
+
+    /// <summary>Kills the broker, which then takes a few seconds to start again.</summary>
+    public Task CrashBrokerAsync() => SignalBrokerAsync("KILL");
 
     public async Task PublishAsync(IIntegrationEvent integrationEvent)
     {
@@ -107,6 +120,12 @@ public abstract class MessagingServiceFactory<TProgram> : ServiceFactory<TProgra
         await base.DisposeAsync();
         await _rabbitMq.DisposeAsync();
         GC.SuppressFinalize(this);
+    }
+
+    private async Task SignalBrokerAsync(string signal)
+    {
+        var result = await _rabbitMq.ExecAsync(["pkill", $"-{signal}", "beam.smp"]);
+        result.ExitCode.Should().Be(0, result.Stderr);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

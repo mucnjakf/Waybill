@@ -12,7 +12,7 @@ internal sealed class DesignTimeDbContextFactory
             NotificationsDatabase
                 .Configure(
                     new DbContextOptionsBuilder<NotificationsDbContext>(),
-                    "Host=localhost;Database=waybill;Username=postgres"
+                    "Host=localhost;Database=notifications;Username=postgres"
                 )
                 .Options
         );

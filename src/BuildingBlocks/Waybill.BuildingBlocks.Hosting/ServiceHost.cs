@@ -14,7 +14,7 @@ using Waybill.ServiceDefaults;
 namespace Waybill.BuildingBlocks.Hosting;
 
 /// <summary>
-/// What every host around one or more modules has in common: the defaults of all deployables, the error
+/// What the hosts of all services have in common: the defaults of all deployables, the error
 /// and JSON conventions, the API description, the health checks and, if it needs it, the messaging.
 /// </summary>
 public static class ServiceHost

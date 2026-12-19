@@ -91,7 +91,7 @@ public sealed class TrackingSchemaTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task A_new_monolith_database_holds_no_tracking_events()
+    public async Task A_new_database_of_Shipments_holds_no_tracking_events()
     {
         var connectionString = postgres.NewDatabase();
         await using var monolith = ModuleContexts.Shipments(connectionString);

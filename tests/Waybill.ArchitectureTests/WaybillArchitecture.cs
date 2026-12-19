@@ -33,9 +33,7 @@ internal static class WaybillArchitecture
             .Select(project => LoadModule(project[..^DomainSuffix.Length])),
     ];
 
-    /// <summary>What is left of the monolith, and the services extracted from it.</summary>
-    public static Assembly[] Hosts { get; } =
-    [Assembly.Load("Waybill.Api"), .. Modules.Select(module => module.Service).OfType<Assembly>()];
+    public static Assembly[] Hosts { get; } = [.. Modules.Select(module => module.Service)];
 
     public static Architecture Architecture { get; } =
         new ArchLoader()
@@ -58,7 +56,7 @@ internal static class WaybillArchitecture
             Assembly.Load($"{prefix}.Application"),
             Assembly.Load($"{prefix}.Infrastructure"),
             Assembly.Load($"{prefix}.Api"),
-            LoadIfAny($"{prefix}.Service")
+            Assembly.Load($"{prefix}.Service")
         );
     }
 

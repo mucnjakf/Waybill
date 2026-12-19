@@ -7,7 +7,7 @@ using Waybill.Delivery.Contracts;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Application;
 
-namespace Waybill.Api.Tests.Support;
+namespace Waybill.Services.Tests.Shipments;
 
 /// <summary>
 /// The Delivery service as Shipments sees it. It schedules and cancels every pickup, except those in

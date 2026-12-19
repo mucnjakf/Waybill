@@ -4,7 +4,7 @@ namespace Waybill.ArchitectureTests;
 
 /// <summary>
 /// A bounded context as the rules see it, one assembly per layer. A context nobody asks anything of
-/// has no contracts; one that is still part of the monolith has no service.
+/// has no contracts.
 /// </summary>
 internal sealed record Module(
     string Name,
@@ -13,7 +13,7 @@ internal sealed record Module(
     Assembly Application,
     Assembly Infrastructure,
     Assembly Api,
-    Assembly? Service
+    Assembly Service
 )
 {
     /// <summary>What other contexts may not use.</summary>

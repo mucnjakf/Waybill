@@ -18,6 +18,10 @@
       Aliases="pricing"
     />
     <ProjectReference
+      Include="..\..\src\Modules\Shipments\Waybill.Shipments.Service\Waybill.Shipments.Service.csproj"
+      Aliases="shipments"
+    />
+    <ProjectReference
       Include="..\..\src\Modules\Tracking\Waybill.Tracking.Service\Waybill.Tracking.Service.csproj"
       Aliases="tracking"
     />

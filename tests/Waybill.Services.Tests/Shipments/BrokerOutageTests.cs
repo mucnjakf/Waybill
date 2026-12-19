@@ -1,18 +1,17 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Waybill.Api.Tests.Support;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Api;
 using Waybill.Shipments.Domain;
 using Waybill.Shipments.Infrastructure.Persistence;
 
-namespace Waybill.Api.Tests;
+namespace Waybill.Services.Tests.Shipments;
 
-/// <summary>The API with a broker of its own, which can crash without disturbing other tests.</summary>
+/// <summary>The service with a broker of its own, which can crash without disturbing other tests.</summary>
 public sealed class BrokerOutageTests : IAsyncLifetime
 {
-    private readonly ApiFactory _factory = new();
+    private readonly ShipmentsServiceFactory _factory = new();
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -27,7 +26,7 @@ public sealed class BrokerOutageTests : IAsyncLifetime
     [Fact]
     public async Task Bookings_made_while_the_broker_fails_are_confirmed_once_it_is_back()
     {
-        var client = new ApiClient(_factory.CreateClient());
+        var client = new ShipmentsClient(_factory.CreateClient());
         await client.BookAsync(TestData.Booking(FakeDelivery.FreeSlot));
 
         await _factory.FreezeBrokerAsync();
@@ -38,20 +37,18 @@ public sealed class BrokerOutageTests : IAsyncLifetime
 
         foreach (var shipment in new[] { unread, unsent })
         {
-            await client.EventuallyAsync<ShipmentResponse>($"/api/shipments/{shipment.Id}", s =>
-                s.Status == ShipmentStatus.Confirmed
-            );
+            await client.ShipmentInAsync(ShipmentStatus.Confirmed, shipment.Id);
         }
     }
 
-    private static async Task<ShipmentResponse> BookAsync(ApiClient client)
+    private static async Task<ShipmentResponse> BookAsync(ShipmentsClient client)
     {
         using var response = await client.PostAsync(
             "/api/shipments",
             TestData.Booking(FakeDelivery.FreeSlot)
         );
         response.StatusCode.Should().Be(HttpStatusCode.Accepted);
-        return await ApiClient.ReadAsync<ShipmentResponse>(response);
+        return await ShipmentsClient.ReadAsync<ShipmentResponse>(response);
     }
 
     /// <summary>

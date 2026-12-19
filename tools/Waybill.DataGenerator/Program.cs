@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.DataGenerator;
 using Waybill.DataGenerator.Generation;
 using Waybill.DataGenerator.Loading;
@@ -13,7 +12,7 @@ using Waybill.Delivery.Infrastructure.Persistence.Seeding;
 var builder = Host.CreateApplicationBuilder(
     new HostApplicationBuilderSettings { Args = args, ContentRootPath = AppContext.BaseDirectory }
 );
-var monolith = ConnectionString(ModuleDatabase.ConnectionStringName);
+var shipments = ConnectionString(SeedShipmentsDatabase.ConnectionStringName);
 var notifications = ConnectionString(SeedNotificationsDatabase.ConnectionStringName);
 var tracking = ConnectionString(SeedTrackingDatabase.ConnectionStringName);
 var pricing = ConnectionString(SeedPricingDatabase.ConnectionStringName);
@@ -31,7 +30,7 @@ var stopwatch = Stopwatch.StartNew();
 var dataSet = DataSetGenerator.Generate(dataSetOptions, pickupSlots);
 GeneratorLog.Generated(logger, dataSet, dataSetOptions.Seed, stopwatch.Elapsed);
 
-await SeedDatabase.SeedAsync(monolith, dataSet, CancellationToken.None);
+await SeedShipmentsDatabase.SeedAsync(shipments, dataSet, CancellationToken.None);
 await SeedNotificationsDatabase.SeedAsync(notifications, dataSet, CancellationToken.None);
 await SeedTrackingDatabase.SeedAsync(tracking, dataSet, CancellationToken.None);
 await SeedPricingDatabase.SeedAsync(pricing, CancellationToken.None);

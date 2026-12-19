@@ -33,7 +33,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         var billingConnectionString = postgres.NewDatabase();
         var deliveryConnectionString = postgres.NewDatabase();
 
-        await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
+        await SeedShipmentsDatabase.SeedAsync(connectionString, dataSet, Cancellation);
         await SeedNotificationsDatabase.SeedAsync(
             notificationsConnectionString,
             dataSet,
@@ -89,7 +89,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         var deliveryConnectionString = postgres.NewDatabase();
         var generated = dataSet.DeliveryJobs.First(j => j.Attempts.Count > 1);
         var shipmentRow = dataSet.Shipments.Single(s => s.Id == generated.ShipmentId);
-        await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
+        await SeedShipmentsDatabase.SeedAsync(connectionString, dataSet, Cancellation);
         await SeedDeliveryDatabase.SeedAsync(deliveryConnectionString, dataSet, Cancellation);
 
         await using var shipments = OpenShipments(connectionString);
@@ -122,7 +122,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
 
     [Fact]
     public Task A_database_that_already_holds_data_is_refused() =>
-        ShouldRefuseASecondSeedAsync(SeedDatabase.SeedAsync);
+        ShouldRefuseASecondSeedAsync(SeedShipmentsDatabase.SeedAsync);
 
     [Fact]
     public Task A_notifications_database_that_already_holds_data_is_refused() =>

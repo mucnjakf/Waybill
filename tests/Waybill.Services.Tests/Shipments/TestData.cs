@@ -1,7 +1,7 @@
 using Waybill.SharedKernel;
 using Waybill.Shipments.Api;
 
-namespace Waybill.Api.Tests.Support;
+namespace Waybill.Services.Tests.Shipments;
 
 internal static class TestData
 {

@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Waybill.Billing.Contracts;
 using Waybill.SharedKernel;
 
-namespace Waybill.Api.Tests.Support;
+namespace Waybill.Services.Tests.Shipments;
 
 /// <summary>
 /// The Billing service as a booking sees it. It authorises every payment except one amount, which

@@ -84,7 +84,7 @@ public sealed class PricingSchemaTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task A_new_monolith_database_holds_no_tariffs()
+    public async Task A_new_database_of_Shipments_holds_no_tariffs()
     {
         var connectionString = postgres.NewDatabase();
         await using var monolith = ModuleContexts.Shipments(connectionString);

@@ -8,7 +8,7 @@ using static Waybill.ArchitectureTests.WaybillArchitecture;
 namespace Waybill.ArchitectureTests;
 
 /// <summary>
-/// The boundaries of the modules, in the monolith and in the services, checked in the compiled code: a
+/// The boundaries of the modules, checked in the compiled code: a
 /// module is used by the rest of the application only through its contracts, contracts carry nothing
 /// but the shared kernel, and the business logic knows neither the host nor the infrastructure.
 /// </summary>

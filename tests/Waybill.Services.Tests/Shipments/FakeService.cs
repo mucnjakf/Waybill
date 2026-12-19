@@ -7,7 +7,7 @@ using RabbitMQ.Client.Events;
 using Waybill.SharedKernel;
 using Wolverine;
 
-namespace Waybill.Api.Tests.Support;
+namespace Waybill.Services.Tests.Shipments;
 
 /// <summary>
 /// Another service as a booking sees it: takes the saga's requests from their queue and puts the

@@ -1,6 +1,6 @@
 # Data generator
 
-Creates the seed state every trial starts from (preregistration §5.1): the databases of the monolith and of every service, migrated the way these migrate them, Pricing's tariff table, all pickup slots, and 100,000 shipments with their payments, delivery jobs, tracking events and notifications. From S1 on, each table is written to the schema of the module that owns it, and Notifications also gets the contact details of every confirmed shipment, the copy it keeps from the confirmation events. The data set itself is the same in every stage.
+Creates the seed state every trial starts from (preregistration §5.1): the databases of all services, migrated the way these migrate them, Pricing's tariff table, all pickup slots, and 100,000 shipments with their payments, delivery jobs, tracking events and notifications. From S1 on, each table is written to the schema of the module that owns it, and Notifications also gets the contact details of every confirmed shipment, the copy it keeps from the confirmation events. The data set itself is the same in every stage.
 
 ## Run
 
@@ -8,7 +8,7 @@ Against newly created, empty databases, before the application starts on them:
 
 ```sh
 SERVER="Host=localhost;Port=5432;Username=postgres;Password=..."
-dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:waybill="$SERVER;Database=waybill" --ConnectionStrings:notifications="$SERVER;Database=notifications" --ConnectionStrings:tracking="$SERVER;Database=tracking" --ConnectionStrings:pricing="$SERVER;Database=pricing" --ConnectionStrings:billing="$SERVER;Database=billing" --ConnectionStrings:delivery="$SERVER;Database=delivery"
+dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:shipments="$SERVER;Database=shipments" --ConnectionStrings:notifications="$SERVER;Database=notifications" --ConnectionStrings:tracking="$SERVER;Database=tracking" --ConnectionStrings:pricing="$SERVER;Database=pricing" --ConnectionStrings:billing="$SERVER;Database=billing" --ConnectionStrings:delivery="$SERVER;Database=delivery"
 ```
 
 It creates the databases that do not exist, applies the migrations, loads each database in one transaction with PostgreSQL's binary `COPY`, and finishes with `VACUUM (ANALYZE)`. On the laptop this takes about 20 s. It refuses a database that already holds data: once the Delivery service has started on its database, the pickup slots have random identifiers.

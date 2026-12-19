@@ -1,14 +1,13 @@
 using System.Net;
 using Microsoft.AspNetCore.Http;
-using Waybill.Api.Tests.Support;
 using Waybill.Shipments.Api;
 
-namespace Waybill.Api.Tests;
+namespace Waybill.Services.Tests.Shipments;
 
 /// <summary>Malformed requests are refused with 400 before any use case runs.</summary>
-public sealed class ValidationApiTests(ApiFactory factory)
+public sealed class BookingValidationTests(ShipmentsServiceFactory service)
 {
-    private readonly ApiClient _client = new(factory.CreateClient());
+    private readonly ShipmentsClient _client = new(service.CreateClient());
 
     [Fact]
     public async Task Every_invalid_field_of_a_booking_is_reported_at_once()
@@ -66,6 +65,6 @@ public sealed class ValidationApiTests(ApiFactory factory)
     {
         using var response = await _client.PostAsync(path, body);
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        return (await ApiClient.ReadAsync<HttpValidationProblemDetails>(response)).Errors;
+        return (await ShipmentsClient.ReadAsync<HttpValidationProblemDetails>(response)).Errors;
     }
 }

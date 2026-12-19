@@ -93,8 +93,8 @@ internal static class MessagingServices
         options.Policies.UseDurableOutboxOnAllSendingEndpoints();
         options.PublishIntegrationEvents();
 
-        // Contexts in the same process receive the same event from different queues. By its id alone,
-        // the inbox would take the second copy for a repeated one and drop it.
+        // Contexts in one process, as in the integration tests, receive an event from several queues. By
+        // its id alone, the inbox would take the second copy for a repeated one and drop it.
         options.Durability.MessageIdentity = MessageIdentity.IdAndDestination;
         options.UseSystemTextJsonForSerialization(ConfigureJson);
 

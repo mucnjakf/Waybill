@@ -853,15 +853,6 @@
           "xunit.v3.runner.common": "[4.0.3]"
         }
       },
-      "waybill.api": {
-        "type": "Project",
-        "dependencies": {
-          "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
-          "Waybill.BuildingBlocks.Hosting": "[1.0.0, )",
-          "Waybill.Shipments.Api": "[1.0.0, )",
-          "Waybill.Shipments.Infrastructure": "[1.0.0, )"
-        }
-      },
       "waybill.billing.api": {
         "type": "Project",
         "dependencies": {
@@ -1128,6 +1119,15 @@
           "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "Waybill.Shipments.Application": "[1.0.0, )",
           "WolverineFx": "[7.2.0, )"
+        }
+      },
+      "waybill.shipments.service": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
+          "Waybill.BuildingBlocks.Hosting": "[1.0.0, )",
+          "Waybill.Shipments.Api": "[1.0.0, )",
+          "Waybill.Shipments.Infrastructure": "[1.0.0, )"
         }
       },
       "waybill.tracking.api": {

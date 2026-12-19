@@ -8,12 +8,12 @@ var postgres = builder
     .AddPostgres("postgres")
     .WithImageTag("19")
     .PublishWithHealthCheck("CMD", "pg_isready", "--username", "postgres");
-var database = postgres.AddDatabase("waybill");
 var notificationsDatabase = postgres.AddDatabase("notifications-database", "notifications");
 var trackingDatabase = postgres.AddDatabase("tracking-database", "tracking");
 var pricingDatabase = postgres.AddDatabase("pricing-database", "pricing");
 var billingDatabase = postgres.AddDatabase("billing-database", "billing");
 var deliveryDatabase = postgres.AddDatabase("delivery-database", "delivery");
+var shipmentsDatabase = postgres.AddDatabase("shipments-database", "shipments");
 
 const int amqpPort = 5672;
 var rabbitmq = builder
@@ -44,10 +44,10 @@ var delivery = builder
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService();
 
-var api = builder
-    .AddDotnetProject("api", "../Waybill.Api")
-    .WithReference(database)
-    .WaitFor(database)
+var shipments = builder
+    .AddDotnetProject("shipments", "../Modules/Shipments/Waybill.Shipments.Service")
+    .WithReference(shipmentsDatabase, connectionName: "waybill")
+    .WaitFor(shipmentsDatabase)
     .WithReference(pricing)
     .WaitFor(pricing)
     .WithReference(delivery)
@@ -92,8 +92,8 @@ var billing = builder
 // event for which no queue exists yet, and a consumer creates its queue on its first start.
 builder
     .AddDotnetProject("gateway", "../Waybill.Gateway")
-    .WithReference(api)
-    .WaitFor(api)
+    .WithReference(shipments)
+    .WaitFor(shipments)
     .WithReference(notifications)
     .WaitFor(notifications)
     .WithReference(tracking)

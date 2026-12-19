@@ -11,7 +11,7 @@ internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<P
             PricingDatabase
                 .Configure(
                     new DbContextOptionsBuilder<PricingDbContext>(),
-                    "Host=localhost;Database=waybill;Username=postgres"
+                    "Host=localhost;Database=pricing;Username=postgres"
                 )
                 .Options
         );

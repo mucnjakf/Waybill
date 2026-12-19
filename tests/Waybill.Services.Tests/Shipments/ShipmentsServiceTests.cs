@@ -1,16 +1,16 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using Waybill.Api.Tests.Support;
 using Waybill.Delivery.Contracts;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Api;
 using Waybill.Shipments.Domain;
 
-namespace Waybill.Api.Tests;
+namespace Waybill.Services.Tests.Shipments;
 
-public sealed class ShipmentApiTests(ApiFactory factory)
+public sealed class ShipmentsServiceTests(ShipmentsServiceFactory service)
 {
-    private readonly ApiClient _client = new(factory.CreateClient());
+    private readonly ShipmentsClient _client = new(service.CreateClient());
 
     [Fact]
     public async Task Booking_answers_202_with_the_status_and_where_to_poll()
@@ -21,7 +21,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
         );
 
         response.StatusCode.Should().Be(HttpStatusCode.Accepted);
-        var shipment = await ApiClient.ReadAsync<ShipmentResponse>(response);
+        var shipment = await ShipmentsClient.ReadAsync<ShipmentResponse>(response);
         shipment.Status.Should().Be(ShipmentStatus.Pending);
         shipment.TrackingNumber.Should().StartWith("WB");
         shipment.Price.Should().Be(new BuildingBlocks.Api.MoneyDto(6.00m, "EUR"));
@@ -29,10 +29,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
             .Headers.Location.Should()
             .Be(new Uri($"/api/shipments/{shipment.Id}", UriKind.Relative));
 
-        var polled = await _client.EventuallyAsync<ShipmentResponse>(
-            response.Headers.Location!.ToString(),
-            s => s.Status == ShipmentStatus.Confirmed
-        );
+        var polled = await _client.ShipmentInAsync(ShipmentStatus.Confirmed, shipment.Id);
         polled
             .Should()
             .BeEquivalentTo(shipment, options =>
@@ -71,7 +68,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
         );
 
         response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
-        (await ApiClient.ReadAsync<ProblemDetails>(response)).Status.Should().Be(503);
+        (await ShipmentsClient.ReadAsync<ProblemDetails>(response)).Status.Should().Be(503);
     }
 
     [Fact]
@@ -94,7 +91,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
         );
 
         response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
-        (await ApiClient.ReadAsync<ProblemDetails>(response))
+        (await ShipmentsClient.ReadAsync<ProblemDetails>(response))
             .Detail.Should()
             .Contain("does not exist");
     }
@@ -117,7 +114,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
         using var second = await _client.PostAsync($"/api/shipments/{shipment.Id}/cancel");
 
         first.StatusCode.Should().Be(HttpStatusCode.OK);
-        (await ApiClient.ReadAsync<ShipmentResponse>(first))
+        (await ShipmentsClient.ReadAsync<ShipmentResponse>(first))
             .Status.Should()
             .Be(ShipmentStatus.Cancelled);
         second.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -141,9 +138,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
         using var response = await _client.PostAsync($"/api/shipments/{shipment.Id}/cancel");
 
         response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
-        (await _client.GetAsync<ShipmentResponse>($"/api/shipments/{shipment.Id}"))
-            .Should()
-            .BeEquivalentTo(shipment);
+        (await _client.ShipmentAsync(shipment.Id)).Should().BeEquivalentTo(shipment);
     }
 
     [Fact]
@@ -151,7 +146,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
     {
         var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.FreeSlot));
 
-        await factory.PublishAsync(
+        await service.PublishAsync(
             new ParcelPickedUp(
                 ShipmentId.From(shipment.Id),
                 TrackingNumber.From(shipment.TrackingNumber),
@@ -160,9 +155,7 @@ public sealed class ShipmentApiTests(ApiFactory factory)
             )
         );
 
-        await _client.EventuallyAsync<ShipmentResponse>($"/api/shipments/{shipment.Id}", s =>
-            s.Status == ShipmentStatus.PickedUp
-        );
+        await _client.ShipmentInAsync(ShipmentStatus.PickedUp, shipment.Id);
     }
 
     [Fact]
@@ -171,5 +164,20 @@ public sealed class ShipmentApiTests(ApiFactory factory)
         using var response = await _client.PostAsync($"/api/shipments/{Guid.NewGuid()}/cancel");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task The_document_describes_the_operations_of_the_service()
+    {
+        using var response = await _client.GetAsync("/openapi/v1.json");
+        using var document = await ShipmentsClient.ReadAsync<JsonDocument>(response);
+
+        document
+            .RootElement.GetProperty("paths")
+            .EnumerateObject()
+            .SelectMany(path => path.Value.EnumerateObject())
+            .Select(operation => operation.Value.GetProperty("operationId").GetString())
+            .Should()
+            .BeEquivalentTo("GetShipment", "BookShipment", "CancelShipment");
     }
 }

@@ -9,9 +9,9 @@ using Waybill.Tracking.Domain;
 namespace Waybill.DataGenerator.Generation;
 
 /// <summary>
-/// Writes the rows that the monolith would have written for a booking and its lifecycle: the same
+/// Writes the rows that the system would have written for a booking and its lifecycle: the same
 /// statuses, the same tracking texts, the same notifications to the same people, and the steps of a
-/// request a few milliseconds apart in the order the monolith takes them.
+/// request a few milliseconds apart in the order the monolith took them.
 /// </summary>
 public sealed class DataSetBuilder(DataSetRandom random)
 {
