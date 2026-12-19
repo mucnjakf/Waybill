@@ -21,7 +21,8 @@ namespace Waybill.BuildingBlocks.Infrastructure.Messaging;
 /// change that raised them, and published to RabbitMQ after the commit, where each consuming context
 /// has a queue. Within a queue, the events of one shipment are handled one at a time, in order;
 /// different shipments are handled in parallel. Commands, which a saga sends one at a time per
-/// shipment, stay in the process and have a durable local queue per type.
+/// shipment, have a durable queue per type: a local one within a service, one of RabbitMQ between
+/// two.
 /// </summary>
 internal static class MessagingServices
 {
@@ -32,12 +33,6 @@ internal static class MessagingServices
 
     /// <summary>The transport asks for a name, but failed messages are kept in the database.</summary>
     private const string UnusedDeadLetterQueue = "dead-letters";
-
-    /// <summary>
-    /// How many commands of one type are handled at the same time, whatever the machine. Most of the
-    /// time they wait for the payment provider or the database.
-    /// </summary>
-    private const int ParallelCommandsPerQueue = 20;
 
     /// <summary>
     /// The waits before retrying an event whose handler lost an optimistic concurrency race with
@@ -106,7 +101,10 @@ internal static class MessagingServices
 
         options
             .Policies.ConfigureConventionalLocalRouting()
-            .CustomizeQueues((_, queue) => queue.MaximumParallelMessages(ParallelCommandsPerQueue));
+            .CustomizeQueues(
+                (_, queue) =>
+                    queue.MaximumParallelMessages(CommandHandlers.ParallelMessagesPerQueue)
+            );
 
         // Each module adds its own handlers and event consumers.
         options.Discovery.DisableConventionalDiscovery();

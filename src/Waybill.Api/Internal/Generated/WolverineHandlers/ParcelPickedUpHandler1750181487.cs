@@ -4,13 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Internal.Generated.WolverineHandlers
 {
-    // START: ShipmentProgressHandler1593357108
+    // START: ParcelPickedUpHandler1750181487
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
-    public sealed class ShipmentProgressHandler1593357108 : Wolverine.Runtime.Handlers.MessageHandler
+    public sealed class ParcelPickedUpHandler1750181487 : Wolverine.Runtime.Handlers.MessageHandler
     {
         private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _serviceScopeFactory;
 
-        public ShipmentProgressHandler1593357108(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
+        public ParcelPickedUpHandler1750181487(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory)
         {
             _serviceScopeFactory = serviceScopeFactory;
         }
@@ -41,7 +41,7 @@ namespace Internal.Generated.WolverineHandlers
         }
     }
 
-    // END: ShipmentProgressHandler1593357108
+    // END: ParcelPickedUpHandler1750181487
     
     
 }

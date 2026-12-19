@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Npgsql;
 using NpgsqlTypes;
-using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.DataGenerator.Rows;
 using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Shipments.Infrastructure.Persistence;
@@ -72,28 +71,6 @@ internal static class DataSetLoader
                     NpgsqlDbType.Jsonb,
                     token
                 );
-            },
-            cancellationToken
-        );
-        await connection.CopyAsync(
-            BillingDbContext.Schema,
-            """
-            payments (id, shipment_id, created_at, status, provider_reference, decline_reason,
-                captured_at, voided_at, amount, currency)
-            """,
-            dataSet.Payments,
-            async (row, payment, token) =>
-            {
-                await row.WriteAsync(payment.Id, NpgsqlDbType.Uuid, token);
-                await row.WriteAsync(payment.ShipmentId, NpgsqlDbType.Uuid, token);
-                await row.WriteAsync(payment.CreatedAt, NpgsqlDbType.TimestampTz, token);
-                await row.WriteAsync(payment.Status.ToString(), NpgsqlDbType.Text, token);
-                await row.WriteAsync(payment.ProviderReference, NpgsqlDbType.Text, token);
-                await row.WriteNullAsync(token);
-                await row.WriteNullableAsync(payment.CapturedAt, NpgsqlDbType.TimestampTz, token);
-                await row.WriteNullableAsync(payment.VoidedAt, NpgsqlDbType.TimestampTz, token);
-                await row.WriteAsync(payment.Amount.Amount, NpgsqlDbType.Numeric, token);
-                await row.WriteAsync(payment.Amount.Currency.ToString(), NpgsqlDbType.Text, token);
             },
             cancellationToken
         );

@@ -30,6 +30,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         var notificationsConnectionString = postgres.NewDatabase();
         var trackingConnectionString = postgres.NewDatabase();
         var pricingConnectionString = postgres.NewDatabase();
+        var billingConnectionString = postgres.NewDatabase();
 
         await SeedDatabase.SeedAsync(connectionString, dataSet, Cancellation);
         await SeedNotificationsDatabase.SeedAsync(
@@ -39,6 +40,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
         );
         await SeedTrackingDatabase.SeedAsync(trackingConnectionString, dataSet, Cancellation);
         await SeedPricingDatabase.SeedAsync(pricingConnectionString, Cancellation);
+        await SeedBillingDatabase.SeedAsync(billingConnectionString, dataSet, Cancellation);
 
         await using var shipments = OpenShipments(connectionString);
         (await shipments.Shipments.ToListAsync(Cancellation)).Should().HaveCount(400);
@@ -48,7 +50,7 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             .Sum(s => s.Reserved)
             .Should()
             .Be(dataSet.PickupSlots.Sum(s => s.Reserved));
-        await using var billing = OpenBilling(connectionString);
+        await using var billing = OpenBilling(billingConnectionString);
         (await billing.Payments.ToListAsync(Cancellation)).Should().HaveCount(400);
         await using var pricing = OpenPricing(pricingConnectionString);
         (await pricing.Tariffs.CountAsync(Cancellation)).Should().Be(60);
@@ -132,6 +134,10 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             (connectionString, _, cancellationToken) =>
                 SeedPricingDatabase.SeedAsync(connectionString, cancellationToken)
         );
+
+    [Fact]
+    public Task A_billing_database_that_already_holds_data_is_refused() =>
+        ShouldRefuseASecondSeedAsync(SeedBillingDatabase.SeedAsync);
 
     private async Task ShouldRefuseASecondSeedAsync(
         Func<string, DataSet, CancellationToken, Task> seedAsync

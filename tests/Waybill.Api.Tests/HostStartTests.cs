@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Waybill.Api.Tests.Support;
-using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.Delivery.Infrastructure.Persistence;
 using Waybill.Shipments.Infrastructure.Persistence;
@@ -32,7 +31,6 @@ public sealed class HostStartTests(ApiFactory api)
             .Should()
             .BeEquivalentTo([
                 typeof(DatabaseMigrator<ShipmentsDbContext>),
-                typeof(DatabaseMigrator<BillingDbContext>),
                 typeof(DatabaseMigrator<DeliveryDbContext>),
             ]);
         migrators[0].Should().Be<DatabaseMigrator<ShipmentsDbContext>>();

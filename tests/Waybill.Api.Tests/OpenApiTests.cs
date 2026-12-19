@@ -9,7 +9,7 @@ public sealed class OpenApiTests(ApiFactory factory)
     private readonly ApiClient _client = new(factory.CreateClient());
 
     [Fact]
-    public async Task The_document_describes_the_seven_public_operations()
+    public async Task The_document_describes_the_six_public_operations()
     {
         using var response = await _client.GetAsync("/openapi/v1.json");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -29,7 +29,6 @@ public sealed class OpenApiTests(ApiFactory factory)
                 "GetShipment",
                 "BookShipment",
                 "CancelShipment",
-                "GetPayment",
                 "ListPickupSlots",
                 "ConfirmPickup",
                 "RecordDeliveryAttempt"

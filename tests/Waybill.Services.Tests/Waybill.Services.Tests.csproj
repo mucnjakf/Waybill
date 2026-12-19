@@ -2,6 +2,10 @@
   <ItemGroup>
     <!-- Every service has a Program of its own; the alias tells them apart. -->
     <ProjectReference
+      Include="..\..\src\Modules\Billing\Waybill.Billing.Service\Waybill.Billing.Service.csproj"
+      Aliases="billing"
+    />
+    <ProjectReference
       Include="..\..\src\Modules\Notifications\Waybill.Notifications.Service\Waybill.Notifications.Service.csproj"
       Aliases="notifications"
     />

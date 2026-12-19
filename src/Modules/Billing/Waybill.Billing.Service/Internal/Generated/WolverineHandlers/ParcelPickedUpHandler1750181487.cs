@@ -6,15 +6,15 @@ using System;
 
 namespace Internal.Generated.WolverineHandlers
 {
-    // START: PaymentSettlementHandler1195865202
+    // START: ParcelPickedUpHandler1750181487
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
-    public sealed class PaymentSettlementHandler1195865202 : Wolverine.Runtime.Handlers.MessageHandler
+    public sealed class ParcelPickedUpHandler1750181487 : Wolverine.Runtime.Handlers.MessageHandler
     {
         private readonly Microsoft.Extensions.DependencyInjection.IServiceScopeFactory _serviceScopeFactory;
         private readonly Microsoft.Extensions.Logging.ILogger<Waybill.Billing.Application.PaymentSettlement> _loggerOfPaymentSettlement;
         private readonly System.TimeProvider _timeProvider;
 
-        public PaymentSettlementHandler1195865202(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory, Microsoft.Extensions.Logging.ILogger<Waybill.Billing.Application.PaymentSettlement> loggerOfPaymentSettlement, System.TimeProvider timeProvider)
+        public ParcelPickedUpHandler1750181487(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory serviceScopeFactory, Microsoft.Extensions.Logging.ILogger<Waybill.Billing.Application.PaymentSettlement> loggerOfPaymentSettlement, System.TimeProvider timeProvider)
         {
             _serviceScopeFactory = serviceScopeFactory;
             _loggerOfPaymentSettlement = loggerOfPaymentSettlement;
@@ -61,7 +61,7 @@ namespace Internal.Generated.WolverineHandlers
         }
     }
 
-    // END: PaymentSettlementHandler1195865202
+    // END: ParcelPickedUpHandler1750181487
     
     
 }

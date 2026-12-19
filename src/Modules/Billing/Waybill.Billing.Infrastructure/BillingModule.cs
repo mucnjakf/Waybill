@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Waybill.Billing.Application;
+using Waybill.Billing.Contracts;
 using Waybill.Billing.Infrastructure.Persistence;
 using Waybill.Billing.Infrastructure.Providers;
 using Waybill.BuildingBlocks.Infrastructure.Messaging;
@@ -21,8 +22,8 @@ public static class BillingModule
         /// <summary>
         /// Registers the Billing module: its use case and payment steps, its database context and
         /// repository, the migration of its schema on start, the payment provider's client, the
-        /// handlers that answer other modules' payment requests on the message bus, and its consumer
-        /// of other modules' integration events.
+        /// handlers that answer the payment requests of a booking, and its consumer of other modules'
+        /// integration events.
         /// </summary>
         public IServiceCollection AddBillingModule(IConfiguration configuration)
         {
@@ -46,6 +47,10 @@ public static class BillingModule
             {
                 options.AddCommandHandler<AuthorizePaymentHandler>();
                 options.AddCommandHandler<VoidPaymentHandler>();
+                options.ListenToService<AuthorizePayment>();
+                options.ListenToService<VoidPayment>();
+                options.SendToService<PaymentAuthorized>();
+                options.SendToService<PaymentRefused>();
                 options.AddEventConsumer(EventConsumer);
             });
             return services;

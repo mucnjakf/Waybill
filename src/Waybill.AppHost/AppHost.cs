@@ -12,6 +12,7 @@ var database = postgres.AddDatabase("waybill");
 var notificationsDatabase = postgres.AddDatabase("notifications-database", "notifications");
 var trackingDatabase = postgres.AddDatabase("tracking-database", "tracking");
 var pricingDatabase = postgres.AddDatabase("pricing-database", "pricing");
+var billingDatabase = postgres.AddDatabase("billing-database", "billing");
 
 const int amqpPort = 5672;
 var rabbitmq = builder
@@ -39,8 +40,6 @@ var api = builder
     .WaitFor(database)
     .WithReference(pricing)
     .WaitFor(pricing)
-    .WithReference(externalSystems)
-    .WaitFor(externalSystems)
     .WithReference(rabbitmq)
     .WaitFor(rabbitmq)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
@@ -66,6 +65,17 @@ var tracking = builder
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService();
 
+var billing = builder
+    .AddDotnetProject("billing", "../Modules/Billing/Waybill.Billing.Service")
+    .WithReference(billingDatabase, connectionName: "waybill")
+    .WaitFor(billingDatabase)
+    .WithReference(externalSystems)
+    .WaitFor(externalSystems)
+    .WithReference(rabbitmq)
+    .WaitFor(rabbitmq)
+    .WithHttpHealthCheck(ComposeDeployment.HealthPath)
+    .PublishAsService();
+
 // The gateway waits for every consumer of events, not only for what it routes to: the broker drops an
 // event for which no queue exists yet, and a consumer creates its queue on its first start.
 builder
@@ -78,6 +88,8 @@ builder
     .WaitFor(tracking)
     .WithReference(pricing)
     .WaitFor(pricing)
+    .WithReference(billing)
+    .WaitFor(billing)
     .WithHttpHealthCheck(ComposeDeployment.HealthPath)
     .PublishAsService()
     .PublishOnHostPort(5100)

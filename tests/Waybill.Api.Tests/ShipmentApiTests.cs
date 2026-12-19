@@ -1,8 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Waybill.Api.Tests.Support;
-using Waybill.Billing.Api;
-using Waybill.Billing.Domain;
 using Waybill.Shipments.Api;
 using Waybill.Shipments.Domain;
 
@@ -49,9 +47,6 @@ public sealed class ShipmentApiTests(ApiFactory factory)
         shipment.Status.Should().Be(ShipmentStatus.Rejected);
         shipment.RejectionReason.Should().Be("Card expired");
         shipment.RejectedAt.Should().NotBeNull();
-        (await _client.GetAsync<PaymentResponse>($"/api/billing/payments/{shipment.Id}"))
-            .Status.Should()
-            .Be(PaymentStatus.Declined);
     }
 
     [Fact]
@@ -102,24 +97,12 @@ public sealed class ShipmentApiTests(ApiFactory factory)
             .Status.Should()
             .Be(ShipmentStatus.Cancelled);
         second.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        await _client.EventuallyAsync<PaymentResponse>(
-            $"/api/billing/payments/{shipment.Id}",
-            payment => payment.Status == PaymentStatus.Voided
-        );
     }
 
     [Fact]
     public async Task Cancelling_an_unknown_shipment_is_404()
     {
         using var response = await _client.PostAsync($"/api/shipments/{Guid.NewGuid()}/cancel");
-
-        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-    }
-
-    [Fact]
-    public async Task An_unknown_payment_is_404()
-    {
-        using var response = await _client.GetAsync($"/api/billing/payments/{Guid.NewGuid()}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }

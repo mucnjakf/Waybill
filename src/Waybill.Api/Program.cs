@@ -1,5 +1,3 @@
-using Waybill.Billing.Api;
-using Waybill.Billing.Infrastructure;
 using Waybill.BuildingBlocks.Hosting;
 using Waybill.Delivery.Api;
 using Waybill.Delivery.Infrastructure;
@@ -14,14 +12,12 @@ return await ServiceHost.RunAsync(
         // Shipments comes first: its migrations are the monolith's, and the other modules take their
         // tables over from that schema.
         services.AddShipmentsModule(configuration);
-        services.AddBillingModule(configuration);
         services.AddDeliveryModule(configuration);
         services.AddOpenApi();
     },
     app =>
     {
         app.MapShipmentEndpoints();
-        app.MapBillingEndpoints();
         app.MapDeliveryEndpoints();
     }
 );

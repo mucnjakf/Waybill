@@ -8,8 +8,8 @@ using Wolverine;
 namespace Waybill.Services.Tests.Support;
 
 /// <summary>
-/// A service that handles messages, on a RabbitMQ container of its own as well. The tests publish the
-/// events the other services would.
+/// A service that handles messages, on a RabbitMQ container of its own as well. The tests send the
+/// messages the other services would.
 /// </summary>
 public abstract class MessagingServiceFactory<TProgram> : ServiceFactory<TProgram>
     where TProgram : class
@@ -33,6 +33,16 @@ public abstract class MessagingServiceFactory<TProgram> : ServiceFactory<TProgra
         await scope
             .ServiceProvider.GetRequiredService<IMessageBus>()
             .PublishAsync(integrationEvent);
+    }
+
+    /// <summary>Puts a command into its queue at the broker, from which the service takes it.</summary>
+    public async Task SendAsync<TCommand>(TCommand command)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        await scope
+            .ServiceProvider.GetRequiredService<IMessageBus>()
+            .EndpointFor(new Uri($"rabbitmq://queue/{typeof(TCommand).FullName}"))
+            .SendAsync(command);
     }
 
     public override async ValueTask DisposeAsync()

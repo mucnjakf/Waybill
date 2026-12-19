@@ -2,13 +2,10 @@ using Waybill.Billing.Application;
 using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.SharedKernel;
 
-namespace Waybill.Api.Tests.Support;
+namespace Waybill.Services.Tests.Billing;
 
-/// <summary>
-/// Approves every authorisation except one price, which <see cref="FakePricing"/> quotes for one
-/// weight, so a test can provoke a decline without shared state.
-/// </summary>
-public sealed class FakePaymentProvider : IPaymentProvider
+/// <summary>Approves every authorisation except one amount, so a test can provoke a decline.</summary>
+internal sealed class FakePaymentProvider : IPaymentProvider
 {
     public const decimal DeclinedAmount = 26.88m;
 

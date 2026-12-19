@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Waybill.Billing.Contracts;
 using Waybill.BuildingBlocks.Infrastructure.Messaging;
 using Waybill.BuildingBlocks.Infrastructure.Persistence;
 using Waybill.BuildingBlocks.Infrastructure.Providers;
@@ -24,8 +25,8 @@ public static class ShipmentsModule
         /// <summary>
         /// Registers the Shipments module: its use cases, its database context, repository and outbox
         /// unit of work, the migration of its schema on start, the client of the Pricing service, its
-        /// requests to other modules, the booking saga and the handler of its outcome, and its
-        /// consumer of other modules' integration events.
+        /// requests to other modules, the booking saga with its queues to and from Billing and the
+        /// handler of its outcome, and its consumer of other modules' integration events.
         /// </summary>
         public IServiceCollection AddShipmentsModule(IConfiguration configuration)
         {
@@ -49,6 +50,10 @@ public static class ShipmentsModule
             {
                 options.AddCommandHandler<BookingSaga>();
                 options.AddCommandHandler<BookingOutcomeHandler>();
+                options.SendToService<AuthorizePayment>();
+                options.SendToService<VoidPayment>();
+                options.ListenToService<PaymentAuthorized>();
+                options.ListenToService<PaymentRefused>();
                 options.AddEventConsumer(EventConsumer);
             });
             return services;

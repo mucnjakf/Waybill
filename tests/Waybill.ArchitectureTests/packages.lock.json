@@ -857,7 +857,6 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
-          "Waybill.Billing.Api": "[1.0.0, )",
           "Waybill.Billing.Infrastructure": "[1.0.0, )",
           "Waybill.BuildingBlocks.Hosting": "[1.0.0, )",
           "Waybill.Delivery.Api": "[1.0.0, )",
@@ -902,6 +901,15 @@
           "Waybill.Billing.Application": "[1.0.0, )",
           "Waybill.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "WolverineFx": "[7.2.0, )"
+        }
+      },
+      "waybill.billing.service": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
+          "Waybill.Billing.Api": "[1.0.0, )",
+          "Waybill.Billing.Infrastructure": "[1.0.0, )",
+          "Waybill.BuildingBlocks.Hosting": "[1.0.0, )"
         }
       },
       "waybill.buildingblocks.api": {

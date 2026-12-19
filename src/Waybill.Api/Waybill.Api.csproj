@@ -1,8 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <ProjectReference Include="..\BuildingBlocks\Waybill.BuildingBlocks.Hosting\Waybill.BuildingBlocks.Hosting.csproj" />
-    <ProjectReference Include="..\Modules\Billing\Waybill.Billing.Api\Waybill.Billing.Api.csproj" />
-    <ProjectReference Include="..\Modules\Billing\Waybill.Billing.Infrastructure\Waybill.Billing.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Delivery\Waybill.Delivery.Api\Waybill.Delivery.Api.csproj" />
     <ProjectReference Include="..\Modules\Delivery\Waybill.Delivery.Infrastructure\Waybill.Delivery.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Shipments\Waybill.Shipments.Api\Waybill.Shipments.Api.csproj" />

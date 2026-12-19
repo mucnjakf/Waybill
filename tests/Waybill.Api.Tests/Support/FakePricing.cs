@@ -22,7 +22,7 @@ public sealed class FakePricing : IPricing
         Task.FromResult<Result<Money>>(
             request.Parcels[0].WeightKg switch
             {
-                DeclinedWeightKg => Money.Eur(FakePaymentProvider.DeclinedAmount),
+                DeclinedWeightKg => Money.Eur(FakeBilling.DeclinedAmount),
                 UnavailableWeightKg => throw new ServiceUnavailableException(
                     "Pricing",
                     new TimeoutException()
