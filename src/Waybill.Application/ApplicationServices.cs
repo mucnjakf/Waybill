@@ -4,7 +4,6 @@ using Waybill.Application.Billing;
 using Waybill.Application.Common.Events;
 using Waybill.Application.Delivery;
 using Waybill.Application.Notifications;
-using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tracking;
 using Waybill.Domain.Delivery.Events;
@@ -28,10 +27,8 @@ public static class ApplicationServices
             services.AddScoped<BookShipment>();
             services.AddScoped<CancelShipment>();
             services.AddScoped<GetShipment>();
-            services.AddScoped<GetQuote>();
             services.AddScoped<PaymentAuthorizer>();
             services.AddScoped<PickupScheduler>();
-            services.AddScoped<ListTariffs>();
             services.AddScoped<GetPayment>();
             services.AddScoped<ListPickupSlots>();
             services.AddScoped<ConfirmPickup>();

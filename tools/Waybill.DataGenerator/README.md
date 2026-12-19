@@ -1,16 +1,16 @@
 # Data generator
 
-Creates the seed state every trial starts from (preregistration §5.1): the monolith's schema, the tariff table, all pickup slots, and 100,000 shipments with their payments, delivery jobs, tracking events and notifications.
+Creates the seed state every trial starts from (preregistration §5.1): the monolith's schema with all pickup slots and 100,000 shipments with their payments, delivery jobs, tracking events and notifications, and the Pricing service's schema with the tariff table.
 
 ## Run
 
-Against a newly created, empty database, before the application starts on it:
+Against two newly created, empty databases, before the applications start on them:
 
 ```sh
-dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:waybill="Host=localhost;Port=5432;Username=postgres;Password=...;Database=waybill"
+dotnet run --project tools/Waybill.DataGenerator -- --ConnectionStrings:waybill="Host=localhost;Port=5432;Username=postgres;Password=...;Database=waybill" --ConnectionStrings:pricing="Host=localhost;Port=5432;Username=postgres;Password=...;Database=pricing"
 ```
 
-It applies the migrations, loads everything in one transaction with PostgreSQL's binary `COPY`, and finishes with `VACUUM (ANALYZE)`. On the laptop this takes about 20 s. It refuses a database that already holds data: once the application has started on a database, its pickup slots have random identifiers.
+It applies the migrations, loads the monolith's data in one transaction with PostgreSQL's binary `COPY`, and finishes with `VACUUM (ANALYZE)`. On the laptop this takes about 20 s. The service's database is created the way the service creates it at its start. The generator refuses a monolith database that already holds data: once the application has started on a database, its pickup slots have random identifiers.
 
 The settings are in `appsettings.json`: the seed, the number of shipments, the days of history, and the pickup slot window. The window must match the API's `Waybill:PickupSlots`, so that the application's own seeding finds every slot already in place.
 

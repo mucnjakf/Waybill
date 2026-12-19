@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Waybill.DataGenerator.Loading;
 using Waybill.DataGenerator.Tests.Support;
 using Waybill.Domain.Common;
@@ -37,7 +38,6 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             .Sum(s => s.Reserved)
             .Should()
             .Be(dataSet.PickupSlots.Sum(s => s.Reserved));
-        (await dbContext.Tariffs.CountAsync(Cancellation)).Should().Be(60);
     }
 
     [Fact]
@@ -97,6 +97,23 @@ public sealed class SeedDatabaseTests(PostgresFixture postgres)
             .Should()
             .ThrowAsync<InvalidOperationException>()
             .WithMessage("*already holds data*");
+    }
+
+    [Fact]
+    public async Task The_pricing_database_gets_the_tariff_table_once()
+    {
+        var connectionString = postgres.NewDatabase();
+
+        await SeedPricingDatabase.SeedAsync(connectionString, Cancellation);
+        await SeedPricingDatabase.SeedAsync(connectionString, Cancellation);
+
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync(Cancellation);
+        await using var count = new NpgsqlCommand(
+            "select count(*) from pricing.tariffs",
+            connection
+        );
+        (await count.ExecuteScalarAsync(Cancellation)).Should().Be(60L);
     }
 
     private static WaybillDbContext Open(string connectionString) =>

@@ -3,7 +3,6 @@ using Waybill.Api.Billing;
 using Waybill.Api.Common;
 using Waybill.Api.Delivery;
 using Waybill.Api.Notifications;
-using Waybill.Api.Pricing;
 using Waybill.Api.Shipments;
 using Waybill.Api.Tracking;
 using Waybill.Application;
@@ -42,7 +41,6 @@ app.MapDefaultEndpoints();
 
 app.MapTrackingEndpoints();
 app.MapShipmentEndpoints();
-app.MapPricingEndpoints();
 app.MapBillingEndpoints();
 app.MapDeliveryEndpoints();
 app.MapNotificationEndpoints();

@@ -4,7 +4,6 @@ using Waybill.Domain.Billing;
 using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Notifications;
-using Waybill.Domain.Pricing;
 using Waybill.Domain.Shipments;
 using Waybill.Domain.Tracking;
 using Waybill.Infrastructure.Persistence.Conversions;
@@ -12,7 +11,7 @@ using Waybill.Infrastructure.Persistence.Conversions;
 namespace Waybill.Infrastructure.Persistence;
 
 /// <summary>
-/// The monolith's single database context: all six contexts share one schema and one transaction.
+/// The monolith's single database context: its five contexts share one schema and one transaction.
 /// </summary>
 public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     : DbContext(options)
@@ -24,7 +23,6 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     [
         typeof(ShipmentId).Assembly,
         typeof(Shipment).Assembly,
-        typeof(Tariff).Assembly,
     ];
 
     public DbSet<Shipment> Shipments => Set<Shipment>();
@@ -34,8 +32,6 @@ public sealed class WaybillDbContext(DbContextOptions<WaybillDbContext> options)
     public DbSet<DeliveryJob> DeliveryJobs => Set<DeliveryJob>();
 
     public DbSet<PickupSlot> PickupSlots => Set<PickupSlot>();
-
-    public DbSet<Tariff> Tariffs => Set<Tariff>();
 
     public DbSet<TrackingEvent> TrackingEvents => Set<TrackingEvent>();
 

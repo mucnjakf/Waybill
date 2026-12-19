@@ -1,14 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Waybill.DataGenerator.Rows;
-using Waybill.Domain.Pricing;
 using Waybill.Infrastructure.Persistence;
 
 namespace Waybill.DataGenerator.Loading;
 
 /// <summary>
-/// Creates the seed state of a database: the monolith's schema, the tariff table, and the generated
-/// data set, all in one transaction, then fresh planner statistics.
+/// Creates the seed state of the monolith's database: its schema and the generated data set, all in
+/// one transaction, then fresh planner statistics.
 /// </summary>
 internal static class SeedDatabase
 {
@@ -30,8 +29,6 @@ internal static class SeedDatabase
             var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken)
         )
         {
-            dbContext.Tariffs.AddRange(TariffCatalog.Default());
-            await dbContext.SaveChangesAsync(cancellationToken);
             await DataSetLoader.LoadAsync(
                 (NpgsqlConnection)dbContext.Database.GetDbConnection(),
                 dataSet,
@@ -53,8 +50,7 @@ internal static class SeedDatabase
     )
     {
         if (
-            await dbContext.Tariffs.AnyAsync(cancellationToken)
-            || await dbContext.PickupSlots.AnyAsync(cancellationToken)
+            await dbContext.PickupSlots.AnyAsync(cancellationToken)
             || await dbContext.Shipments.AnyAsync(cancellationToken)
         )
         {

@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Waybill.Domain.Delivery;
-using Waybill.Domain.Pricing;
 using Waybill.Infrastructure.Tests.Support;
 
 namespace Waybill.Infrastructure.Tests.Persistence;
@@ -17,9 +16,6 @@ public sealed class MigrationAndSeedingTests(PostgresFixture postgres)
     {
         await using var system = await TestSystem.StartAsync(postgres);
 
-        (await system.QueryAsync(db => db.Tariffs.CountAsync()))
-            .Should()
-            .Be(TariffCatalog.Default().Count);
         (await system.QueryAsync(db => db.PickupSlots.CountAsync())).Should().Be(SlotsInWindow);
     }
 
@@ -33,21 +29,6 @@ public sealed class MigrationAndSeedingTests(PostgresFixture postgres)
             await hostedService.StartAsync(CancellationToken.None);
         }
 
-        (await system.QueryAsync(db => db.Tariffs.CountAsync()))
-            .Should()
-            .Be(TariffCatalog.Default().Count);
         (await system.QueryAsync(db => db.PickupSlots.CountAsync())).Should().Be(SlotsInWindow);
-    }
-
-    [Fact]
-    public async Task The_seeded_tariffs_are_the_reference_table()
-    {
-        await using var system = await TestSystem.StartAsync(postgres);
-
-        var stored = await system.QueryAsync(db => db.Tariffs.OrderBy(t => t.Id).ToListAsync());
-
-        stored
-            .Should()
-            .BeEquivalentTo(TariffCatalog.Default(), options => options.WithStrictOrdering());
     }
 }

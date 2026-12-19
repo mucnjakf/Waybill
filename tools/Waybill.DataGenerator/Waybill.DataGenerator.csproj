@@ -8,6 +8,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Waybill.Infrastructure.Pricing\Waybill.Infrastructure.Pricing.csproj" />
     <ProjectReference Include="..\..\src\Waybill.Infrastructure\Waybill.Infrastructure.csproj" />
   </ItemGroup>
 

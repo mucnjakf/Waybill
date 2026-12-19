@@ -249,7 +249,6 @@
       "waybill.application": {
         "type": "Project",
         "dependencies": {
-          "Waybill.Application.Pricing": "[1.0.0, )",
           "Waybill.Domain": "[1.0.0, )",
           "Waybill.Pricing.Contracts": "[1.0.0, )"
         }
@@ -293,6 +292,13 @@
           "Npgsql.OpenTelemetry": "[11.0.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",
           "Waybill.Domain.Common": "[1.0.0, )"
+        }
+      },
+      "waybill.infrastructure.pricing": {
+        "type": "Project",
+        "dependencies": {
+          "Waybill.Application.Pricing": "[1.0.0, )",
+          "Waybill.Infrastructure.Common": "[1.0.0, )"
         }
       },
       "waybill.pricing.contracts": {

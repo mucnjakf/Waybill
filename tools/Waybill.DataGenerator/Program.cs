@@ -13,15 +13,14 @@ using Waybill.Infrastructure.Persistence.Seeding;
 var builder = Host.CreateApplicationBuilder(
     new HostApplicationBuilderSettings { Args = args, ContentRootPath = AppContext.BaseDirectory }
 );
-var connectionString = builder.Configuration.GetConnectionString(
+var connectionString = ConnectionString(
+    builder.Configuration,
     WaybillDatabase.ConnectionStringName
 );
-if (string.IsNullOrWhiteSpace(connectionString))
-{
-    throw new InvalidOperationException(
-        $"Set ConnectionStrings:{WaybillDatabase.ConnectionStringName} to the database to seed."
-    );
-}
+var pricingConnectionString = ConnectionString(
+    builder.Configuration,
+    SeedPricingDatabase.ConnectionStringName
+);
 
 var dataSetOptions = Bind<DataSetOptions>(builder.Configuration, DataSetOptions.Section);
 var pickupSlots = Bind<PickupSlotOptions>(builder.Configuration, PickupSlotOptions.Section);
@@ -36,7 +35,15 @@ var dataSet = DataSetGenerator.Generate(dataSetOptions, pickupSlots);
 GeneratorLog.Generated(logger, dataSet, dataSetOptions.Seed, stopwatch.Elapsed);
 
 await SeedDatabase.SeedAsync(connectionString, dataSet, CancellationToken.None);
+await SeedPricingDatabase.SeedAsync(pricingConnectionString, CancellationToken.None);
 GeneratorLog.Seeded(logger, stopwatch.Elapsed);
+
+static string ConnectionString(IConfiguration configuration, string name) =>
+    configuration.GetConnectionString(name) is { Length: > 0 } connectionString
+        ? connectionString
+        : throw new InvalidOperationException(
+            $"Set ConnectionStrings:{name} to the database to seed."
+        );
 
 static T Bind<T>(IConfiguration configuration, string section)
     where T : class

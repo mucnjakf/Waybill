@@ -17,7 +17,7 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217200652_InitialSchema";
+    public override string LastMigrationId => "20261219005821_DropTariffs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -260,53 +260,6 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_notifications_shipment_id");
 
                 b.ToTable("notifications", "waybill");
-            });
-
-        modelBuilder.Entity("Waybill.Domain.Pricing.Tariff", b =>
-            {
-                b.Property<int>("Id")
-                    .HasColumnType("integer")
-                    .HasColumnName("id");
-
-                b.Property<decimal>("MaxWeightKg")
-                    .HasPrecision(6, 3)
-                    .HasColumnType("numeric(6,3)")
-                    .HasColumnName("max_weight_kg");
-
-                b.Property<decimal>("MinWeightKg")
-                    .HasPrecision(6, 3)
-                    .HasColumnType("numeric(6,3)")
-                    .HasColumnName("min_weight_kg");
-
-                b.Property<string>("ServiceLevel")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("service_level");
-
-                b.Property<string>("Zone")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("zone");
-
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Price", "Waybill.Domain.Pricing.Tariff.Price#Money", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<decimal>("Amount")
-                            .HasPrecision(10, 2)
-                            .HasColumnType("numeric(10,2)")
-                            .HasColumnName("price_amount");
-
-                        b1.Property<string>("Currency")
-                            .IsRequired()
-                            .HasColumnType("text")
-                            .HasColumnName("price_currency");
-                    });
-
-                b.HasKey("Id")
-                    .HasName("pk_tariffs");
-
-                b.ToTable("tariffs", "waybill");
             });
 
         modelBuilder.Entity("Waybill.Domain.Shipments.Shipment", b =>
