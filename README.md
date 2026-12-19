@@ -33,7 +33,7 @@ Requires the .NET SDK pinned in `global.json`, the Aspire CLI and Docker.
 
 ## Running a stage
 
-Each stage is a tag on `main`: `s0-final` (the monolith), `s1-final` (the modular monolith) and, once it is reached, `s2-final` (microservices). Until a stage is tagged, `main` holds its work in progress, which runs and passes every test after each commit. The feature experiments are branches from these tags (`exp/F<n>-S<m>`).
+Each stage is a tag on `main`: `s0-final` (the monolith), `s1-final` (the modular monolith) and, once it is reached, `s2-final` (microservices). Until a stage is tagged, `main` holds its work in progress, which runs and passes every test after each commit. The feature experiments are branches from these tags (`exp/F<n>-S<m>`). The control path, in which Pricing is extracted directly from the monolith to compare its cost, is the branch `control/pricing`, from `s0-final` to the tag `control-pricing-end`; it is never merged.
 
 Check a stage out into a folder of its own with a worktree, so the main checkout stays as it is, and run it from there:
 
