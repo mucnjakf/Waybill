@@ -1,6 +1,5 @@
 # Waybill
 
-| [`experiments/`](experiments) | The measurements: so far the regression replay of the migration steps |
 A parcel delivery system built three times: as a monolith, as a modular monolith, and as microservices.
 
 Waybill is the reference application and experiment for the graduation thesis *Incremental migration and comparative evaluation of monolithic, modular monolithic and microservice architectures* (Algebra Bernays University). The system is migrated step by step, first from a monolith to a modular monolith and then to microservices, one module at a time behind a gateway. Every stage is measured as a running system, and every migration step is measured for its cost.
@@ -20,6 +19,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 | [`tests/`](tests) | Unit, integration, API and architecture tests, and the acceptance suite shared by every stage |
 | [`tools/`](tools) | The simulated external providers and the seed data generator |
 | [`deploy/compose/`](deploy/compose) | The Docker Compose deployment used for measurement |
+| [`experiments/`](experiments) | The measurements: so far the regression replay of the migration steps |
 
 ## Development
 
