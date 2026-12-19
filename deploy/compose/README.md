@@ -40,7 +40,7 @@ deploy/cut-over.sh notifications
 3. The module's schema is copied into the new database with `pg_dump`, migration history included, and the rows of every table are counted on both sides.
 4. The new version starts, the gateway last.
 
-The public API is down from step 2 to step 4; the script prints how long. If something fails before step 4, it starts the old version again and removes the new database. The monolith's copy of the data stays where it was.
+The public API is down from step 2 to step 4; the script prints how long. If something fails before step 4, it starts the old version again and removes the new database. In step 4 the new monolith drops its old copy of the data, so from then on there is no way back. For the same reason, never start the new version on the old database without this script: the data would be dropped without having been copied.
 
 ## Crash a container (FS3)
 

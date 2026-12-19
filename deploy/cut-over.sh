@@ -50,6 +50,7 @@ row_counts() {
 }
 
 # Until the new version starts, the old containers are only stopped, and the old data is untouched.
+# The new monolith drops that data when it starts.
 roll_back() {
   trap - ERR
   say "Failed. Starting the old version again."
@@ -102,7 +103,7 @@ in_postgres bash -o pipefail -c "
     psql --username postgres --dbname '$module' --no-psqlrc --quiet --set ON_ERROR_STOP=1 --output /dev/null"
 sql "$module" "ANALYZE"
 
-# Compared before the new version starts, because it may drop the monolith's copy.
+# Compared before the new version starts, because it drops the old copy.
 old_rows=$(row_counts "$monolith_database")
 [ -n "$old_rows" ]
 [ "$old_rows" = "$(row_counts "$module")" ]

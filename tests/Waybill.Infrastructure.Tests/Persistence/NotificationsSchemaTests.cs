@@ -1,20 +1,24 @@
 using Microsoft.EntityFrameworkCore;
 using Waybill.Infrastructure.Tests.Support;
 using Waybill.Notifications.Infrastructure.Persistence;
+using Waybill.Shipments.Domain;
 
 namespace Waybill.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// Notifications' schema is reached two ways: a database the monolith's migrations created hands its
-/// notification table over and gives up the contact details of its confirmed shipments, and a
-/// database without them gets new, empty tables. Both must end with the same definitions, without
-/// the foreign key to the monolith's shipments.
+/// Notifications' schema is reached two ways: up to S1 the monolith handed its notification table over
+/// and gave up the contact details of its confirmed shipments, and the service creates new, empty
+/// tables in its own database. Both must end with the same definitions, without the foreign key to
+/// the monolith's shipments. The monolith then drops its copy.
 /// </summary>
 public sealed class NotificationsSchemaTests(PostgresFixture postgres)
 {
     /// <summary>The last monolith migration that still owns the notifications.</summary>
     private const string MonolithMigrationOwningNotifications =
         "20261218122007_HandOverTrackingEventsToTracking";
+
+    /// <summary>The last migration before Notifications became a service: the monolith as of S1.</summary>
+    private const string LastMigrationWithNotifications = "20261218225859_AddBookingSagas";
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -32,58 +36,21 @@ public sealed class NotificationsSchemaTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Starting_keeps_the_notifications_in_the_notifications_schema_only()
-    {
-        var connectionString = postgres.NewDatabase();
-        await using var system = await TestSystem.StartAsync(
-            postgres,
-            connectionString: connectionString
-        );
-
-        (await NotificationTablesAsync(connectionString))
-            .Should()
-            .Equal("notifications.notifications");
-    }
-
-    [Fact]
     public async Task A_monolith_database_hands_its_notifications_and_contacts_over()
     {
-        var connectionString = postgres.NewDatabase();
         var confirmed = TestData.ShipmentWithTwoParcels();
         confirmed.Confirm(TestData.Now);
         var pending = TestData.ShipmentWithTwoParcels();
-        await using (var monolith = ModuleContexts.Shipments(connectionString))
-        {
-            await monolith.MigrateMonolithToAsync(
-                MonolithMigrationOwningNotifications,
-                [confirmed, pending],
-                Cancellation
-            );
-            await monolith.Database.ExecuteSqlAsync(
-                $"""
-                INSERT INTO waybill.notifications
-                    (id, shipment_id, channel, recipient, template, status, created_at,
-                     provider_message_id, error)
-                VALUES (gen_random_uuid(), {confirmed.Id.Value}, 'Email', {confirmed.Sender.Email},
-                    'BookingConfirmed', 'Sent', {TestData.Now}, 'MSG-1', NULL)
-                """,
-                Cancellation
-            );
-        }
 
-        await using var system = await TestSystem.StartAsync(
-            postgres,
-            connectionString: connectionString
-        );
+        var connectionString = await HandedOverDatabaseAsync(confirmed, pending);
 
-        var notifications = await system.QueryNotificationsAsync(db =>
-            db.Notifications.ToListAsync(Cancellation)
-        );
-        notifications.Should().ContainSingle().Which.ShipmentId.Should().Be(confirmed.Id);
-        var contacts = await system.QueryNotificationsAsync(db =>
-            db.ShipmentContacts.ToListAsync(Cancellation)
-        );
-        var kept = contacts
+        await using var notifications = ModuleContexts.Notifications(connectionString);
+        (await notifications.Notifications.ToListAsync(Cancellation))
+            .Should()
+            .ContainSingle()
+            .Which.ShipmentId.Should()
+            .Be(confirmed.Id);
+        var kept = (await notifications.ShipmentContacts.ToListAsync(Cancellation))
             .Should()
             .ContainSingle("a pending shipment was never confirmed")
             .Subject;
@@ -97,10 +64,11 @@ public sealed class NotificationsSchemaTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Notifications_alone_creates_the_tables_the_monolith_hands_over()
+    public async Task The_service_creates_the_tables_the_monolith_handed_over()
     {
-        var handedOver = postgres.NewDatabase();
-        await using (await TestSystem.StartAsync(postgres, connectionString: handedOver)) { }
+        var confirmed = TestData.ShipmentWithTwoParcels();
+        confirmed.Confirm(TestData.Now);
+        var handedOver = await HandedOverDatabaseAsync(confirmed);
 
         var created = postgres.NewDatabase();
         await using (var notifications = ModuleContexts.Notifications(created))
@@ -117,8 +85,72 @@ public sealed class NotificationsSchemaTests(PostgresFixture postgres)
         }
     }
 
+    [Fact]
+    public async Task The_monolith_drops_its_copy_and_keeps_its_shipments()
+    {
+        var confirmed = TestData.ShipmentWithTwoParcels();
+        confirmed.Confirm(TestData.Now);
+        var connectionString = await HandedOverDatabaseAsync(confirmed);
+
+        await using var monolith = ModuleContexts.Shipments(connectionString);
+        await monolith.Database.MigrateAsync(Cancellation);
+
+        (await TablesOfNotificationsAsync(connectionString)).Should().BeEmpty();
+        (await monolith.Shipments.SingleAsync(Cancellation)).Id.Should().Be(confirmed.Id);
+    }
+
+    [Fact]
+    public async Task A_new_monolith_database_holds_no_notifications()
+    {
+        var connectionString = postgres.NewDatabase();
+        await using var monolith = ModuleContexts.Shipments(connectionString);
+
+        await monolith.Database.MigrateAsync(Cancellation);
+
+        (await NotificationTablesAsync(connectionString)).Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// An S1 database: the monolith left one notification, of the first shipment, and the
+    /// Notifications module took it over.
+    /// </summary>
+    private async Task<string> HandedOverDatabaseAsync(params Shipment[] shipments)
+    {
+        var connectionString = postgres.NewDatabase();
+        await using var monolith = ModuleContexts.Shipments(connectionString);
+        await monolith.MigrateMonolithToAsync(
+            MonolithMigrationOwningNotifications,
+            shipments,
+            Cancellation
+        );
+        await monolith.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO waybill.notifications
+                (id, shipment_id, channel, recipient, template, status, created_at,
+                 provider_message_id, error)
+            VALUES (gen_random_uuid(), {shipments[0].Id.Value}, 'Email', {shipments[
+                0
+            ].Sender.Email},
+                'BookingConfirmed', 'Sent', {TestData.Now}, 'MSG-1', NULL)
+            """,
+            Cancellation
+        );
+        await monolith.Database.MigrateAsync(LastMigrationWithNotifications, Cancellation);
+
+        await using var notifications = ModuleContexts.Notifications(connectionString);
+        await notifications.Database.MigrateAsync(Cancellation);
+        return connectionString;
+    }
+
     private static Task<List<string>> NotificationTablesAsync(string connectionString) =>
         SchemaInspector.TablesNamedAsync(connectionString, "notifications", Cancellation);
+
+    private static Task<List<string>> TablesOfNotificationsAsync(string connectionString) =>
+        SchemaInspector.TablesInSchemaAsync(
+            connectionString,
+            NotificationsDbContext.Schema,
+            Cancellation
+        );
 
     private static Task<List<string>> DescribeAsync(string connectionString, string table) =>
         SchemaInspector.DescribeTableAsync(
