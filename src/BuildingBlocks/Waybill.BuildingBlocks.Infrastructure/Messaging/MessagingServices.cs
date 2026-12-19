@@ -73,10 +73,17 @@ internal static class MessagingServices
         options.UseEntityFrameworkCoreTransactions();
         options.Policies.UseDurableLocalQueues();
 
+        // A message leaves the outbox once it is sent. Without confirmations, that is when it has been
+        // written to the connection, and a broker that crashes before storing it loses it.
         // A failed message stays in the database with the other messages, not in a queue of the broker.
         options
             .UseRabbitMq(new Uri(broker))
             .AutoProvision()
+            .ConfigureChannelCreation(channel =>
+            {
+                channel.PublisherConfirmationsEnabled = true;
+                channel.PublisherConfirmationTrackingEnabled = true;
+            })
             .CustomizeDeadLetterQueueing(
                 new DeadLetterQueue(UnusedDeadLetterQueue)
                 {

@@ -19,8 +19,11 @@ internal sealed class ApiClient(HttpClient http)
         Converters = { new JsonStringEnumConverter() },
     };
 
-    /// <summary>How long state updated by an event consumer may take to appear.</summary>
-    private static readonly TimeSpan EventuallyTimeout = TimeSpan.FromSeconds(10);
+    /// <summary>
+    /// How long state updated by a message may take to appear. Long enough for the connections to the
+    /// broker to be opened again after an outage.
+    /// </summary>
+    private static readonly TimeSpan EventuallyTimeout = TimeSpan.FromSeconds(30);
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
 
