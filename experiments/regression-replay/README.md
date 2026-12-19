@@ -5,6 +5,7 @@ Counts the regressions of a migration step, as registered in [section 7.3 of the
 ```sh
 dotnet run experiments/regression-replay/replay.cs -- s0-final s1-final experiments/regression-replay/results/step1.csv
 dotnet run experiments/regression-replay/replay.cs -- s0-final control-pricing-end experiments/regression-replay/results/control-pricing.csv
+dotnet run experiments/regression-replay/replay.cs -- s2-notifications-start s2-notifications-end experiments/regression-replay/results/s2-notifications.csv
 ```
 
 Run it from the repository root. It needs Docker and the pinned .NET SDK, and nothing else should be running on the machine, because the suite waits a limited time for asynchronous results.
