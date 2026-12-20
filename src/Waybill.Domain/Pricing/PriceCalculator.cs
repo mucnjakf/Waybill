@@ -6,6 +6,8 @@ namespace Waybill.Domain.Pricing;
 /// <summary>Calculates a quote from the tariff table.</summary>
 public static class PriceCalculator
 {
+    private const decimal OversizedSurcharge = 0.25m;
+
     public static Result<Quote> Calculate(
         IReadOnlyCollection<Tariff> tariffs,
         ServiceLevel serviceLevel,
@@ -38,6 +40,15 @@ public static class PriceCalculator
                 $"Parcel {index + 1}: {parcel.WeightKg} kg, {zone}, {serviceLevel}"
             );
             lines.Add(new QuoteLine(description, tariff.Price));
+            if (parcel.IsOversized)
+            {
+                lines.Add(
+                    new QuoteLine(
+                        $"Parcel {index + 1}: surcharge for a side over {ParcelSpec.MaxRegularSideCm} cm",
+                        tariff.Price.Multiply(OversizedSurcharge)
+                    )
+                );
+            }
         }
 
         return new Quote(zone, serviceLevel, lines);

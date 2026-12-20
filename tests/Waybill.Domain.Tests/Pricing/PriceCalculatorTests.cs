@@ -24,6 +24,34 @@ public sealed class PriceCalculatorTests
     }
 
     [Fact]
+    public void An_oversized_parcel_has_a_surcharge_of_25_percent_of_its_own_price()
+    {
+        ParcelSpec[] parcels = [new(0.5m, 120, 15, 5), new(4m, 40, 30, 20)];
+
+        var quote = PriceCalculator
+            .Calculate(Tariffs, ServiceLevel.Economy, TariffZone.Local, parcels)
+            .ShouldSucceed();
+
+        quote
+            .Lines.Select(line => line.Amount)
+            .Should()
+            .Equal(Money.Eur(2.98m), Money.Eur(0.75m), Money.Eur(5.53m));
+        quote.Total.Should().Be(Money.Eur(9.26m));
+    }
+
+    [Theory]
+    [InlineData(100, 100, 100, false)]
+    [InlineData(101, 1, 1, true)]
+    [InlineData(1, 101, 1, true)]
+    [InlineData(1, 1, 101, true)]
+    public void A_parcel_is_oversized_when_any_side_is_over_100_cm(
+        int lengthCm,
+        int widthCm,
+        int heightCm,
+        bool expected
+    ) => new ParcelSpec(1m, lengthCm, widthCm, heightCm).IsOversized.Should().Be(expected);
+
+    [Fact]
     public void A_parcel_heavier_than_any_tariff_is_refused()
     {
         ParcelSpec[] parcels = [new(31m, 40, 30, 20)];
