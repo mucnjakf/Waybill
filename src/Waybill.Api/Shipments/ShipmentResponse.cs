@@ -19,7 +19,8 @@ public sealed record ShipmentResponse(
     DateTimeOffset? RejectedAt,
     DateTimeOffset? CancelledAt,
     DateTimeOffset? PickedUpAt,
-    DateTimeOffset? DeliveredAt
+    DateTimeOffset? DeliveredAt,
+    string? LockerId
 )
 {
     public static ShipmentResponse From(Shipment shipment) =>
@@ -38,6 +39,7 @@ public sealed record ShipmentResponse(
             shipment.RejectedAt,
             shipment.CancelledAt,
             shipment.PickedUpAt,
-            shipment.DeliveredAt
+            shipment.DeliveredAt,
+            shipment.LockerId?.Value
         );
 }

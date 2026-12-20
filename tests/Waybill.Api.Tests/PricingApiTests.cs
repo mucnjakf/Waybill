@@ -32,6 +32,24 @@ public sealed class PricingApiTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task A_quote_to_a_locker_has_a_discount()
+    {
+        using var response = await _client.PostAsync(
+            "/api/pricing/quotes",
+            new QuoteRequest(
+                new RouteEndpointDto("10000", "HR"),
+                new RouteEndpointDto("10430", "HR"),
+                ServiceLevel.Economy,
+                [new ParcelDto(0.5m, 10, 10, 10)],
+                ToLocker: true
+            )
+        );
+
+        var quote = await ApiClient.ReadAsync<QuoteResponse>(response);
+        quote.Lines.Select(l => l.Amount.Amount).Should().Equal(2.98m, -0.30m);
+    }
+
+    [Fact]
     public async Task The_tariff_table_has_every_combination()
     {
         var tariffs = await _client.GetAsync<List<TariffResponse>>("/api/pricing/tariffs");

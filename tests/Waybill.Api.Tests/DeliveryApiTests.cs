@@ -84,6 +84,61 @@ public sealed class DeliveryApiTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task A_shipment_to_a_locker_is_collected_with_the_code_the_recipient_was_sent()
+    {
+        using var booking = await _client.PostAsync(
+            "/api/shipments",
+            TestData.Booking(await _client.SenderSlotAsync()) with
+            {
+                LockerId = "L02-1",
+            }
+        );
+        var shipment = await ApiClient.ReadAsync<ShipmentResponse>(booking);
+        using var pickup = await _client.PostAsync(
+            $"/api/delivery/shipments/{shipment.Id}/pickup",
+            new ConfirmPickupRequest("C11-1")
+        );
+
+        using var placed = await _client.PostAsync(
+            $"/api/delivery/shipments/{shipment.Id}/attempts",
+            new RecordAttemptRequest(AttemptResult.PlacedInLocker, null, null)
+        );
+        var code = (await NotificationsAsync(shipment.Id))
+            .Single(n => n.Template == NotificationTemplate.ParcelInLocker)
+            .PickupCode!;
+        using var malformed = await CollectAsync(shipment.Id, "12345");
+        using var wrong = await CollectAsync(shipment.Id, code == "000000" ? "000001" : "000000");
+        using var collected = await CollectAsync(shipment.Id, code);
+
+        shipment.LockerId.Should().Be("L02-1");
+        (await placed.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
+            .Should()
+            .NotContain(code, "only the recipient may learn it");
+        (await ApiClient.ReadAsync<DeliveryJobResponse>(placed))
+            .Status.Should()
+            .Be(DeliveryStatus.InLocker);
+        malformed.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        wrong.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ApiClient.ReadAsync<DeliveryJobResponse>(collected))
+            .Status.Should()
+            .Be(DeliveryStatus.Delivered);
+        (await _client.GetAsync<ShipmentResponse>($"/api/shipments/{shipment.Id}"))
+            .Status.Should()
+            .Be(ShipmentStatus.Delivered);
+        (await NotificationsAsync(shipment.Id))[^1]
+            .Template.Should()
+            .Be(NotificationTemplate.ParcelDelivered);
+    }
+
+    [Fact]
+    public async Task A_collection_for_an_unknown_shipment_is_404()
+    {
+        using var response = await CollectAsync(Guid.NewGuid(), "123456");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task An_attempt_before_pickup_conflicts()
     {
         var shipment = await _client.BookAsync();
@@ -134,4 +189,13 @@ public sealed class DeliveryApiTests(ApiFactory factory)
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    private Task<HttpResponseMessage> CollectAsync(Guid shipmentId, string pickupCode) =>
+        _client.PostAsync(
+            $"/api/delivery/shipments/{shipmentId}/collection",
+            new CollectParcelsRequest(pickupCode)
+        );
+
+    private Task<List<NotificationResponse>> NotificationsAsync(Guid shipmentId) =>
+        _client.GetAsync<List<NotificationResponse>>($"/api/notifications?shipmentId={shipmentId}");
 }

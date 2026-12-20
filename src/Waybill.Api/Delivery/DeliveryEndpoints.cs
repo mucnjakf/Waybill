@@ -23,6 +23,9 @@ internal static class DeliveryEndpoints
             delivery
                 .MapPost("/shipments/{id:guid}/attempts", RecordAttemptAsync)
                 .WithName("RecordDeliveryAttempt");
+            delivery
+                .MapPost("/shipments/{id:guid}/collection", CollectAsync)
+                .WithName("CollectParcels");
         }
     }
 
@@ -94,6 +97,32 @@ internal static class DeliveryEndpoints
         }
 
         return Respond(await recordDeliveryAttempt.ExecuteAsync(command, cancellationToken));
+    }
+
+    /// <summary>F3: the recipient opens the locker with the pickup code.</summary>
+    private static async Task<
+        Results<
+            Ok<DeliveryJobResponse>,
+            ValidationProblem,
+            NotFound<ProblemDetails>,
+            Conflict<ProblemDetails>
+        >
+    > CollectAsync(
+        Guid id,
+        CollectParcelsRequest request,
+        CollectParcels collectParcels,
+        CancellationToken cancellationToken
+    )
+    {
+        var errors = new RequestErrors();
+        if (request.ToPickupCode(errors) is not { } pickupCode)
+        {
+            return ApiResults.Invalid(errors);
+        }
+
+        return Respond(
+            await collectParcels.ExecuteAsync(ShipmentId.From(id), pickupCode, cancellationToken)
+        );
     }
 
     private static Results<

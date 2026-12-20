@@ -74,6 +74,18 @@ public sealed class BookShipmentTests
     }
 
     [Fact]
+    public async Task A_booking_to_a_locker_is_priced_as_one_and_passes_the_locker_on()
+    {
+        var slot = _scenario.OpenSlot();
+
+        var shipment = (await BookAsync(Scenario.BookingIn(slot, TestData.Locker))).ShouldSucceed();
+
+        shipment.LockerId.Should().Be(TestData.Locker);
+        shipment.Price.Should().Be(Money.Eur(5.40m), "10 % less than to the door");
+        _scenario.DeliveryJobs.All.Single().LockerId.Should().Be(TestData.Locker);
+    }
+
+    [Fact]
     public async Task An_unavailable_payment_provider_rejects_the_shipment_without_a_payment()
     {
         var slot = _scenario.OpenSlot();

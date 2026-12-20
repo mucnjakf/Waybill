@@ -17,7 +17,7 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217200652_InitialSchema";
+    public override string LastMigrationId => "20261220000215_AddLockerDelivery";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -112,6 +112,10 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("delivered_at");
 
+                b.Property<string>("LockerId")
+                    .HasColumnType("text")
+                    .HasColumnName("locker_id");
+
                 b.Property<DateTimeOffset?>("PickedUpAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("picked_up_at");
@@ -119,6 +123,10 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("PickedUpBy")
                     .HasColumnType("text")
                     .HasColumnName("picked_up_by");
+
+                b.Property<string>("PickupCode")
+                    .HasColumnType("text")
+                    .HasColumnName("pickup_code");
 
                 b.Property<Guid>("PickupSlotId")
                     .HasColumnType("uuid")
@@ -230,6 +238,10 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text")
                     .HasColumnName("error");
 
+                b.Property<string>("PickupCode")
+                    .HasColumnType("text")
+                    .HasColumnName("pickup_code");
+
                 b.Property<string>("ProviderMessageId")
                     .HasColumnType("text")
                     .HasColumnName("provider_message_id");
@@ -330,6 +342,10 @@ partial class WaybillDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("DeliveredAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("delivered_at");
+
+                b.Property<string>("LockerId")
+                    .HasColumnType("text")
+                    .HasColumnName("locker_id");
 
                 b.Property<DateTimeOffset?>("PickedUpAt")
                     .HasColumnType("timestamp with time zone")

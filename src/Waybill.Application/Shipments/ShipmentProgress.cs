@@ -9,7 +9,8 @@ namespace Waybill.Application.Shipments;
 /// <summary>Keeps the shipment's status in step with the physical delivery.</summary>
 public sealed class ShipmentProgress(IShipmentRepository shipments, IUnitOfWork unitOfWork)
     : IDomainEventHandler<ParcelPickedUp>,
-        IDomainEventHandler<ParcelDelivered>
+        IDomainEventHandler<ParcelDelivered>,
+        IDomainEventHandler<ParcelCollected>
 {
     public async Task HandleAsync(ParcelPickedUp domainEvent, CancellationToken cancellationToken)
     {
@@ -19,6 +20,13 @@ public sealed class ShipmentProgress(IShipmentRepository shipments, IUnitOfWork 
     }
 
     public async Task HandleAsync(ParcelDelivered domainEvent, CancellationToken cancellationToken)
+    {
+        var shipment = await ExistingAsync(domainEvent.ShipmentId, cancellationToken);
+        shipment.MarkDelivered(domainEvent.OccurredAt);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task HandleAsync(ParcelCollected domainEvent, CancellationToken cancellationToken)
     {
         var shipment = await ExistingAsync(domainEvent.ShipmentId, cancellationToken);
         shipment.MarkDelivered(domainEvent.OccurredAt);

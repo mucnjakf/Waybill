@@ -44,6 +44,8 @@ public sealed partial class DomainEventDispatcher(
             ParcelPickedUp e => PublishAsync(e),
             DeliveryAttemptFailed e => PublishAsync(e),
             ParcelDelivered e => PublishAsync(e),
+            ParcelPlacedInLocker e => PublishAsync(e),
+            ParcelCollected e => PublishAsync(e),
             DeliveryCancelled e => PublishAsync(e),
             _ => throw new InvalidOperationException(
                 $"No dispatch route is defined for {domainEvent.GetType().Name}."

@@ -159,7 +159,8 @@ public sealed class DataSetGeneratorTests
                             NotificationChannel.Email,
                             shipment.Recipient.Email
                         ),
-                        NotificationTemplate.DeliveryAttemptFailed => (
+                        NotificationTemplate.DeliveryAttemptFailed
+                        or NotificationTemplate.ParcelInLocker => (
                             NotificationChannel.Sms,
                             shipment.Recipient.Phone
                         ),

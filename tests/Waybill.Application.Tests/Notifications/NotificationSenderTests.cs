@@ -1,5 +1,7 @@
 using Waybill.Application.Common.Providers;
+using Waybill.Application.Notifications;
 using Waybill.Application.Tests.Support;
+using Waybill.Domain.Delivery;
 using Waybill.Domain.Delivery.Events;
 using Waybill.Domain.Notifications;
 using Waybill.Domain.Shipments.Events;
@@ -53,6 +55,52 @@ public sealed class NotificationSenderTests
         message.Channel.Should().Be(NotificationChannel.Sms);
         message.Recipient.Should().Be(TestData.Recipient.Phone);
         message.TrackingNumber.Should().Be(shipment.TrackingNumber);
+    }
+
+    [Fact]
+    public async Task The_recipient_gets_the_pickup_code_by_sms_and_the_sender_learns_of_the_collection()
+    {
+        var shipment = await _scenario.ConfirmedShipmentAsync(TestData.Locker);
+        var sender = _scenario.NotificationSender();
+
+        await sender.HandleAsync(
+            new ParcelPlacedInLocker(
+                shipment.Id,
+                shipment.TrackingNumber,
+                TestData.Locker,
+                PickupCode.From("123456"),
+                TestData.Now
+            ),
+            CancellationToken.None
+        );
+        await sender.HandleAsync(
+            new ParcelCollected(
+                shipment.Id,
+                shipment.TrackingNumber,
+                TestData.Locker,
+                TestData.Now
+            ),
+            CancellationToken.None
+        );
+
+        _scenario
+            .NotificationProvider.Sent.Should()
+            .Equal(
+                new NotificationMessage(
+                    NotificationChannel.Sms,
+                    TestData.Recipient.Phone,
+                    NotificationTemplate.ParcelInLocker,
+                    shipment.TrackingNumber,
+                    "123456"
+                ),
+                new NotificationMessage(
+                    NotificationChannel.Email,
+                    TestData.Sender.Email,
+                    NotificationTemplate.ParcelDelivered,
+                    shipment.TrackingNumber
+                )
+            );
+        _scenario.Notifications.All.Select(n => n.PickupCode).Should().Equal("123456", null);
     }
 
     [Fact]

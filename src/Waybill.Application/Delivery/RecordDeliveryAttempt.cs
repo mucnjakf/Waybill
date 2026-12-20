@@ -51,6 +51,11 @@ public sealed class RecordDeliveryAttempt(
                 ParcelDelivered => null,
                 RuleViolation violation => violation,
             },
+            LockerPlacement => deliveryJob.PlaceInLocker(PickupCode.New(), now) switch
+            {
+                ParcelPlacedInLocker => null,
+                RuleViolation violation => violation,
+            },
             FailedAttempt failed => deliveryJob.RecordFailedAttempt(failed.Reason, now) switch
             {
                 DeliveryAttemptFailed => null,

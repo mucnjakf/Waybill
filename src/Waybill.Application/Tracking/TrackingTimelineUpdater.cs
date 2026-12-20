@@ -16,7 +16,9 @@ public sealed class TrackingTimelineUpdater(
         IDomainEventHandler<ShipmentCancelled>,
         IDomainEventHandler<ParcelPickedUp>,
         IDomainEventHandler<DeliveryAttemptFailed>,
-        IDomainEventHandler<ParcelDelivered>
+        IDomainEventHandler<ParcelDelivered>,
+        IDomainEventHandler<ParcelPlacedInLocker>,
+        IDomainEventHandler<ParcelCollected>
 {
     public Task HandleAsync(ShipmentConfirmed domainEvent, CancellationToken cancellationToken) =>
         RecordAsync(
@@ -70,6 +72,29 @@ public sealed class TrackingTimelineUpdater(
             domainEvent.ShipmentId,
             TrackingEventType.Delivered,
             TrackingDescriptions.Delivered(domainEvent.ReceivedBy),
+            domainEvent.OccurredAt,
+            cancellationToken
+        );
+
+    public Task HandleAsync(
+        ParcelPlacedInLocker domainEvent,
+        CancellationToken cancellationToken
+    ) =>
+        RecordAsync(
+            domainEvent.TrackingNumber,
+            domainEvent.ShipmentId,
+            TrackingEventType.PlacedInLocker,
+            TrackingDescriptions.PlacedInLocker(domainEvent.LockerId.Value),
+            domainEvent.OccurredAt,
+            cancellationToken
+        );
+
+    public Task HandleAsync(ParcelCollected domainEvent, CancellationToken cancellationToken) =>
+        RecordAsync(
+            domainEvent.TrackingNumber,
+            domainEvent.ShipmentId,
+            TrackingEventType.CollectedFromLocker,
+            TrackingDescriptions.CollectedFromLocker(domainEvent.LockerId.Value),
             domainEvent.OccurredAt,
             cancellationToken
         );

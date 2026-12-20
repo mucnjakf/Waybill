@@ -10,7 +10,8 @@ public static class PriceCalculator
         IReadOnlyCollection<Tariff> tariffs,
         ServiceLevel serviceLevel,
         TariffZone zone,
-        IReadOnlyList<ParcelSpec> parcels
+        IReadOnlyList<ParcelSpec> parcels,
+        bool toLocker = false
     )
     {
         if (parcels.Count == 0)
@@ -40,6 +41,7 @@ public static class PriceCalculator
             lines.Add(new QuoteLine(description, tariff.Price));
         }
 
-        return new Quote(zone, serviceLevel, lines);
+        var quote = new Quote(zone, serviceLevel, lines);
+        return toLocker ? quote.WithLockerDiscount() : quote;
     }
 }

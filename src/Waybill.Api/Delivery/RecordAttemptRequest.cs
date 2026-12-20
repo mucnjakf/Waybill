@@ -22,5 +22,9 @@ public sealed record RecordAttemptRequest(AttemptResult Outcome, string? Receive
             AttemptResult.Failed => errors.Text("reason", Reason ?? "") is { } reason
                 ? new RecordDeliveryAttemptCommand(shipmentId, new FailedAttempt(reason))
                 : null,
+            AttemptResult.PlacedInLocker => new RecordDeliveryAttemptCommand(
+                shipmentId,
+                new LockerPlacement()
+            ),
         };
 }

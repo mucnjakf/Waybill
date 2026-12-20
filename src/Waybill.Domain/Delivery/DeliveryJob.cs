@@ -5,7 +5,8 @@ namespace Waybill.Domain.Delivery;
 
 /// <summary>
 /// The physical handling of one shipment: pickup in a reserved slot, then up to
-/// <see cref="MaxAttempts"/> delivery attempts.
+/// <see cref="MaxAttempts"/> delivery attempts, to the door or to a locker, as it was booked. From a
+/// locker the recipient collects the parcels with a code.
 /// </summary>
 public sealed class DeliveryJob : AggregateRoot
 {
@@ -30,6 +31,9 @@ public sealed class DeliveryJob : AggregateRoot
 
     public required DateTimeOffset CreatedAt { get; init; }
 
+    /// <summary>The locker to deliver to; none for a delivery to the door.</summary>
+    public LockerId? LockerId { get; private init; }
+
     public DeliveryStatus Status { get; private set; } = DeliveryStatus.AwaitingPickup;
 
     /// <summary>The courier who actually collected the parcels; set at pickup.</summary>
@@ -39,6 +43,9 @@ public sealed class DeliveryJob : AggregateRoot
 
     public DateTimeOffset? DeliveredAt { get; private set; }
 
+    /// <summary>The code that opens the locker; set when the parcels are placed in it.</summary>
+    public PickupCode? PickupCode { get; private set; }
+
     public IReadOnlyList<DeliveryAttempt> Attempts => _attempts;
 
     public static DeliveryJob Schedule(
@@ -46,7 +53,8 @@ public sealed class DeliveryJob : AggregateRoot
         TrackingNumber trackingNumber,
         PickupSlot pickupSlot,
         CourierId assignedCourier,
-        DateTimeOffset now
+        DateTimeOffset now,
+        LockerId? lockerId = null
     ) =>
         new()
         {
@@ -57,6 +65,7 @@ public sealed class DeliveryJob : AggregateRoot
             PickupSlotId = pickupSlot.Id,
             AssignedCourier = assignedCourier,
             CreatedAt = now,
+            LockerId = lockerId,
         };
 
     public Result<ParcelPickedUp> ConfirmPickup(CourierId courier, DateTimeOffset now)
@@ -82,12 +91,64 @@ public sealed class DeliveryJob : AggregateRoot
             return Refusal("delivered");
         }
 
+        if (LockerId is not null)
+        {
+            return new RuleViolation("A shipment to a locker cannot be handed over at the door.");
+        }
+
         _attempts.Add(DeliveryAttempt.Delivered(receivedBy, now));
         Status = DeliveryStatus.Delivered;
         DeliveredAt = now;
         var delivered = new ParcelDelivered(ShipmentId, TrackingNumber, receivedBy, now);
         Raise(delivered);
         return delivered;
+    }
+
+    /// <summary>Records a successful attempt: the parcels wait in the locker they were booked to.</summary>
+    public Result<ParcelPlacedInLocker> PlaceInLocker(PickupCode pickupCode, DateTimeOffset now)
+    {
+        if (Status != DeliveryStatus.PickedUp)
+        {
+            return Refusal("placed in a locker");
+        }
+
+        if (LockerId is null)
+        {
+            return new RuleViolation("A shipment to the door cannot be placed in a locker.");
+        }
+
+        _attempts.Add(DeliveryAttempt.Delivered(LockerId.Value, now));
+        Status = DeliveryStatus.InLocker;
+        PickupCode = pickupCode;
+        var placed = new ParcelPlacedInLocker(
+            ShipmentId,
+            TrackingNumber,
+            LockerId,
+            pickupCode,
+            now
+        );
+        Raise(placed);
+        return placed;
+    }
+
+    /// <summary>The recipient takes the parcels out of the locker, which needs the right code.</summary>
+    public Result<ParcelCollected> Collect(PickupCode pickupCode, DateTimeOffset now)
+    {
+        if (Status != DeliveryStatus.InLocker || LockerId is null)
+        {
+            return Refusal("collected from a locker");
+        }
+
+        if (pickupCode != PickupCode)
+        {
+            return new RuleViolation("The pickup code is wrong.");
+        }
+
+        Status = DeliveryStatus.Delivered;
+        DeliveredAt = now;
+        var collected = new ParcelCollected(ShipmentId, TrackingNumber, LockerId, now);
+        Raise(collected);
+        return collected;
     }
 
     public Result<DeliveryAttemptFailed> RecordFailedAttempt(string reason, DateTimeOffset now)

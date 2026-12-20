@@ -37,7 +37,7 @@ internal static class TestData
         return shipment;
     }
 
-    public static DeliveryJob ScheduledDeliveryJob()
+    public static DeliveryJob ScheduledDeliveryJob(LockerId? lockerId = null)
     {
         var area = DeliveryArea.For(PostalCode.From("10000"));
         var slot = PickupSlot.Open(area, new DateOnly(2026, 12, 2), new TimeOnly(8, 0), 10, Now);
@@ -46,13 +46,14 @@ internal static class TestData
             TrackingNumber.New(),
             slot,
             CourierId.For(area, 0),
-            Now
+            Now,
+            lockerId
         );
     }
 
-    public static DeliveryJob PickedUpDeliveryJob()
+    public static DeliveryJob PickedUpDeliveryJob(LockerId? lockerId = null)
     {
-        var job = ScheduledDeliveryJob();
+        var job = ScheduledDeliveryJob(lockerId);
         job.ConfirmPickup(job.AssignedCourier, Now).ShouldSucceed();
         job.ClearDomainEvents();
         return job;

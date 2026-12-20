@@ -36,6 +36,7 @@ public static class ApplicationServices
             services.AddScoped<ListPickupSlots>();
             services.AddScoped<ConfirmPickup>();
             services.AddScoped<RecordDeliveryAttempt>();
+            services.AddScoped<CollectParcels>();
             services.AddScoped<GetTrackingTimeline>();
             services.AddScoped<ListNotifications>();
 
@@ -61,6 +62,16 @@ public static class ApplicationServices
             services.AddScoped<IDomainEventHandler<ParcelDelivered>, ShipmentProgress>();
             services.AddScoped<IDomainEventHandler<ParcelDelivered>, TrackingTimelineUpdater>();
             services.AddScoped<IDomainEventHandler<ParcelDelivered>, NotificationSender>();
+
+            services.AddScoped<
+                IDomainEventHandler<ParcelPlacedInLocker>,
+                TrackingTimelineUpdater
+            >();
+            services.AddScoped<IDomainEventHandler<ParcelPlacedInLocker>, NotificationSender>();
+
+            services.AddScoped<IDomainEventHandler<ParcelCollected>, ShipmentProgress>();
+            services.AddScoped<IDomainEventHandler<ParcelCollected>, TrackingTimelineUpdater>();
+            services.AddScoped<IDomainEventHandler<ParcelCollected>, NotificationSender>();
 
             return services;
         }

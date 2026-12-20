@@ -74,7 +74,8 @@ public sealed class BookShipment(
             command.Parcels,
             command.ServiceLevel,
             price,
-            timeProvider.GetUtcNow()
+            timeProvider.GetUtcNow(),
+            command.LockerId
         );
         shipments.Add(shipment);
 
@@ -130,6 +131,7 @@ public sealed class BookShipment(
             shipment.Id,
             shipment.TrackingNumber,
             pickupSlot,
+            shipment.LockerId,
             cancellationToken
         );
         await (
@@ -194,5 +196,6 @@ public sealed class BookShipment(
                     parcel.HeightCm
                 )),
             ],
+            ToLocker = command.LockerId is not null,
         };
 }

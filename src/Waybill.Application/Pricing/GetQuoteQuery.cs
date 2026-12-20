@@ -12,4 +12,6 @@ public sealed record GetQuoteQuery
     public required ServiceLevel ServiceLevel { get; init; }
 
     public required IReadOnlyList<ParcelSpec> Parcels { get; init; }
+
+    public required bool ToLocker { get; init; }
 }

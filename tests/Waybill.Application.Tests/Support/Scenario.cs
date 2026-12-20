@@ -7,6 +7,7 @@ using Waybill.Application.Pricing;
 using Waybill.Application.Shipments;
 using Waybill.Application.Tests.Fakes;
 using Waybill.Application.Tracking;
+using Waybill.Domain.Common;
 using Waybill.Domain.Delivery;
 using Waybill.Domain.Shipments;
 
@@ -51,6 +52,8 @@ internal sealed class Scenario
 
     public RecordDeliveryAttempt RecordDeliveryAttempt() => new(DeliveryJobs, UnitOfWork, Clock);
 
+    public CollectParcels CollectParcels() => new(DeliveryJobs, UnitOfWork, Clock);
+
     public PaymentSettlement PaymentSettlement() =>
         new(
             Payments,
@@ -71,7 +74,7 @@ internal sealed class Scenario
     public PickupSlot OpenSlot(int capacity = 10, int reserved = 0) =>
         PickupSlots.Add(TestData.SlotIn(TestData.SenderArea, capacity), reserved);
 
-    public static BookShipmentCommand BookingIn(PickupSlot slot) =>
+    public static BookShipmentCommand BookingIn(PickupSlot slot, LockerId? lockerId = null) =>
         new()
         {
             Sender = TestData.Sender,
@@ -79,13 +82,15 @@ internal sealed class Scenario
             Parcels = [TestData.ParcelOf(2m)],
             ServiceLevel = Domain.Common.ServiceLevel.Standard,
             PickupSlotId = slot.Id,
+            LockerId = lockerId,
         };
 
     /// <summary>Books a shipment that is confirmed, then forgets what the booking did.</summary>
-    public async Task<Shipment> ConfirmedShipmentAsync()
+    public async Task<Shipment> ConfirmedShipmentAsync(LockerId? lockerId = null)
     {
         var shipment = (
-            await BookShipment().ExecuteAsync(BookingIn(OpenSlot()), CancellationToken.None)
+            await BookShipment()
+                .ExecuteAsync(BookingIn(OpenSlot(), lockerId), CancellationToken.None)
         ).ShouldSucceed();
         shipment.Status.Should().Be(ShipmentStatus.Confirmed);
         shipment.ClearDomainEvents();

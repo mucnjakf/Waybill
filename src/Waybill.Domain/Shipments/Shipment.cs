@@ -29,6 +29,9 @@ public sealed class Shipment : AggregateRoot
 
     public required DateTimeOffset CreatedAt { get; init; }
 
+    /// <summary>The locker to deliver to; none for a delivery to the recipient's address.</summary>
+    public LockerId? LockerId { get; private init; }
+
     public ShipmentStatus Status { get; private set; } = ShipmentStatus.Pending;
 
     public string? RejectionReason { get; private set; }
@@ -50,7 +53,8 @@ public sealed class Shipment : AggregateRoot
         IReadOnlyCollection<Parcel> parcels,
         ServiceLevel serviceLevel,
         Money price,
-        DateTimeOffset now
+        DateTimeOffset now,
+        LockerId? lockerId = null
     )
     {
         if (parcels.Count == 0)
@@ -67,6 +71,7 @@ public sealed class Shipment : AggregateRoot
             ServiceLevel = serviceLevel,
             Price = price,
             CreatedAt = now,
+            LockerId = lockerId,
         };
         shipment._parcels.AddRange(parcels);
         return shipment;

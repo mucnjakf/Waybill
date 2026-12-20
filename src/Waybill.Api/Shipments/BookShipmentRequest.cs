@@ -9,7 +9,8 @@ public sealed record BookShipmentRequest(
     PartyDto Recipient,
     IReadOnlyList<ParcelDto> Parcels,
     ServiceLevel ServiceLevel,
-    Guid PickupSlotId
+    Guid PickupSlotId,
+    string? LockerId = null
 )
 {
     internal BookShipmentCommand? ToCommand(RequestErrors errors)
@@ -17,7 +18,10 @@ public sealed record BookShipmentRequest(
         var sender = Sender.ToParty("sender", errors);
         var recipient = Recipient.ToParty("recipient", errors);
         var parcels = ParcelDto.ToParcels(Parcels, "parcels", errors);
-        return (sender, recipient, parcels) is ({ } s, { } r, { } p)
+        var lockerId = LockerId is null
+            ? null
+            : errors.Valid("lockerId", Domain.Common.LockerId.Create(LockerId));
+        return (sender, recipient, parcels) is ({ } s, { } r, { } p) && errors.IsEmpty
             ? new BookShipmentCommand
             {
                 Sender = s,
@@ -25,6 +29,7 @@ public sealed record BookShipmentRequest(
                 Parcels = p,
                 ServiceLevel = ServiceLevel,
                 PickupSlotId = Domain.Delivery.PickupSlotId.From(PickupSlotId),
+                LockerId = lockerId,
             }
             : null;
     }

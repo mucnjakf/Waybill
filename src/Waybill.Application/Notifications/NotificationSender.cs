@@ -29,7 +29,9 @@ public sealed class NotificationSender(
         IDomainEventHandler<ShipmentCancelled>,
         IDomainEventHandler<ParcelPickedUp>,
         IDomainEventHandler<DeliveryAttemptFailed>,
-        IDomainEventHandler<ParcelDelivered>
+        IDomainEventHandler<ParcelDelivered>,
+        IDomainEventHandler<ParcelPlacedInLocker>,
+        IDomainEventHandler<ParcelCollected>
 {
     public Task HandleAsync(ShipmentConfirmed domainEvent, CancellationToken cancellationToken) =>
         SendAsync(domainEvent.ShipmentId, NotificationTemplate.BookingConfirmed, cancellationToken);
@@ -53,17 +55,32 @@ public sealed class NotificationSender(
     public Task HandleAsync(ParcelDelivered domainEvent, CancellationToken cancellationToken) =>
         SendAsync(domainEvent.ShipmentId, NotificationTemplate.ParcelDelivered, cancellationToken);
 
+    public Task HandleAsync(
+        ParcelPlacedInLocker domainEvent,
+        CancellationToken cancellationToken
+    ) =>
+        SendAsync(
+            domainEvent.ShipmentId,
+            NotificationTemplate.ParcelInLocker,
+            cancellationToken,
+            domainEvent.PickupCode.Value
+        );
+
+    public Task HandleAsync(ParcelCollected domainEvent, CancellationToken cancellationToken) =>
+        SendAsync(domainEvent.ShipmentId, NotificationTemplate.ParcelDelivered, cancellationToken);
+
     private async Task SendAsync(
         ShipmentId shipmentId,
         NotificationTemplate template,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        string? pickupCode = null
     )
     {
         var shipment = await shipments.FindAsync(shipmentId, cancellationToken)
             ?? throw new InvalidOperationException(
                 $"Notification for shipment {shipmentId}, which does not exist."
             );
-        var message = MessageFor(shipment, template);
+        var message = MessageFor(shipment, template) with { PickupCode = pickupCode };
         var delivery = await notificationProvider.SendAsync(message, cancellationToken);
         var now = timeProvider.GetUtcNow();
         notifications.Add(
@@ -75,7 +92,8 @@ public sealed class NotificationSender(
                     message.Recipient,
                     template,
                     accepted.ProviderMessageId,
-                    now
+                    now,
+                    pickupCode
                 ),
                 ProviderFailure failure => Notification.Failed(
                     shipmentId,
@@ -83,7 +101,8 @@ public sealed class NotificationSender(
                     message.Recipient,
                     template,
                     failure.Error,
-                    now
+                    now,
+                    pickupCode
                 ),
             }
         );
@@ -92,7 +111,8 @@ public sealed class NotificationSender(
 
     /// <summary>
     /// Who is told about each milestone, and how: the sender about the booking, its cancellation and
-    /// the delivery; the recipient about the pickup by e-mail and about a missed delivery by SMS.
+    /// the delivery; the recipient about the pickup by e-mail, and about a missed delivery and parcels
+    /// in a locker by SMS.
     /// </summary>
     private static NotificationMessage MessageFor(
         Shipment shipment,
@@ -114,11 +134,12 @@ public sealed class NotificationSender(
                 template,
                 shipment.TrackingNumber
             ),
-            NotificationTemplate.DeliveryAttemptFailed => new NotificationMessage(
-                NotificationChannel.Sms,
-                shipment.Recipient.Phone,
-                template,
-                shipment.TrackingNumber
-            ),
+            NotificationTemplate.DeliveryAttemptFailed or NotificationTemplate.ParcelInLocker =>
+                new NotificationMessage(
+                    NotificationChannel.Sms,
+                    shipment.Recipient.Phone,
+                    template,
+                    shipment.TrackingNumber
+                ),
         };
 }
