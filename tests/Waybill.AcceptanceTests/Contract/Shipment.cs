@@ -15,5 +15,6 @@ public sealed record Shipment(
     DateTimeOffset? RejectedAt,
     DateTimeOffset? CancelledAt,
     DateTimeOffset? PickedUpAt,
-    DateTimeOffset? DeliveredAt
+    DateTimeOffset? DeliveredAt,
+    string? LockerId
 );

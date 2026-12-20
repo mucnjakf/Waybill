@@ -4,4 +4,5 @@ public enum AttemptResult
 {
     Delivered,
     Failed,
+    PlacedInLocker,
 }
