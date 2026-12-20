@@ -7,4 +7,5 @@ public enum NotificationTemplate
     DeliveryAttemptFailed,
     ParcelDelivered,
     BookingCancelled,
+    ParcelInLocker,
 }

@@ -7,4 +7,6 @@ public enum TrackingEventType
     DeliveryAttemptFailed,
     Delivered,
     Cancelled,
+    PlacedInLocker,
+    CollectedFromLocker,
 }

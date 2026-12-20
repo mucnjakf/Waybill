@@ -7,5 +7,6 @@ public sealed record Notification(
     NotificationTemplate Template,
     NotificationStatus Status,
     DateTimeOffset CreatedAt,
-    string? Error
+    string? Error,
+    string? PickupCode
 );
