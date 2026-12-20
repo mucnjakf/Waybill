@@ -18,10 +18,10 @@ namespace Waybill.Infrastructure.Tests.Persistence;
 public sealed class RoundTripTests(PostgresFixture postgres)
 {
     [Fact]
-    public async Task A_shipment_reads_back_with_its_parties_parcels_and_price()
+    public async Task A_shipment_reads_back_with_its_parties_parcels_price_and_locker()
     {
         await using var system = await TestSystem.StartAsync(postgres);
-        var shipment = TestData.ShipmentWithTwoParcels();
+        var shipment = TestData.ShipmentWithTwoParcels(TestData.Locker);
         shipment.Confirm(TestData.Now);
 
         await SaveAsync<ShipmentsDbContext>(system, db => db.Shipments.Add(shipment));
@@ -51,7 +51,7 @@ public sealed class RoundTripTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task A_delivery_job_reads_back_with_its_attempts()
+    public async Task A_delivery_job_reads_back_with_its_attempts_and_the_code_for_its_locker()
     {
         await using var system = await TestSystem.StartAsync(postgres);
         var shipment = TestData.ShipmentWithTwoParcels();
@@ -61,11 +61,12 @@ public sealed class RoundTripTests(PostgresFixture postgres)
             shipment.TrackingNumber,
             slot,
             CourierId.For(slot.Area, 1),
-            TestData.Now
+            TestData.Now,
+            TestData.Locker
         );
         deliveryJob.ConfirmPickup(CourierId.For(slot.Area, 2), TestData.Now);
         deliveryJob.RecordFailedAttempt("Nobody at home", TestData.Now.AddHours(3));
-        deliveryJob.RecordDelivery("Ivo Ivić", TestData.Now.AddDays(1));
+        deliveryJob.PlaceInLocker(PickupCode.New(), TestData.Now.AddDays(1));
 
         await SaveAsync<DeliveryDbContext>(system, db => db.DeliveryJobs.Add(deliveryJob));
         var stored = await system.QueryDeliveryAsync(db =>
@@ -105,9 +106,10 @@ public sealed class RoundTripTests(PostgresFixture postgres)
             shipmentId,
             NotificationChannel.Sms,
             "+385922222222",
-            NotificationTemplate.DeliveryAttemptFailed,
+            NotificationTemplate.ParcelInLocker,
             "Timed out",
-            TestData.Now
+            TestData.Now,
+            "123456"
         );
         var contacts = ShipmentContacts.Record(
             shipmentId,

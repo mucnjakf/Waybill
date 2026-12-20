@@ -37,6 +37,7 @@ public sealed class QuoteShipmentHandler(GetQuote getQuote)
                 To = new RouteEndpoint(request.To.PostalCode, request.To.Country),
                 ServiceLevel = request.ServiceLevel,
                 Parcels = parcels,
+                ToLocker = request.ToLocker,
             },
             cancellationToken
         ) switch

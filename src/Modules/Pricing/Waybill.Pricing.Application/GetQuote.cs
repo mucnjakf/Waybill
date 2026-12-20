@@ -13,6 +13,12 @@ public sealed class GetQuote(ITariffRepository tariffs)
     {
         var zone = TariffZones.Between(query.From, query.To);
         var tariffTable = await tariffs.ListAsync(cancellationToken);
-        return PriceCalculator.Calculate(tariffTable, query.ServiceLevel, zone, query.Parcels);
+        return PriceCalculator.Calculate(
+            tariffTable,
+            query.ServiceLevel,
+            zone,
+            query.Parcels,
+            query.ToLocker
+        );
     }
 }

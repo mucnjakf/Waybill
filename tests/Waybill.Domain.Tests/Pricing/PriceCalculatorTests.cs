@@ -24,6 +24,22 @@ public sealed class PriceCalculatorTests
     }
 
     [Fact]
+    public void A_quote_to_a_locker_ends_with_a_discount_of_10_percent_of_the_sum()
+    {
+        ParcelSpec[] parcels = [Spec(0.5m, 20, 15, 5), Spec(4m, 40, 30, 20)];
+
+        var quote = PriceCalculator
+            .Calculate(Tariffs, ServiceLevel.Standard, TariffZone.Regional, parcels, toLocker: true)
+            .ShouldSucceed();
+
+        quote
+            .Lines.Select(line => line.Amount)
+            .Should()
+            .Equal(Money.Eur(4.20m), Money.Eur(7.80m), Money.Eur(-1.20m));
+        quote.Total.Should().Be(Money.Eur(10.80m));
+    }
+
+    [Fact]
     public void A_parcel_no_tariff_covers_is_refused()
     {
         ParcelSpec[] parcels = [Spec(20m, 40, 30, 20)];

@@ -23,4 +23,10 @@ public static class TrackingDescriptions
 
     public static string Delivered(string receivedBy) =>
         $"The parcels were delivered and received by {receivedBy}.";
+
+    public static string PlacedInLocker(string lockerId) =>
+        $"The parcels are in locker {lockerId} and can be collected.";
+
+    public static string CollectedFromLocker(string lockerId) =>
+        $"The parcels were collected from locker {lockerId}.";
 }

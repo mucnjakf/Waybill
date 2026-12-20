@@ -8,4 +8,7 @@ public enum AttemptResult
 
     /// <summary>Not handed over; <c>reason</c> says why.</summary>
     Failed,
+
+    /// <summary>Placed in the locker the shipment was booked to.</summary>
+    PlacedInLocker,
 }

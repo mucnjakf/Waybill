@@ -9,7 +9,8 @@ public sealed record NotificationResponse(
     NotificationTemplate Template,
     NotificationStatus Status,
     DateTimeOffset CreatedAt,
-    string? Error
+    string? Error,
+    string? PickupCode
 )
 {
     public static NotificationResponse From(Notification notification) =>
@@ -20,6 +21,7 @@ public sealed record NotificationResponse(
             notification.Template,
             notification.Status,
             notification.CreatedAt,
-            notification.Error
+            notification.Error,
+            notification.PickupCode
         );
 }

@@ -134,8 +134,9 @@ public sealed class ProviderClientTests
         var message = new NotificationMessage(
             NotificationChannel.Sms,
             "+385922222222",
-            NotificationTemplate.DeliveryAttemptFailed,
-            TrackingNumber.From("WB000000000001")
+            NotificationTemplate.ParcelInLocker,
+            TrackingNumber.From("WB000000000001"),
+            "123456"
         );
 
         var result = await NotificationProvider(stub).SendAsync(message, CancellationToken.None);
@@ -147,8 +148,9 @@ public sealed class ProviderClientTests
                 new MessageRequest(
                     "Sms",
                     "+385922222222",
-                    "DeliveryAttemptFailed",
-                    "WB000000000001"
+                    "ParcelInLocker",
+                    "WB000000000001",
+                    "123456"
                 )
             );
     }

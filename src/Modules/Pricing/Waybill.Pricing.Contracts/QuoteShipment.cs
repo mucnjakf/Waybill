@@ -10,5 +10,6 @@ public sealed record QuoteShipment(
     RoutePoint From,
     RoutePoint To,
     ServiceLevel ServiceLevel,
-    IReadOnlyList<ParcelMeasurements> Parcels
+    IReadOnlyList<ParcelMeasurements> Parcels,
+    bool ToLocker = false
 );

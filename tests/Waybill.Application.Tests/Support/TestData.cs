@@ -34,6 +34,8 @@ internal static class TestData
             new Address("Riva 2", "Split", PostalCode.From("21000"), CountryCode.From("HR"))
         );
 
+    public static LockerId Locker { get; } = LockerId.From("L02-1");
+
     public static DeliveryArea SenderArea { get; } =
         DeliveryArea.For(PostalCode.From(SenderPostalCode));
 

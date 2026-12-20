@@ -30,6 +30,8 @@ public sealed class BookingSaga : Saga
 
     public required PickupSlotId PickupSlotId { get; init; }
 
+    public LockerId? LockerId { get; init; }
+
     public static (BookingSaga, AuthorizePayment) Start(StartBooking command) =>
         (
             new BookingSaga
@@ -37,13 +39,14 @@ public sealed class BookingSaga : Saga
                 Id = command.ShipmentId,
                 TrackingNumber = command.TrackingNumber,
                 PickupSlotId = command.PickupSlotId,
+                LockerId = command.LockerId,
             },
             new AuthorizePayment(command.ShipmentId, command.Price)
         );
 
     public SchedulePickup Handle(
         [SagaIdentityFrom(nameof(PaymentAuthorized.ShipmentId))] PaymentAuthorized _
-    ) => new(Id, TrackingNumber, PickupSlotId);
+    ) => new(Id, TrackingNumber, PickupSlotId, LockerId);
 
     public RejectShipment Handle(
         [SagaIdentityFrom(nameof(PaymentRefused.ShipmentId))] PaymentRefused refusal

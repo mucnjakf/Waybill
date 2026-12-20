@@ -17,7 +17,7 @@ partial class DeliveryDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218134553_TakeOverDeliveryJobsAndPickupSlots";
+    public override string LastMigrationId => "20261220001118_AddLockerDelivery";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -52,6 +52,10 @@ partial class DeliveryDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("delivered_at");
 
+                b.Property<string>("LockerId")
+                    .HasColumnType("text")
+                    .HasColumnName("locker_id");
+
                 b.Property<DateTimeOffset?>("PickedUpAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("picked_up_at");
@@ -59,6 +63,10 @@ partial class DeliveryDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("PickedUpBy")
                     .HasColumnType("text")
                     .HasColumnName("picked_up_by");
+
+                b.Property<string>("PickupCode")
+                    .HasColumnType("text")
+                    .HasColumnName("pickup_code");
 
                 b.Property<Guid>("PickupSlotId")
                     .HasColumnType("uuid")

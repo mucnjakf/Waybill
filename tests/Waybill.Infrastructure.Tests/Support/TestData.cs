@@ -26,6 +26,8 @@ internal static class TestData
             new Address("Riva 2", "Split", PostalCode.From("21000"), CountryCode.From("HR"))
         );
 
+    public static LockerId Locker { get; } = LockerId.From("L02-1");
+
     public static DeliveryArea SenderArea { get; } = DeliveryArea.For(Sender.Address.PostalCode);
 
     public static Parcel ParcelOf(decimal weightKg) =>
@@ -45,7 +47,7 @@ internal static class TestData
             PickupSlotId = slotId,
         };
 
-    public static Shipment ShipmentWithTwoParcels() =>
+    public static Shipment ShipmentWithTwoParcels(LockerId? lockerId = null) =>
         Shipment.Create(
             TrackingNumber.New(),
             Sender,
@@ -53,6 +55,7 @@ internal static class TestData
             [ParcelOf(2m), ParcelOf(12.5m)],
             ServiceLevel.Express,
             Money.Eur(43.20m),
-            Now
+            Now,
+            lockerId
         );
 }

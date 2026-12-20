@@ -31,6 +31,25 @@ public sealed class RecordDeliveryAttemptTests
     }
 
     [Fact]
+    public async Task An_attempt_to_a_locker_places_the_parcels_in_it_with_a_code()
+    {
+        var shipmentId = await PickedUpShipmentAsync(TestData.Locker);
+
+        var deliveryJob = (await RecordAsync(shipmentId, new LockerPlacement())).ShouldSucceed();
+
+        deliveryJob.Status.Should().Be(DeliveryStatus.InLocker);
+        deliveryJob.PickupCode.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task An_attempt_in_another_way_than_booked_is_refused()
+    {
+        var shipmentId = await PickedUpShipmentAsync();
+
+        (await RecordAsync(shipmentId, new LockerPlacement())).ShouldBeRefused();
+    }
+
+    [Fact]
     public async Task A_failed_attempt_is_recorded_with_its_reason()
     {
         var shipmentId = await PickedUpShipmentAsync();
@@ -68,9 +87,9 @@ public sealed class RecordDeliveryAttemptTests
             await RecordAsync(ShipmentId.New(TestData.Now), new FailedAttempt("Nobody at home"))
         ).ShouldBeNotFound();
 
-    private async Task<ShipmentId> PickedUpShipmentAsync()
+    private async Task<ShipmentId> PickedUpShipmentAsync(LockerId? lockerId = null)
     {
-        var shipment = await _scenario.ConfirmedShipmentAsync();
+        var shipment = await _scenario.ConfirmedShipmentAsync(lockerId);
         var deliveryJob = (
             await _scenario
                 .ConfirmPickup()

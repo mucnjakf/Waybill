@@ -43,6 +43,7 @@ public sealed class SchedulePickupHandler(
             request.ShipmentId,
             request.TrackingNumber,
             pickupSlot,
+            request.LockerId,
             cancellationToken
         ) switch
         {

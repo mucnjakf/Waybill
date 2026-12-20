@@ -4,5 +4,6 @@ public sealed record MessageRequest(
     string Channel,
     string Recipient,
     string Template,
-    string TrackingNumber
+    string TrackingNumber,
+    string? PickupCode
 );

@@ -31,7 +31,9 @@ public sealed class NotificationSender(
         IIntegrationEventHandler<ShipmentCancelled>,
         IIntegrationEventHandler<ParcelPickedUp>,
         IIntegrationEventHandler<DeliveryAttemptFailed>,
-        IIntegrationEventHandler<ParcelDelivered>
+        IIntegrationEventHandler<ParcelDelivered>,
+        IIntegrationEventHandler<ParcelPlacedInLocker>,
+        IIntegrationEventHandler<ParcelCollected>
 {
     public async Task HandleAsync(
         ShipmentConfirmed integrationEvent,
@@ -94,6 +96,29 @@ public sealed class NotificationSender(
             cancellationToken
         );
 
+    public async Task HandleAsync(
+        ParcelPlacedInLocker integrationEvent,
+        CancellationToken cancellationToken
+    ) =>
+        await SendAsync(
+            await ContactsOfAsync(integrationEvent.ShipmentId, cancellationToken),
+            integrationEvent.TrackingNumber,
+            NotificationTemplate.ParcelInLocker,
+            cancellationToken,
+            integrationEvent.PickupCode
+        );
+
+    public async Task HandleAsync(
+        ParcelCollected integrationEvent,
+        CancellationToken cancellationToken
+    ) =>
+        await SendAsync(
+            await ContactsOfAsync(integrationEvent.ShipmentId, cancellationToken),
+            integrationEvent.TrackingNumber,
+            NotificationTemplate.ParcelDelivered,
+            cancellationToken
+        );
+
     private ShipmentContacts Keep(ShipmentConfirmed confirmed)
     {
         var contacts = ShipmentContacts.Record(
@@ -123,10 +148,14 @@ public sealed class NotificationSender(
         ShipmentContacts contacts,
         TrackingNumber trackingNumber,
         NotificationTemplate template,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        string? pickupCode = null
     )
     {
-        var message = MessageFor(contacts, trackingNumber, template);
+        var message = MessageFor(contacts, trackingNumber, template) with
+        {
+            PickupCode = pickupCode,
+        };
         var delivery = await notificationProvider.SendAsync(message, cancellationToken);
         var now = timeProvider.GetUtcNow();
         notifications.Add(
@@ -138,7 +167,8 @@ public sealed class NotificationSender(
                     message.Recipient,
                     template,
                     accepted.ProviderMessageId,
-                    now
+                    now,
+                    pickupCode
                 ),
                 ProviderFailure failure => Notification.Failed(
                     contacts.ShipmentId,
@@ -146,7 +176,8 @@ public sealed class NotificationSender(
                     message.Recipient,
                     template,
                     failure.Error,
-                    now
+                    now,
+                    pickupCode
                 ),
             }
         );
@@ -155,7 +186,8 @@ public sealed class NotificationSender(
 
     /// <summary>
     /// Who is told about each milestone, and how: the sender about the booking, its cancellation and
-    /// the delivery; the recipient about the pickup by e-mail and about a missed delivery by SMS.
+    /// the delivery; the recipient about the pickup by e-mail, and about a missed delivery and parcels
+    /// in a locker by SMS.
     /// </summary>
     private static NotificationMessage MessageFor(
         ShipmentContacts contacts,
@@ -178,11 +210,12 @@ public sealed class NotificationSender(
                 template,
                 trackingNumber
             ),
-            NotificationTemplate.DeliveryAttemptFailed => new NotificationMessage(
-                NotificationChannel.Sms,
-                contacts.RecipientPhone,
-                template,
-                trackingNumber
-            ),
+            NotificationTemplate.DeliveryAttemptFailed or NotificationTemplate.ParcelInLocker =>
+                new NotificationMessage(
+                    NotificationChannel.Sms,
+                    contacts.RecipientPhone,
+                    template,
+                    trackingNumber
+                ),
         };
 }

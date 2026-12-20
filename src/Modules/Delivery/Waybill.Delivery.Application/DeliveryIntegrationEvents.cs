@@ -31,6 +31,19 @@ public static class DeliveryIntegrationEvents
                 e.ReceivedBy,
                 e.OccurredAt
             ),
+            Events.ParcelPlacedInLocker e => new Contracts.ParcelPlacedInLocker(
+                e.ShipmentId,
+                e.TrackingNumber,
+                e.LockerId,
+                e.PickupCode.Value,
+                e.OccurredAt
+            ),
+            Events.ParcelCollected e => new Contracts.ParcelCollected(
+                e.ShipmentId,
+                e.TrackingNumber,
+                e.LockerId,
+                e.OccurredAt
+            ),
             _ => null,
         };
 }

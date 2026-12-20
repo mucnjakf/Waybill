@@ -26,7 +26,8 @@ internal sealed class NotificationProviderClient(HttpClient httpClient) : INotif
                     message.Channel.ToString(),
                     message.Recipient,
                     message.Template.ToString(),
-                    message.TrackingNumber.Value
+                    message.TrackingNumber.Value,
+                    message.PickupCode
                 ),
                 cancellationToken
             );

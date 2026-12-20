@@ -7,4 +7,5 @@ public enum DeliveryStatus
     Delivered,
     Failed,
     Cancelled,
+    InLocker,
 }
