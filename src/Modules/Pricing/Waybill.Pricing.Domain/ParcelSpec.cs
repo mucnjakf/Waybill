@@ -11,6 +11,8 @@ public sealed record ParcelSpec
 {
     public const int MaxSideCm = 200;
 
+    public const int MaxRegularSideCm = 100;
+
     private ParcelSpec(decimal weightKg, int lengthCm, int widthCm, int heightCm)
     {
         WeightKg = weightKg;
@@ -26,6 +28,9 @@ public sealed record ParcelSpec
     public int WidthCm { get; }
 
     public int HeightCm { get; }
+
+    public bool IsOversized =>
+        LengthCm > MaxRegularSideCm || WidthCm > MaxRegularSideCm || HeightCm > MaxRegularSideCm;
 
     public static Result<ParcelSpec> Create(
         decimal weightKg,

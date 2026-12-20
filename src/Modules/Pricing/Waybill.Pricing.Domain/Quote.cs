@@ -2,7 +2,7 @@ using Waybill.SharedKernel;
 
 namespace Waybill.Pricing.Domain;
 
-/// <summary>The calculated price of a shipment, itemised per parcel.</summary>
+/// <summary>The calculated price of a shipment, itemised per parcel and surcharge.</summary>
 public sealed record Quote(
     TariffZone Zone,
     ServiceLevel ServiceLevel,
