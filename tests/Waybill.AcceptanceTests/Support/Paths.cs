@@ -17,6 +17,8 @@ public static class Paths
 
     public static string Cancel(Guid id) => $"{Shipments}/{id}/cancel";
 
+    public static string Redirect(Guid id) => $"{Shipments}/{id}/redirect";
+
     public static string Payment(Guid shipmentId) => $"/api/billing/payments/{shipmentId}";
 
     public static string PickupSlots(string postalCode, DateOnly date) =>

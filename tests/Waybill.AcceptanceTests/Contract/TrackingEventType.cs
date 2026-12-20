@@ -7,4 +7,5 @@ public enum TrackingEventType
     DeliveryAttemptFailed,
     Delivered,
     Cancelled,
+    Redirected,
 }
