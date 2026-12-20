@@ -20,7 +20,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 | [`tests/`](tests) | Unit, integration, service and architecture tests, and the acceptance suite shared by every stage |
 | [`tools/`](tools) | The simulated external providers and the seed data generator |
 | [`deploy/`](deploy) | The Docker Compose deployment used for measurement, and the script that cuts over to a version with one more service |
-| [`experiments/`](experiments) | The measurements: so far the regression replay of the migration steps |
+| [`experiments/`](experiments) | The measurements: so far the regression replay of the migration steps and the feature changes |
 
 ## Development
 
