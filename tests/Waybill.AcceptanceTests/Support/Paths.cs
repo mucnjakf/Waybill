@@ -30,6 +30,9 @@ public static class Paths
     public static string Attempts(Guid shipmentId) =>
         $"/api/delivery/shipments/{shipmentId}/attempts";
 
+    public static string Collection(Guid shipmentId) =>
+        $"/api/delivery/shipments/{shipmentId}/collection";
+
     public static string Notifications(Guid shipmentId) =>
         $"/api/notifications?shipmentId={shipmentId}";
 }
