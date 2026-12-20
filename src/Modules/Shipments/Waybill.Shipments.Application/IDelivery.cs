@@ -12,6 +12,12 @@ public interface IDelivery
         CancellationToken cancellationToken
     );
 
+    /// <returns>The redirected delivery, or the reason the shipment can no longer be redirected.</returns>
+    Task<Result<DeliveryRedirected>> RedirectAsync(
+        RedirectDelivery request,
+        CancellationToken cancellationToken
+    );
+
     /// <returns>The cancelled pickup, or the reason the shipment can no longer be cancelled.</returns>
     Task<Result<PickupCancelled>> CancelAsync(
         CancelPickup request,

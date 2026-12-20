@@ -68,6 +68,9 @@ internal sealed class Scenario
     public SchedulePickupHandler SchedulePickupHandler() =>
         new(PickupSlots, DeliveryJobs, PickupScheduler(), DeliveryUnitOfWork);
 
+    public RedirectShipment RedirectShipment() =>
+        new(Shipments, Delivery(), ShipmentsUnitOfWork, Clock);
+
     public CancelShipment CancelShipment() =>
         new(Shipments, Delivery(), ShipmentsUnitOfWork, Clock);
 
@@ -119,7 +122,12 @@ internal sealed class Scenario
             .HandleAsync(new AuthorizePayment(shipment.Id, shipment.Price), CancellationToken.None);
         await SchedulePickupHandler()
             .HandleAsync(
-                new SchedulePickup(shipment.Id, shipment.TrackingNumber, slot.Id),
+                new SchedulePickup(
+                    shipment.Id,
+                    shipment.TrackingNumber,
+                    slot.Id,
+                    shipment.Recipient.Address.PostalCode
+                ),
                 CancellationToken.None
             );
         await BookingOutcomeHandler()
@@ -148,6 +156,7 @@ internal sealed class Scenario
         var pickupScheduler = PickupScheduler();
         return new(
             new FindPickupSlotHandler(pickupScheduler),
+            new RedirectDeliveryHandler(DeliveryJobs, DeliveryUnitOfWork),
             new CancelPickupHandler(pickupScheduler, DeliveryUnitOfWork)
         );
     }

@@ -14,6 +14,7 @@ public static class ShipmentsApplication
         {
             services.AddScoped<BookShipment>();
             services.AddScoped<BookingOutcomeHandler>();
+            services.AddScoped<RedirectShipment>();
             services.AddScoped<CancelShipment>();
             services.AddScoped<GetShipment>();
             services.AddScoped<ShipmentProgress>();

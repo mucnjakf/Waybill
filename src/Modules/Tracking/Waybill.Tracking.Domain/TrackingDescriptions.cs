@@ -10,6 +10,8 @@ public static class TrackingDescriptions
 {
     public const string Booked = "The shipment was booked.";
 
+    public const string Redirected = "The shipment was redirected to another address.";
+
     public const string Cancelled = "The shipment was cancelled.";
 
     public static string PickedUp(string courier) =>

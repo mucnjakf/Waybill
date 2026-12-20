@@ -20,6 +20,7 @@ public static class ShipmentEndpoints
             var shipments = app.MapGroup("/api/shipments").WithTags("Shipments");
             shipments.MapPost("/", BookAsync).WithName("BookShipment");
             shipments.MapGet("/{id:guid}", GetAsync).WithName("GetShipment");
+            shipments.MapPost("/{id:guid}/redirect", RedirectAsync).WithName("RedirectShipment");
             shipments.MapPost("/{id:guid}/cancel", CancelAsync).WithName("CancelShipment");
         }
     }
@@ -61,6 +62,39 @@ public static class ShipmentEndpoints
         await getShipment.ExecuteAsync(ShipmentId.From(id), cancellationToken) is { } shipment
             ? TypedResults.Ok(ShipmentResponse.From(shipment))
             : ApiResults.NotFound("Shipment", id.ToString());
+
+    /// <summary>F2.</summary>
+    private static async Task<
+        Results<
+            Ok<ShipmentResponse>,
+            ValidationProblem,
+            NotFound<ProblemDetails>,
+            Conflict<ProblemDetails>
+        >
+    > RedirectAsync(
+        Guid id,
+        RedirectShipmentRequest request,
+        RedirectShipment redirectShipment,
+        CancellationToken cancellationToken
+    )
+    {
+        var errors = new RequestErrors();
+        if (request.ToAddress(errors) is not { } address)
+        {
+            return ApiResults.Invalid(errors);
+        }
+
+        return await redirectShipment.ExecuteAsync(
+            ShipmentId.From(id),
+            address,
+            cancellationToken
+        ) switch
+        {
+            Shipment shipment => TypedResults.Ok(ShipmentResponse.From(shipment)),
+            MissingResource notFound => ApiResults.NotFound(notFound),
+            RuleViolation violation => ApiResults.Conflict(violation),
+        };
+    }
 
     /// <summary>O4.</summary>
     private static async Task<

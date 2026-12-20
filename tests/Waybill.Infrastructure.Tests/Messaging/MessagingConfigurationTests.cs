@@ -32,6 +32,8 @@ public sealed class MessagingConfigurationTests
 
     private static readonly PickupSlotId Slot = PickupSlotId.New(TestData.Now);
 
+    private static readonly PostalCode Destination = TestData.Recipient.Address.PostalCode;
+
     private static readonly Money Price = Money.Eur(6.05m);
 
     private static readonly ShipmentsContracts.ContactDetails Contacts = new(
@@ -44,6 +46,7 @@ public sealed class MessagingConfigurationTests
     public static TheoryData<IIntegrationEvent> IntegrationEventSamples =>
         [
             new ShipmentsContracts.ShipmentConfirmed(Shipment, Tracking, Contacts, TestData.Now),
+            new ShipmentsContracts.ShipmentRedirected(Shipment, Tracking, TestData.Now),
             new ShipmentsContracts.ShipmentCancelled(Shipment, Tracking, TestData.Now),
             new DeliveryContracts.ParcelPickedUp(Shipment, Tracking, Courier.Value, TestData.Now),
             new DeliveryContracts.DeliveryAttemptFailed(
@@ -59,11 +62,11 @@ public sealed class MessagingConfigurationTests
     /// <summary>One message of every type the booking saga sends or receives.</summary>
     public static TheoryData<object> BookingMessageSamples =>
         [
-            new StartBooking(Shipment, Tracking, Slot, Price),
+            new StartBooking(Shipment, Tracking, Slot, Price, Destination),
             new AuthorizePayment(Shipment, Price),
             new PaymentAuthorized(Shipment),
             new PaymentRefused(Shipment, "Card expired"),
-            new SchedulePickup(Shipment, Tracking, Slot),
+            new SchedulePickup(Shipment, Tracking, Slot, Destination),
             new PickupScheduled(Shipment),
             new PickupRefused(Shipment, "Full"),
             new VoidPayment(Shipment),
@@ -96,6 +99,10 @@ public sealed class MessagingConfigurationTests
                     TestData.Now
                 ),
                 null
+            },
+            {
+                new ShipmentsEvents.ShipmentRedirected(Shipment, Tracking, TestData.Now),
+                new ShipmentsContracts.ShipmentRedirected(Shipment, Tracking, TestData.Now)
             },
             {
                 new ShipmentsEvents.ShipmentCancelled(Shipment, Tracking, TestData.Now),

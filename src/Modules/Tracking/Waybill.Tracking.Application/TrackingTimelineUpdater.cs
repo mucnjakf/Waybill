@@ -9,6 +9,7 @@ namespace Waybill.Tracking.Application;
 /// <summary>Builds the public tracking timeline from the integration events of the other contexts.</summary>
 public sealed class TrackingTimelineUpdater(ITrackingEventRepository trackingEvents)
     : IIntegrationEventHandler<ShipmentConfirmed>,
+        IIntegrationEventHandler<ShipmentRedirected>,
         IIntegrationEventHandler<ShipmentCancelled>,
         IIntegrationEventHandler<ParcelPickedUp>,
         IIntegrationEventHandler<DeliveryAttemptFailed>,
@@ -23,6 +24,19 @@ public sealed class TrackingTimelineUpdater(ITrackingEventRepository trackingEve
             integrationEvent.ShipmentId,
             TrackingEventType.Booked,
             TrackingDescriptions.Booked,
+            integrationEvent.OccurredAt,
+            cancellationToken
+        );
+
+    public Task HandleAsync(
+        ShipmentRedirected integrationEvent,
+        CancellationToken cancellationToken
+    ) =>
+        RecordAsync(
+            integrationEvent.TrackingNumber,
+            integrationEvent.ShipmentId,
+            TrackingEventType.Redirected,
+            TrackingDescriptions.Redirected,
             integrationEvent.OccurredAt,
             cancellationToken
         );

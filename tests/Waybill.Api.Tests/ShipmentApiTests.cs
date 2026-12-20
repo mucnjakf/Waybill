@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Waybill.Api.Tests.Support;
 using Waybill.Billing.Api;
 using Waybill.Billing.Domain;
+using Waybill.Delivery.Api;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Api;
 using Waybill.Shipments.Domain;
@@ -79,6 +80,35 @@ public sealed class ShipmentApiTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Redirecting_answers_the_shipment_with_its_new_address_until_pickup()
+    {
+        var shipment = await _client.BookAsync();
+        var address = new AddressDto("Kapucinska 5", "Osijek", "31000", "HR");
+
+        using var redirected = await RedirectAsync(shipment.Id, address);
+        using var pickup = await _client.PostAsync(
+            $"/api/delivery/shipments/{shipment.Id}/pickup",
+            new ConfirmPickupRequest("C11-1")
+        );
+        using var tooLate = await RedirectAsync(shipment.Id, TestData.Recipient.Address);
+
+        redirected.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await ApiClient.ReadAsync<ShipmentResponse>(redirected))
+            .Recipient.Should()
+            .Be(TestData.Recipient with { Address = address });
+        (await ApiClient.ReadAsync<DeliveryJobResponse>(pickup)).DeliveryArea.Should().Be(12);
+        tooLate.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task Redirecting_an_unknown_shipment_is_404()
+    {
+        using var response = await RedirectAsync(Guid.NewGuid(), TestData.Recipient.Address);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Cancelling_answers_the_cancelled_shipment_and_a_second_cancel_conflicts()
     {
         var shipment = await _client.BookAsync();
@@ -112,4 +142,10 @@ public sealed class ShipmentApiTests(ApiFactory factory)
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    private Task<HttpResponseMessage> RedirectAsync(Guid shipmentId, AddressDto address) =>
+        _client.PostAsync(
+            $"/api/shipments/{shipmentId}/redirect",
+            new RedirectShipmentRequest(address)
+        );
 }

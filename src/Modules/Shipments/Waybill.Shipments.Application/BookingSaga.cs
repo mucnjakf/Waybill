@@ -30,6 +30,9 @@ public sealed class BookingSaga : Saga
 
     public required PickupSlotId PickupSlotId { get; init; }
 
+    /// <summary>Unknown for a booking that started before it was passed on to Delivery.</summary>
+    public PostalCode? DeliveryPostalCode { get; init; }
+
     public static (BookingSaga, AuthorizePayment) Start(StartBooking command) =>
         (
             new BookingSaga
@@ -37,13 +40,14 @@ public sealed class BookingSaga : Saga
                 Id = command.ShipmentId,
                 TrackingNumber = command.TrackingNumber,
                 PickupSlotId = command.PickupSlotId,
+                DeliveryPostalCode = command.DeliveryPostalCode,
             },
             new AuthorizePayment(command.ShipmentId, command.Price)
         );
 
     public SchedulePickup Handle(
         [SagaIdentityFrom(nameof(PaymentAuthorized.ShipmentId))] PaymentAuthorized _
-    ) => new(Id, TrackingNumber, PickupSlotId);
+    ) => new(Id, TrackingNumber, PickupSlotId, DeliveryPostalCode);
 
     public RejectShipment Handle(
         [SagaIdentityFrom(nameof(PaymentRefused.ShipmentId))] PaymentRefused refusal

@@ -19,8 +19,8 @@ public static class DeliveryModule
         /// <summary>
         /// Registers the Delivery module: its use cases and pickup scheduler, its database context,
         /// repositories and outbox unit of work, the migration of its schema and the seeding of the
-        /// pickup slots on start, and the handlers that answer other modules' pickup requests on the
-        /// message bus.
+        /// pickup slots on start, and the handlers that answer other modules' pickup and redirect
+        /// requests on the message bus.
         /// </summary>
         public IServiceCollection AddDeliveryModule(IConfiguration configuration)
         {
@@ -62,6 +62,7 @@ public static class DeliveryModule
                 options.Discovery.IncludeType<FindPickupSlotHandler>();
                 options.AddCommandHandler<SchedulePickupHandler>();
                 options.Discovery.IncludeType<CancelPickupHandler>();
+                options.Discovery.IncludeType<RedirectDeliveryHandler>();
             });
             return services;
         }

@@ -80,6 +80,30 @@ public sealed class BookingSagaTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task A_booking_started_by_the_previous_version_is_confirmed_without_a_delivery_area()
+    {
+        await using var system = await StartAsync();
+        var slot = await RoundTripTests.FirstSenderSlotAsync(system);
+        var shipment = TestData.ShipmentWithTwoParcels();
+
+        await system.InScopeAsync(provider =>
+            BookAsync(
+                provider,
+                shipment,
+                StartOf(shipment, slot.Id) with
+                {
+                    DeliveryPostalCode = null,
+                }
+            )
+        );
+
+        (await StatusAsync(system, shipment.Id)).Should().Be(ShipmentStatus.Confirmed);
+        (await system.QueryDeliveryAsync(db => db.DeliveryJobs.SingleAsync()))
+            .DeliveryArea.Should()
+            .BeNull();
+    }
+
+    [Fact]
     public async Task A_repeated_message_of_a_finished_booking_changes_nothing()
     {
         await using var system = await StartAsync();
@@ -92,7 +116,12 @@ public sealed class BookingSagaTests(PostgresFixture postgres)
             StartOf(shipment, slot.Id),
             new AuthorizePayment(shipment.Id, shipment.Price),
             new PaymentAuthorized(shipment.Id),
-            new SchedulePickup(shipment.Id, shipment.TrackingNumber, slot.Id),
+            new SchedulePickup(
+                shipment.Id,
+                shipment.TrackingNumber,
+                slot.Id,
+                shipment.Recipient.Address.PostalCode
+            ),
             new PickupScheduled(shipment.Id),
             new ConfirmShipment(shipment.Id),
         ];
@@ -168,17 +197,29 @@ public sealed class BookingSagaTests(PostgresFixture postgres)
         IServiceProvider provider,
         Shipment shipment,
         PickupSlotId slotId
+    ) => await BookAsync(provider, shipment, StartOf(shipment, slotId));
+
+    private static async Task BookAsync(
+        IServiceProvider provider,
+        Shipment shipment,
+        StartBooking startBooking
     )
     {
         provider.GetRequiredService<IShipmentRepository>().Add(shipment);
-        await provider.GetRequiredService<IBookingProcess>().StartAsync(StartOf(shipment, slotId));
+        await provider.GetRequiredService<IBookingProcess>().StartAsync(startBooking);
         await provider
             .GetRequiredService<IShipmentsUnitOfWork>()
             .SaveChangesAsync(CancellationToken.None);
     }
 
     private static StartBooking StartOf(Shipment shipment, PickupSlotId slotId) =>
-        new(shipment.Id, shipment.TrackingNumber, slotId, shipment.Price);
+        new(
+            shipment.Id,
+            shipment.TrackingNumber,
+            slotId,
+            shipment.Price,
+            shipment.Recipient.Address.PostalCode
+        );
 
     private static Task<ShipmentStatus> StatusAsync(TestSystem system, ShipmentId id) =>
         system.QueryAsync(db =>

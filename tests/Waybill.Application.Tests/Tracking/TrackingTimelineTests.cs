@@ -71,6 +71,27 @@ public sealed class TrackingTimelineTests
     }
 
     [Fact]
+    public async Task A_redirect_is_part_of_the_timeline()
+    {
+        await _scenario
+            .TrackingTimelineUpdater()
+            .HandleAsync(
+                new ShipmentRedirected(
+                    ShipmentId.New(TestData.Now),
+                    TrackingNumber.New(),
+                    TestData.Now
+                ),
+                CancellationToken.None
+            );
+
+        _scenario
+            .TrackingEvents.All.Should()
+            .ContainSingle()
+            .Which.Type.Should()
+            .Be(TrackingEventType.Redirected);
+    }
+
+    [Fact]
     public async Task A_cancellation_is_part_of_the_timeline()
     {
         var trackingNumber = TrackingNumber.New();

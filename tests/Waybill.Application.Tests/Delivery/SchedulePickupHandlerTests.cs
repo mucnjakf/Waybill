@@ -12,6 +12,8 @@ public sealed class SchedulePickupHandlerTests
 
     private static readonly TrackingNumber Tracking = TrackingNumber.New();
 
+    private static readonly PostalCode Destination = PostalCode.From("21000");
+
     private readonly Scenario _scenario = new();
 
     [Fact]
@@ -25,6 +27,7 @@ public sealed class SchedulePickupHandlerTests
         deliveryJob.ShipmentId.Should().Be(Shipment);
         deliveryJob.TrackingNumber.Should().Be(Tracking);
         deliveryJob.PickupSlotId.Should().Be(slot.Id);
+        deliveryJob.DeliveryArea.Should().Be(DeliveryArea.For(Destination));
         deliveryJob.AssignedCourier.Should().Be(CourierId.For(slot.Area, 5));
         _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(5);
         _scenario.DeliveryUnitOfWork.Commits.Should().Be(1);
@@ -59,5 +62,8 @@ public sealed class SchedulePickupHandlerTests
     private Task<IPickupDecision> HandleAsync(PickupSlot slot) =>
         _scenario
             .SchedulePickupHandler()
-            .HandleAsync(new SchedulePickup(Shipment, Tracking, slot.Id), CancellationToken.None);
+            .HandleAsync(
+                new SchedulePickup(Shipment, Tracking, slot.Id, Destination),
+                CancellationToken.None
+            );
 }

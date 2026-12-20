@@ -64,7 +64,13 @@ public sealed class BookShipment(
         );
         shipments.Add(shipment);
         await bookingProcess.StartAsync(
-            new StartBooking(shipment.Id, shipment.TrackingNumber, command.PickupSlotId, price)
+            new StartBooking(
+                shipment.Id,
+                shipment.TrackingNumber,
+                command.PickupSlotId,
+                price,
+                command.Recipient.Address.PostalCode
+            )
         );
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return shipment;

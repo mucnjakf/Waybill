@@ -25,7 +25,13 @@ public sealed class BookShipmentTests
         _scenario
             .BookingProcess.Started.Should()
             .Equal(
-                new StartBooking(shipment.Id, shipment.TrackingNumber, slot.Id, Money.Eur(6.00m))
+                new StartBooking(
+                    shipment.Id,
+                    shipment.TrackingNumber,
+                    slot.Id,
+                    Money.Eur(6.00m),
+                    shipment.Recipient.Address.PostalCode
+                )
             );
         _scenario.ShipmentsUnitOfWork.Saves.Should().Be(1);
     }
