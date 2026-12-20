@@ -6,6 +6,7 @@ public sealed record DeliveryJob(
     string TrackingNumber,
     DeliveryStatus Status,
     Guid PickupSlotId,
+    int DeliveryArea,
     string AssignedCourier,
     string? PickedUpBy,
     DateTimeOffset? PickedUpAt,
