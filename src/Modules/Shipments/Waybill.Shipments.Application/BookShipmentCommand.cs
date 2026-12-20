@@ -16,4 +16,7 @@ public sealed record BookShipmentCommand
 
     /// <summary>The slot in which the parcels are collected; it must serve the sender's address.</summary>
     public required PickupSlotId PickupSlotId { get; init; }
+
+    /// <summary>The locker to deliver to; none for a delivery to the recipient's address.</summary>
+    public LockerId? LockerId { get; init; }
 }

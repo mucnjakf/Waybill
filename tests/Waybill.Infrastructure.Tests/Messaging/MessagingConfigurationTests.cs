@@ -54,16 +54,31 @@ public sealed class MessagingConfigurationTests
                 TestData.Now
             ),
             new DeliveryContracts.ParcelDelivered(Shipment, Tracking, "Ivo Ivić", TestData.Now),
+            new DeliveryContracts.ParcelPlacedInLocker(
+                Shipment,
+                Tracking,
+                TestData.Locker,
+                "123456",
+                TestData.Now
+            ),
+            new DeliveryContracts.ParcelCollected(
+                Shipment,
+                Tracking,
+                TestData.Locker,
+                TestData.Now
+            ),
         ];
 
     /// <summary>One message of every type a booking or a cancellation sends or receives.</summary>
     public static TheoryData<object> BookingMessageSamples =>
         [
             new StartBooking(Shipment, Tracking, Slot, Price),
+            new StartBooking(Shipment, Tracking, Slot, Price, TestData.Locker),
             new AuthorizePayment(Shipment, Price),
             new PaymentAuthorized(Shipment),
             new PaymentRefused(Shipment, "Card expired"),
             new SchedulePickup(Shipment, Tracking, Slot),
+            new SchedulePickup(Shipment, Tracking, Slot, TestData.Locker),
             new PickupScheduled(Shipment),
             new PickupRefused(Shipment, "Full"),
             new VoidPayment(Shipment),
@@ -138,6 +153,36 @@ public sealed class MessagingConfigurationTests
             {
                 new DeliveryEvents.ParcelDelivered(Shipment, Tracking, "Ivo Ivić", TestData.Now),
                 new DeliveryContracts.ParcelDelivered(Shipment, Tracking, "Ivo Ivić", TestData.Now)
+            },
+            {
+                new DeliveryEvents.ParcelPlacedInLocker(
+                    Shipment,
+                    Tracking,
+                    TestData.Locker,
+                    PickupCode.From("123456"),
+                    TestData.Now
+                ),
+                new DeliveryContracts.ParcelPlacedInLocker(
+                    Shipment,
+                    Tracking,
+                    TestData.Locker,
+                    "123456",
+                    TestData.Now
+                )
+            },
+            {
+                new DeliveryEvents.ParcelCollected(
+                    Shipment,
+                    Tracking,
+                    TestData.Locker,
+                    TestData.Now
+                ),
+                new DeliveryContracts.ParcelCollected(
+                    Shipment,
+                    Tracking,
+                    TestData.Locker,
+                    TestData.Now
+                )
             },
             {
                 new DeliveryEvents.DeliveryCancelled(

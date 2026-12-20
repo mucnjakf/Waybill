@@ -77,6 +77,22 @@ public sealed class BookShipmentTests
     }
 
     [Fact]
+    public async Task A_booking_to_a_locker_is_priced_as_one_and_passes_the_locker_on()
+    {
+        var slot = _scenario.OpenSlot();
+
+        var shipment = (await BookAsync(Scenario.BookingIn(slot, TestData.Locker))).ShouldSucceed();
+
+        shipment.LockerId.Should().Be(TestData.Locker);
+        _scenario.Pricing.Requests.Should().ContainSingle().Which.ToLocker.Should().BeTrue();
+        _scenario
+            .BookingProcess.Started.Should()
+            .ContainSingle()
+            .Which.LockerId.Should()
+            .Be(TestData.Locker);
+    }
+
+    [Fact]
     public async Task A_shipment_pricing_refuses_is_refused_before_anything_happens()
     {
         _scenario.Pricing.Answer = () => new RuleViolation("No tariff covers the shipment.");

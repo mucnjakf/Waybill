@@ -34,6 +34,26 @@ public sealed class PricingServiceTests(PricingServiceFactory service)
     }
 
     [Fact]
+    public async Task A_quote_to_a_locker_has_a_discount()
+    {
+        using var response = await _client.PostAsJsonAsync(
+            "/api/pricing/quotes",
+            new QuoteRequest(
+                new RouteEndpointDto("10000", "HR"),
+                new RouteEndpointDto("10430", "HR"),
+                ServiceLevel.Economy,
+                [new QuoteParcelDto(0.5m, 10, 10, 10)],
+                ToLocker: true
+            ),
+            Json,
+            Cancellation
+        );
+
+        var quote = await response.Content.ReadFromJsonAsync<QuoteResponse>(Json, Cancellation);
+        quote!.Lines.Select(line => line.Amount.Amount).Should().Equal(2.98m, -0.30m);
+    }
+
+    [Fact]
     public async Task An_invalid_quote_request_is_400_and_names_every_field()
     {
         using var response = await QuoteAsync("Croatia", new QuoteParcelDto(31m, 10, 10, 10));
@@ -81,6 +101,22 @@ public sealed class PricingServiceTests(PricingServiceFactory service)
         (await response.Content.ReadAsStringAsync(Cancellation))
             .Should()
             .Be("""{"amount":12.00,"currency":"Eur"}""");
+    }
+
+    [Fact]
+    public async Task Another_service_gets_the_discounted_total_for_a_shipment_to_a_locker()
+    {
+        using var response = await QuoteShipmentAsync(
+            """
+            {"from":{"postalCode":"10000","country":"HR"},"to":{"postalCode":"21000","country":"HR"},
+             "serviceLevel":"Standard","toLocker":true,"parcels":[
+               {"weightKg":0.5,"lengthCm":20,"widthCm":15,"heightCm":5}]}
+            """
+        );
+
+        (await response.Content.ReadAsStringAsync(Cancellation))
+            .Should()
+            .Be("""{"amount":3.78,"currency":"Eur"}""");
     }
 
     [Theory]

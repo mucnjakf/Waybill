@@ -7,6 +7,7 @@ using Waybill.Delivery.Application;
 using Waybill.Delivery.Contracts;
 using Waybill.Delivery.Domain;
 using Waybill.Notifications.Application;
+using Waybill.SharedKernel;
 using Waybill.Shipments.Application;
 using Waybill.Shipments.Domain;
 using Waybill.Tracking.Application;
@@ -74,6 +75,8 @@ internal sealed class Scenario
     public RecordDeliveryAttempt RecordDeliveryAttempt() =>
         new(DeliveryJobs, DeliveryUnitOfWork, Clock);
 
+    public CollectParcels CollectParcels() => new(DeliveryJobs, DeliveryUnitOfWork, Clock);
+
     public PaymentSettlement PaymentSettlement() =>
         new(
             Payments,
@@ -94,7 +97,7 @@ internal sealed class Scenario
     public PickupSlot OpenSlot(int capacity = 10, int reserved = 0) =>
         PickupSlots.Add(TestData.SlotIn(TestData.SenderArea, capacity), reserved);
 
-    public static BookShipmentCommand BookingIn(PickupSlot slot) =>
+    public static BookShipmentCommand BookingIn(PickupSlot slot, LockerId? lockerId = null) =>
         new()
         {
             Sender = TestData.Sender,
@@ -102,22 +105,23 @@ internal sealed class Scenario
             Parcels = [TestData.ParcelOf(2m)],
             ServiceLevel = SharedKernel.ServiceLevel.Standard,
             PickupSlotId = slot.Id,
+            LockerId = lockerId,
         };
 
     /// <summary>
     /// Books a shipment and takes the steps of a successful booking, then forgets what they did.
     /// </summary>
-    public async Task<Shipment> ConfirmedShipmentAsync()
+    public async Task<Shipment> ConfirmedShipmentAsync(LockerId? lockerId = null)
     {
         var slot = OpenSlot();
         var shipment = (
-            await BookShipment().ExecuteAsync(BookingIn(slot), CancellationToken.None)
+            await BookShipment().ExecuteAsync(BookingIn(slot, lockerId), CancellationToken.None)
         ).ShouldSucceed();
         await AuthorizePaymentHandler()
             .HandleAsync(new AuthorizePayment(shipment.Id, shipment.Price), CancellationToken.None);
         await SchedulePickupHandler()
             .HandleAsync(
-                new SchedulePickup(shipment.Id, shipment.TrackingNumber, slot.Id),
+                new SchedulePickup(shipment.Id, shipment.TrackingNumber, slot.Id, lockerId),
                 CancellationToken.None
             );
         await BookingOutcomeHandler()

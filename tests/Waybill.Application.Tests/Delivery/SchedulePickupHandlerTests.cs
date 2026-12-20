@@ -25,6 +25,7 @@ public sealed class SchedulePickupHandlerTests
         deliveryJob.ShipmentId.Should().Be(Shipment);
         deliveryJob.TrackingNumber.Should().Be(Tracking);
         deliveryJob.PickupSlotId.Should().Be(slot.Id);
+        deliveryJob.LockerId.Should().Be(TestData.Locker);
         deliveryJob.AssignedCourier.Should().Be(CourierId.For(slot.Area, 5));
         _scenario.PickupSlots.ReservedIn(slot.Id).Should().Be(5);
         _scenario.DeliveryUnitOfWork.Commits.Should().Be(1);
@@ -59,5 +60,8 @@ public sealed class SchedulePickupHandlerTests
     private Task<IPickupDecision> HandleAsync(PickupSlot slot) =>
         _scenario
             .SchedulePickupHandler()
-            .HandleAsync(new SchedulePickup(Shipment, Tracking, slot.Id), CancellationToken.None);
+            .HandleAsync(
+                new SchedulePickup(Shipment, Tracking, slot.Id, TestData.Locker),
+                CancellationToken.None
+            );
 }

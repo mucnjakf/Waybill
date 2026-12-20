@@ -2,6 +2,7 @@ using Waybill.Application.Tests.Support;
 using Waybill.BuildingBlocks.Application;
 using Waybill.BuildingBlocks.Application.Providers;
 using Waybill.Delivery.Contracts;
+using Waybill.Notifications.Application;
 using Waybill.Notifications.Domain;
 using Waybill.SharedKernel;
 using Waybill.Shipments.Contracts;
@@ -77,6 +78,48 @@ public sealed class NotificationSenderTests
         message.Channel.Should().Be(NotificationChannel.Sms);
         message.Recipient.Should().Be(TestData.Recipient.Phone);
         message.TrackingNumber.Should().Be(TrackingNumber);
+    }
+
+    [Fact]
+    public async Task The_recipient_gets_the_pickup_code_by_sms_and_the_sender_learns_of_the_collection()
+    {
+        var sender = _scenario.NotificationSender();
+        await sender.HandleAsync(Confirmed, CancellationToken.None);
+
+        await sender.HandleAsync(
+            new ParcelPlacedInLocker(
+                ShipmentId,
+                TrackingNumber,
+                TestData.Locker,
+                "123456",
+                TestData.Now
+            ),
+            CancellationToken.None
+        );
+        await sender.HandleAsync(
+            new ParcelCollected(ShipmentId, TrackingNumber, TestData.Locker, TestData.Now),
+            CancellationToken.None
+        );
+
+        _scenario
+            .NotificationProvider.Sent.Skip(1)
+            .Should()
+            .Equal(
+                new NotificationMessage(
+                    NotificationChannel.Sms,
+                    TestData.Recipient.Phone,
+                    NotificationTemplate.ParcelInLocker,
+                    TrackingNumber,
+                    "123456"
+                ),
+                new NotificationMessage(
+                    NotificationChannel.Email,
+                    TestData.Sender.Email,
+                    NotificationTemplate.ParcelDelivered,
+                    TrackingNumber
+                )
+            );
+        _scenario.Notifications.All.Select(n => n.PickupCode).Should().Equal(null, "123456", null);
     }
 
     [Fact]

@@ -8,5 +8,6 @@ public sealed record StartBooking(
     ShipmentId ShipmentId,
     TrackingNumber TrackingNumber,
     PickupSlotId PickupSlotId,
-    Money Price
+    Money Price,
+    LockerId? LockerId = null
 );

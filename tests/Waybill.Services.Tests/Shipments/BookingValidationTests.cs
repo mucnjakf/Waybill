@@ -21,6 +21,7 @@ public sealed class BookingValidationTests(ShipmentsServiceFactory service)
             },
             Recipient = TestData.Recipient with { Name = " " },
             Parcels = [new ParcelDto(31m, 30, 20, 10), new ParcelDto(1m, 0, 20, 10)],
+            LockerId = "locker-1",
         };
 
         var errors = await InvalidAsync("/api/shipments", request);
@@ -32,7 +33,8 @@ public sealed class BookingValidationTests(ShipmentsServiceFactory service)
                 "sender.address.postalCode",
                 "recipient.name",
                 "parcels[0]",
-                "parcels[1]"
+                "parcels[1]",
+                "lockerId"
             );
     }
 
@@ -49,6 +51,20 @@ public sealed class BookingValidationTests(ShipmentsServiceFactory service)
         )
             .Keys.Should()
             .Equal("parcels");
+
+    [Fact]
+    public async Task A_booking_to_a_malformed_locker_is_invalid() =>
+        (
+            await InvalidAsync(
+                "/api/shipments",
+                TestData.Booking(Guid.NewGuid()) with
+                {
+                    LockerId = "L2-1",
+                }
+            )
+        )
+            .Keys.Should()
+            .Equal("lockerId");
 
     [Theory]
     [InlineData("""{"sender":null}""")]

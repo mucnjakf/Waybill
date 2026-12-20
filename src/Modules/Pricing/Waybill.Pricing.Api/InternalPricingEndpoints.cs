@@ -57,6 +57,7 @@ public static class InternalPricingEndpoints
                     parcel.WidthCm,
                     parcel.HeightCm
                 )),
-            ]
+            ],
+            request.ToLocker
         );
 }

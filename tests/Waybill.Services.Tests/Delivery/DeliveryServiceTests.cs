@@ -2,7 +2,9 @@ using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Waybill.Delivery.Api;
+using Waybill.Delivery.Application;
 using Waybill.Delivery.Contracts;
 using Waybill.Delivery.Domain;
 using Waybill.SharedKernel;
@@ -101,6 +103,38 @@ public sealed class DeliveryServiceTests(DeliveryServiceFactory service)
     }
 
     [Fact]
+    public async Task A_shipment_to_a_locker_is_collected_with_its_code()
+    {
+        await RequestPickupAsync(_shipmentId, await FreeSlotAsync(), LockerId.From("L02-1"));
+        await service.AnswerAsync<PickupScheduled>(_shipmentId);
+        using var pickup = await PostPickupAsync(_shipmentId, Courier);
+
+        using var placed = await PostAttemptAsync(AttemptResult.PlacedInLocker, null, null);
+        var code = await PickupCodeAsync();
+        using var malformed = await CollectAsync("12345");
+        using var wrong = await CollectAsync(code == "000000" ? "000001" : "000000");
+        using var collected = await CollectAsync(code);
+
+        (await placed.Content.ReadAsStringAsync(Cancellation))
+            .Should()
+            .NotContain(code, "only the recipient may learn it");
+        (await ReadAsync<DeliveryJobResponse>(placed)).Status.Should().Be(DeliveryStatus.InLocker);
+        malformed.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        wrong.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ReadAsync<DeliveryJobResponse>(collected))
+            .Status.Should()
+            .Be(DeliveryStatus.Delivered);
+    }
+
+    [Fact]
+    public async Task A_collection_for_an_unknown_shipment_is_404()
+    {
+        using var response = await CollectAsync("123456");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task A_scheduled_pickup_is_cancelled_on_request_and_again_when_asked_again()
     {
         await ScheduleAsync(_shipmentId, await FreeSlotAsync());
@@ -161,6 +195,7 @@ public sealed class DeliveryServiceTests(DeliveryServiceFactory service)
                 "ListPickupSlots",
                 "ConfirmPickup",
                 "RecordDeliveryAttempt",
+                "CollectParcels",
                 "CheckPickupSlot"
             );
     }
@@ -195,9 +230,9 @@ public sealed class DeliveryServiceTests(DeliveryServiceFactory service)
         await service.AnswerAsync<PickupScheduled>(shipmentId);
     }
 
-    private Task RequestPickupAsync(ShipmentId shipmentId, Guid slot) =>
+    private Task RequestPickupAsync(ShipmentId shipmentId, Guid slot, LockerId? lockerId = null) =>
         service.SendAsync(
-            new SchedulePickup(shipmentId, TrackingNumber.New(), PickupSlotId.From(slot))
+            new SchedulePickup(shipmentId, TrackingNumber.New(), PickupSlotId.From(slot), lockerId)
         );
 
     private Task<PickupCancellation> CancelAsync() =>
@@ -224,6 +259,24 @@ public sealed class DeliveryServiceTests(DeliveryServiceFactory service)
             Json,
             Cancellation
         );
+
+    private Task<HttpResponseMessage> CollectAsync(string pickupCode) =>
+        _client.PostAsJsonAsync(
+            $"/api/delivery/shipments/{_shipmentId}/collection",
+            new CollectParcelsRequest(pickupCode),
+            Json,
+            Cancellation
+        );
+
+    /// <summary>The code as stored; it leaves the service only in the event for Notifications.</summary>
+    private async Task<string> PickupCodeAsync()
+    {
+        await using var scope = service.Services.CreateAsyncScope();
+        var deliveryJob = await scope
+            .ServiceProvider.GetRequiredService<IDeliveryJobRepository>()
+            .FindByShipmentAsync(_shipmentId, Cancellation);
+        return deliveryJob!.PickupCode!.Value;
+    }
 
     private static async Task<T> ReadAsync<T>(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<T>(Json, Cancellation))!;

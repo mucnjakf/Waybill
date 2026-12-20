@@ -19,7 +19,7 @@ namespace Internal.Generated.WolverineHandlers
 
         public override System.Type[] RootedTypes()
         {
-            return new System.Type[] { typeof(Waybill.Tracking.Application.TrackingTimelineUpdater), typeof(Waybill.Delivery.Contracts.DeliveryAttemptFailed), typeof(Waybill.Delivery.Contracts.ParcelDelivered), typeof(Waybill.Delivery.Contracts.ParcelPickedUp), typeof(Waybill.Shipments.Contracts.ShipmentCancelled), typeof(Waybill.Shipments.Contracts.ShipmentConfirmed) };
+            return new System.Type[] { typeof(Waybill.Tracking.Application.TrackingTimelineUpdater), typeof(Waybill.Delivery.Contracts.DeliveryAttemptFailed), typeof(Waybill.Delivery.Contracts.ParcelCollected), typeof(Waybill.Delivery.Contracts.ParcelDelivered), typeof(Waybill.Delivery.Contracts.ParcelPickedUp), typeof(Waybill.Delivery.Contracts.ParcelPlacedInLocker), typeof(Waybill.Shipments.Contracts.ShipmentCancelled), typeof(Waybill.Shipments.Contracts.ShipmentConfirmed) };
         }
     }
 
@@ -34,14 +34,18 @@ namespace Internal.Generated.WolverineHandlers
         [global::System.Runtime.CompilerServices.ModuleInitializer]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.GeneratedHandlerRegistry))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.DeliveryAttemptFailedHandler403265999))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelCollectedHandler1155113979))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelDeliveredHandler1750788242))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUpHandler1750181487))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPlacedInLockerHandler1556306168))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentCancelledHandler664789495))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentConfirmedHandler31620637))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Tracking.Application.TrackingTimelineUpdater))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.DeliveryAttemptFailed))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.ParcelCollected))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.ParcelDelivered))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.ParcelPickedUp))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.ParcelPlacedInLocker))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Contracts.ShipmentCancelled))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Contracts.ShipmentConfirmed))]
         public static void Pin()

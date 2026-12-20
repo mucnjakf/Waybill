@@ -61,11 +61,18 @@ public sealed class BookShipment(
             command.Parcels,
             command.ServiceLevel,
             price,
-            timeProvider.GetUtcNow()
+            timeProvider.GetUtcNow(),
+            command.LockerId
         );
         shipments.Add(shipment);
         await bookingProcess.StartAsync(
-            new StartBooking(shipment.Id, shipment.TrackingNumber, command.PickupSlotId, price)
+            new StartBooking(
+                shipment.Id,
+                shipment.TrackingNumber,
+                command.PickupSlotId,
+                price,
+                command.LockerId
+            )
         );
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return shipment;
@@ -83,7 +90,8 @@ public sealed class BookShipment(
                     parcel.WidthCm,
                     parcel.HeightCm
                 )),
-            ]
+            ],
+            ToLocker: command.LockerId is not null
         );
 
     private static RoutePoint RouteOf(Party party) =>

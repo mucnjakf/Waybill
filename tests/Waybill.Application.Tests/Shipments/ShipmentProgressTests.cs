@@ -32,4 +32,27 @@ public sealed class ShipmentProgressTests
         shipment.DeliveredAt.Should().Be(deliveredAt);
         _scenario.ShipmentsUnitOfWork.Saves.Should().Be(2);
     }
+
+    [Fact]
+    public async Task A_collection_from_a_locker_is_a_delivery()
+    {
+        var shipment = await _scenario.ConfirmedShipmentAsync(TestData.Locker);
+        shipment.MarkPickedUp(TestData.Now);
+
+        await _scenario
+            .ShipmentProgress()
+            .HandleAsync(
+                new ParcelCollected(
+                    shipment.Id,
+                    shipment.TrackingNumber,
+                    TestData.Locker,
+                    TestData.Now
+                ),
+                CancellationToken.None
+            );
+
+        shipment.Status.Should().Be(ShipmentStatus.Delivered);
+        shipment.DeliveredAt.Should().Be(TestData.Now);
+        _scenario.ShipmentsUnitOfWork.Saves.Should().Be(1);
+    }
 }

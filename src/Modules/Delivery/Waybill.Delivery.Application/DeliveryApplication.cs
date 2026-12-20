@@ -15,6 +15,7 @@ public static class DeliveryApplication
             services.AddScoped<ListPickupSlots>();
             services.AddScoped<ConfirmPickup>();
             services.AddScoped<RecordDeliveryAttempt>();
+            services.AddScoped<CollectParcels>();
             services.AddScoped<PickupScheduler>();
             services.AddScoped<SchedulePickupHandler>();
             services.AddScoped<CancelPickupHandler>();

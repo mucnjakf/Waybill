@@ -29,13 +29,17 @@ public sealed class Notification
 
     public string? Error { get; private init; }
 
+    /// <summary>The code the message told the recipient, to collect the parcels from a locker.</summary>
+    public string? PickupCode { get; private init; }
+
     public static Notification Sent(
         ShipmentId shipmentId,
         NotificationChannel channel,
         string recipient,
         NotificationTemplate template,
         string providerMessageId,
-        DateTimeOffset now
+        DateTimeOffset now,
+        string? pickupCode = null
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recipient);
@@ -49,6 +53,7 @@ public sealed class Notification
             Template = template,
             Status = NotificationStatus.Sent,
             CreatedAt = now,
+            PickupCode = pickupCode,
             ProviderMessageId = providerMessageId,
         };
     }
@@ -59,7 +64,8 @@ public sealed class Notification
         string recipient,
         NotificationTemplate template,
         string error,
-        DateTimeOffset now
+        DateTimeOffset now,
+        string? pickupCode = null
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recipient);
@@ -73,6 +79,7 @@ public sealed class Notification
             Template = template,
             Status = NotificationStatus.Failed,
             CreatedAt = now,
+            PickupCode = pickupCode,
             Error = error,
         };
     }

@@ -12,7 +12,9 @@ public sealed class TrackingTimelineUpdater(ITrackingEventRepository trackingEve
         IIntegrationEventHandler<ShipmentCancelled>,
         IIntegrationEventHandler<ParcelPickedUp>,
         IIntegrationEventHandler<DeliveryAttemptFailed>,
-        IIntegrationEventHandler<ParcelDelivered>
+        IIntegrationEventHandler<ParcelDelivered>,
+        IIntegrationEventHandler<ParcelPlacedInLocker>,
+        IIntegrationEventHandler<ParcelCollected>
 {
     public Task HandleAsync(
         ShipmentConfirmed integrationEvent,
@@ -75,6 +77,32 @@ public sealed class TrackingTimelineUpdater(ITrackingEventRepository trackingEve
             integrationEvent.ShipmentId,
             TrackingEventType.Delivered,
             TrackingDescriptions.Delivered(integrationEvent.ReceivedBy),
+            integrationEvent.OccurredAt,
+            cancellationToken
+        );
+
+    public Task HandleAsync(
+        ParcelPlacedInLocker integrationEvent,
+        CancellationToken cancellationToken
+    ) =>
+        RecordAsync(
+            integrationEvent.TrackingNumber,
+            integrationEvent.ShipmentId,
+            TrackingEventType.PlacedInLocker,
+            TrackingDescriptions.PlacedInLocker(integrationEvent.LockerId.Value),
+            integrationEvent.OccurredAt,
+            cancellationToken
+        );
+
+    public Task HandleAsync(
+        ParcelCollected integrationEvent,
+        CancellationToken cancellationToken
+    ) =>
+        RecordAsync(
+            integrationEvent.TrackingNumber,
+            integrationEvent.ShipmentId,
+            TrackingEventType.CollectedFromLocker,
+            TrackingDescriptions.CollectedFromLocker(integrationEvent.LockerId.Value),
             integrationEvent.OccurredAt,
             cancellationToken
         );

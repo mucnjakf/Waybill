@@ -39,6 +39,20 @@ public sealed class ShipmentsServiceTests(ShipmentsServiceFactory service)
     }
 
     [Fact]
+    public async Task A_booking_to_a_locker_keeps_the_locker()
+    {
+        var shipment = await _client.BookAsync(
+            TestData.Booking(FakeDelivery.FreeSlot) with
+            {
+                LockerId = "L02-1",
+            }
+        );
+
+        shipment.Status.Should().Be(ShipmentStatus.Confirmed);
+        shipment.LockerId.Should().Be("L02-1");
+    }
+
+    [Fact]
     public async Task A_declined_payment_ends_in_a_rejection_with_the_reason()
     {
         var shipment = await _client.BookAsync(

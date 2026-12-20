@@ -219,10 +219,8 @@ public sealed class DataSetBuilder(DataSetRandom random)
                     NotificationChannel.Email,
                     booking.Recipient.Email
                 ),
-                NotificationTemplate.DeliveryAttemptFailed => (
-                    NotificationChannel.Sms,
-                    booking.Recipient.Phone
-                ),
+                NotificationTemplate.DeliveryAttemptFailed or NotificationTemplate.ParcelInLocker =>
+                    (NotificationChannel.Sms, booking.Recipient.Phone),
             };
             builder._notifications.Add(
                 new NotificationRow(

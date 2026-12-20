@@ -13,7 +13,8 @@ public sealed class BookingSagaTests
         ShipmentId.New(TestData.Now),
         TrackingNumber.New(),
         PickupSlotId.New(TestData.Now),
-        Money.Eur(6.00m)
+        Money.Eur(6.00m),
+        TestData.Locker
     );
 
     private readonly BookingSaga _saga = BookingSaga.Start(Booking).Item1;
@@ -36,7 +37,12 @@ public sealed class BookingSagaTests
         schedulePickup
             .Should()
             .Be(
-                new SchedulePickup(Booking.ShipmentId, Booking.TrackingNumber, Booking.PickupSlotId)
+                new SchedulePickup(
+                    Booking.ShipmentId,
+                    Booking.TrackingNumber,
+                    Booking.PickupSlotId,
+                    Booking.LockerId
+                )
             );
         _saga.IsCompleted().Should().BeFalse();
     }

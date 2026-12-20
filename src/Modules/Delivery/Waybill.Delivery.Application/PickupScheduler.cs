@@ -42,11 +42,18 @@ public sealed class PickupScheduler(
         ShipmentId shipmentId,
         TrackingNumber trackingNumber,
         PickupSlot pickupSlot,
+        LockerId? lockerId,
         CancellationToken cancellationToken
     ) =>
         await pickupSlots.TryReserveAsync(pickupSlot.Id, cancellationToken) switch
         {
-            SlotReserved reserved => Schedule(shipmentId, trackingNumber, pickupSlot, reserved),
+            SlotReserved reserved => Schedule(
+                shipmentId,
+                trackingNumber,
+                pickupSlot,
+                lockerId,
+                reserved
+            ),
             SlotFull => new RuleViolation(SlotFullReason),
         };
 
@@ -80,6 +87,7 @@ public sealed class PickupScheduler(
         ShipmentId shipmentId,
         TrackingNumber trackingNumber,
         PickupSlot pickupSlot,
+        LockerId? lockerId,
         SlotReserved reserved
     )
     {
@@ -88,7 +96,8 @@ public sealed class PickupScheduler(
             trackingNumber,
             pickupSlot,
             CourierId.For(pickupSlot.Area, reserved.Sequence),
-            timeProvider.GetUtcNow()
+            timeProvider.GetUtcNow(),
+            lockerId
         );
         deliveryJobs.Add(deliveryJob);
         return deliveryJob;

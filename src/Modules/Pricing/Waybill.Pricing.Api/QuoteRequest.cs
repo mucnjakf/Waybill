@@ -8,7 +8,8 @@ public sealed record QuoteRequest(
     RouteEndpointDto From,
     RouteEndpointDto To,
     ServiceLevel ServiceLevel,
-    IReadOnlyList<QuoteParcelDto> Parcels
+    IReadOnlyList<QuoteParcelDto> Parcels,
+    bool ToLocker = false
 )
 {
     internal GetQuoteQuery? ToQuery(RequestErrors errors)
@@ -23,6 +24,7 @@ public sealed record QuoteRequest(
                 To = t,
                 ServiceLevel = ServiceLevel,
                 Parcels = p,
+                ToLocker = ToLocker,
             }
             : null;
     }

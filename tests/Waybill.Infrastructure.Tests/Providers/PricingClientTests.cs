@@ -22,7 +22,8 @@ public sealed class PricingClientTests
         new RoutePoint("10000", "HR"),
         new RoutePoint("21000", "HR"),
         ServiceLevel.Express,
-        [new ParcelMeasurements(2.5m, 30, 20, 10)]
+        [new ParcelMeasurements(2.5m, 30, 20, 10)],
+        ToLocker: true
     );
 
     [Fact]
@@ -40,7 +41,7 @@ public sealed class PricingClientTests
                 (
                     HttpMethod.Post,
                     "/internal/quotes",
-                    """{"from":{"postalCode":"10000","country":"HR"},"to":{"postalCode":"21000","country":"HR"},"serviceLevel":"Express","parcels":[{"weightKg":2.5,"lengthCm":30,"widthCm":20,"heightCm":10}]}"""
+                    """{"from":{"postalCode":"10000","country":"HR"},"to":{"postalCode":"21000","country":"HR"},"serviceLevel":"Express","parcels":[{"weightKg":2.5,"lengthCm":30,"widthCm":20,"heightCm":10}],"toLocker":true}"""
                 )
             );
     }

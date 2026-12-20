@@ -67,6 +67,27 @@ public sealed class NotificationsServiceTests(NotificationsServiceFactory servic
         notifications.Should().OnlyContain(n => n.Status == NotificationStatus.Sent);
     }
 
+    [Fact]
+    public async Task Parcels_in_a_locker_are_notified_with_the_code()
+    {
+        await service.PublishAsync(Confirmed);
+        await NotifiedAsync(1);
+
+        await service.PublishAsync(
+            new ParcelPlacedInLocker(
+                _shipmentId,
+                _trackingNumber,
+                LockerId.From("L02-1"),
+                "123456",
+                Now
+            )
+        );
+
+        var message = (await NotifiedAsync(2))[^1];
+        message.Template.Should().Be(NotificationTemplate.ParcelInLocker);
+        message.PickupCode.Should().Be("123456");
+    }
+
     /// <summary>
     /// The confirmation comes from another service than the pickup, so it can arrive later, for
     /// example when that service crashed before it sent the event.

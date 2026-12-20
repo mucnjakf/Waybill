@@ -71,6 +71,38 @@ public sealed class TrackingTimelineTests
     }
 
     [Fact]
+    public async Task The_timeline_names_the_locker_but_not_the_code()
+    {
+        var shipmentId = ShipmentId.New(TestData.Now);
+        var trackingNumber = TrackingNumber.New();
+        var updater = _scenario.TrackingTimelineUpdater();
+
+        await updater.HandleAsync(
+            new ParcelPlacedInLocker(
+                shipmentId,
+                trackingNumber,
+                TestData.Locker,
+                "123456",
+                TestData.Now
+            ),
+            CancellationToken.None
+        );
+        await updater.HandleAsync(
+            new ParcelCollected(shipmentId, trackingNumber, TestData.Locker, TestData.Now),
+            CancellationToken.None
+        );
+
+        var events = _scenario.TrackingEvents.All;
+        events
+            .Select(e => e.Type)
+            .Should()
+            .Equal(TrackingEventType.PlacedInLocker, TrackingEventType.CollectedFromLocker);
+        events
+            .Should()
+            .OnlyContain(e => e.Description.Contains("L02-1") && !e.Description.Contains("123456"));
+    }
+
+    [Fact]
     public async Task A_cancellation_is_part_of_the_timeline()
     {
         var trackingNumber = TrackingNumber.New();
