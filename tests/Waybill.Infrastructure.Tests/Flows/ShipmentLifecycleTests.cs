@@ -128,6 +128,61 @@ public sealed class ShipmentLifecycleTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Redirecting_saves_the_address_and_the_delivery_area_and_records_the_redirect()
+    {
+        await using var system = await StartAsync();
+        var slot = await RoundTripTests.FirstSenderSlotAsync(system);
+        var shipment = await BookAsync(system, slot.Id);
+        var address = TestData.Recipient.Address with { PostalCode = PostalCode.From("31000") };
+
+        var result = await system.InScopeAsync(provider =>
+            provider
+                .GetRequiredService<RedirectShipment>()
+                .ExecuteAsync(shipment.Id, address, CancellationToken.None)
+        );
+
+        (result is Shipment).Should().BeTrue();
+        (await system.QueryAsync(db => db.Shipments.SingleAsync()))
+            .Recipient.Should()
+            .Be(TestData.Recipient with { Address = address });
+        (await system.QueryDeliveryAsync(db => db.DeliveryJobs.SingleAsync()))
+            .DeliveryArea.Should()
+            .Be(DeliveryArea.For(address.PostalCode));
+        (await TimelineAsync(system))
+            .Should()
+            .Equal(TrackingEventType.Booked, TrackingEventType.Redirected);
+    }
+
+    [Fact]
+    public async Task A_redirect_delivery_refuses_changes_nothing()
+    {
+        await using var system = await StartAsync();
+        var slot = await RoundTripTests.FirstSenderSlotAsync(system);
+        var shipment = await BookAsync(system, slot.Id);
+        await system.QueryDeliveryAsync(db =>
+            db.Database.ExecuteSqlAsync($"UPDATE delivery.delivery_jobs SET status = 'PickedUp'")
+        );
+
+        var result = await system.InScopeAsync(provider =>
+            provider
+                .GetRequiredService<RedirectShipment>()
+                .ExecuteAsync(
+                    shipment.Id,
+                    TestData.Recipient.Address with
+                    {
+                        PostalCode = PostalCode.From("31000"),
+                    },
+                    CancellationToken.None
+                )
+        );
+
+        (result is RuleViolation).Should().BeTrue();
+        (await system.QueryAsync(db => db.Shipments.SingleAsync()))
+            .Recipient.Should()
+            .Be(TestData.Recipient);
+    }
+
+    [Fact]
     public async Task Cancelling_releases_the_slot_voids_the_payment_and_records_the_cancellation()
     {
         await using var system = await StartAsync();

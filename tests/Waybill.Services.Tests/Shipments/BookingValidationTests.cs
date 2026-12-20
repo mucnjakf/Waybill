@@ -50,6 +50,17 @@ public sealed class BookingValidationTests(ShipmentsServiceFactory service)
             .Keys.Should()
             .Equal("parcels");
 
+    [Fact]
+    public async Task Every_invalid_field_of_a_redirect_is_reported_at_once() =>
+        (
+            await InvalidAsync(
+                $"/api/shipments/{Guid.NewGuid()}/redirect",
+                new RedirectShipmentRequest(new AddressDto(" ", "Osijek", "31", "HR"))
+            )
+        )
+            .Keys.Should()
+            .BeEquivalentTo("address.street", "address.postalCode");
+
     [Theory]
     [InlineData("""{"sender":null}""")]
     [InlineData("""{"serviceLevel":1}""")]

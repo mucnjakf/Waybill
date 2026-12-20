@@ -17,7 +17,7 @@ partial class ShipmentsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219191347_DropDelivery";
+    public override string LastMigrationId => "20261219235440_AddDeliveryPostalCodeToBookingSagas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -34,6 +34,10 @@ partial class ShipmentsDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid")
                     .HasColumnName("shipment_id");
+
+                b.Property<string>("DeliveryPostalCode")
+                    .HasColumnType("text")
+                    .HasColumnName("delivery_postal_code");
 
                 b.Property<DateTimeOffset>("LastModified")
                     .HasColumnType("timestamp with time zone")

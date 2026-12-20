@@ -45,6 +45,7 @@ internal static class TestData
             ShipmentId.New(Now),
             TrackingNumber.New(),
             slot,
+            DeliveryArea.For(PostalCode.From("21000")),
             CourierId.For(area, 0),
             Now
         );

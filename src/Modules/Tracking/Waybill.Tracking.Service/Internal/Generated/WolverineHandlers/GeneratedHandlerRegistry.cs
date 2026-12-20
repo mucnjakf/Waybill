@@ -19,7 +19,7 @@ namespace Internal.Generated.WolverineHandlers
 
         public override System.Type[] RootedTypes()
         {
-            return new System.Type[] { typeof(Waybill.Tracking.Application.TrackingTimelineUpdater), typeof(Waybill.Delivery.Contracts.DeliveryAttemptFailed), typeof(Waybill.Delivery.Contracts.ParcelDelivered), typeof(Waybill.Delivery.Contracts.ParcelPickedUp), typeof(Waybill.Shipments.Contracts.ShipmentCancelled), typeof(Waybill.Shipments.Contracts.ShipmentConfirmed) };
+            return new System.Type[] { typeof(Waybill.Tracking.Application.TrackingTimelineUpdater), typeof(Waybill.Delivery.Contracts.DeliveryAttemptFailed), typeof(Waybill.Delivery.Contracts.ParcelDelivered), typeof(Waybill.Delivery.Contracts.ParcelPickedUp), typeof(Waybill.Shipments.Contracts.ShipmentCancelled), typeof(Waybill.Shipments.Contracts.ShipmentConfirmed), typeof(Waybill.Shipments.Contracts.ShipmentRedirected) };
         }
     }
 
@@ -38,12 +38,14 @@ namespace Internal.Generated.WolverineHandlers
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ParcelPickedUpHandler1750181487))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentCancelledHandler664789495))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentConfirmedHandler31620637))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ShipmentRedirectedHandler1550745969))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Tracking.Application.TrackingTimelineUpdater))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.DeliveryAttemptFailed))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.ParcelDelivered))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.ParcelPickedUp))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Contracts.ShipmentCancelled))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Contracts.ShipmentConfirmed))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Shipments.Contracts.ShipmentRedirected))]
         public static void Pin()
         {
             // Intentionally empty. The [DynamicDependency] attributes above are the payload: they root the generated types for Native AOT, and [ModuleInitializer] guarantees this method is itself an ILC root.

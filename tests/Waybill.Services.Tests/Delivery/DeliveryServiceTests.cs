@@ -127,6 +127,30 @@ public sealed class DeliveryServiceTests(DeliveryServiceFactory service)
     }
 
     [Fact]
+    public async Task A_shipment_is_redirected_on_request_until_it_is_picked_up()
+    {
+        await ScheduleAsync(_shipmentId, await FreeSlotAsync());
+        var redirected = new DeliveryRedirection(_shipmentId, RefusalReason: null);
+
+        (await RedirectAsync()).Should().Be(redirected);
+        (await RedirectAsync()).Should().Be(redirected);
+
+        using var pickup = await PostPickupAsync(_shipmentId, Courier);
+        (await ReadAsync<DeliveryJobResponse>(pickup)).DeliveryArea.Should().Be(12);
+        (await RedirectAsync()).RefusalReason.Should().NotBeNullOrEmpty();
+    }
+
+    [Fact]
+    public async Task A_request_of_a_booking_before_the_change_has_no_delivery_area()
+    {
+        await ScheduleAsync(_shipmentId, await FreeSlotAsync());
+
+        using var pickup = await PostPickupAsync(_shipmentId, Courier);
+
+        (await ReadAsync<DeliveryJobResponse>(pickup)).DeliveryArea.Should().BeNull();
+    }
+
+    [Fact]
     public async Task A_delivered_attempt_needs_a_receiver()
     {
         using var response = await PostAttemptAsync(AttemptResult.Delivered, null, null);
@@ -198,6 +222,15 @@ public sealed class DeliveryServiceTests(DeliveryServiceFactory service)
     private Task RequestPickupAsync(ShipmentId shipmentId, Guid slot) =>
         service.SendAsync(
             new SchedulePickup(shipmentId, TrackingNumber.New(), PickupSlotId.From(slot))
+        );
+
+    private Task<DeliveryRedirection> RedirectAsync() =>
+        service.AskAsync<RedirectDelivery, DeliveryRedirection>(
+            new RedirectDelivery(
+                _shipmentId,
+                SharedKernel.PostalCode.From("31000"),
+                DateTimeOffset.UtcNow.AddMinutes(1)
+            )
         );
 
     private Task<PickupCancellation> CancelAsync() =>

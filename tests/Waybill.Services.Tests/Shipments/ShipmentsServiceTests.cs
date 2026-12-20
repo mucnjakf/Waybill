@@ -10,6 +10,8 @@ namespace Waybill.Services.Tests.Shipments;
 
 public sealed class ShipmentsServiceTests(ShipmentsServiceFactory service)
 {
+    private static readonly AddressDto NewAddress = new("Kapucinska 5", "Osijek", "31000", "HR");
+
     private readonly ShipmentsClient _client = new(service.CreateClient());
 
     [Fact]
@@ -106,6 +108,48 @@ public sealed class ShipmentsServiceTests(ShipmentsServiceFactory service)
     }
 
     [Fact]
+    public async Task Redirecting_answers_the_shipment_with_its_new_address()
+    {
+        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.FreeSlot));
+
+        using var response = await RedirectAsync(shipment.Id);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await ShipmentsClient.ReadAsync<ShipmentResponse>(response))
+            .Recipient.Should()
+            .Be(TestData.Recipient with { Address = NewAddress });
+    }
+
+    [Fact]
+    public async Task A_redirect_delivery_refuses_is_409()
+    {
+        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.StartedSlot));
+
+        using var response = await RedirectAsync(shipment.Id);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task A_redirect_without_an_answer_from_delivery_is_503_and_changes_nothing()
+    {
+        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.SilentSlot));
+
+        using var response = await RedirectAsync(shipment.Id);
+
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+        (await _client.ShipmentAsync(shipment.Id)).Should().BeEquivalentTo(shipment);
+    }
+
+    [Fact]
+    public async Task Redirecting_an_unknown_shipment_is_404()
+    {
+        using var response = await RedirectAsync(Guid.NewGuid());
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Cancelling_answers_the_cancelled_shipment_and_a_second_cancel_conflicts()
     {
         var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.FreeSlot));
@@ -133,7 +177,7 @@ public sealed class ShipmentsServiceTests(ShipmentsServiceFactory service)
     [Fact]
     public async Task A_cancellation_without_an_answer_from_delivery_is_503_and_changes_nothing()
     {
-        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.UncancellableSlot));
+        var shipment = await _client.BookAsync(TestData.Booking(FakeDelivery.SilentSlot));
 
         using var response = await _client.PostAsync($"/api/shipments/{shipment.Id}/cancel");
 
@@ -178,6 +222,12 @@ public sealed class ShipmentsServiceTests(ShipmentsServiceFactory service)
             .SelectMany(path => path.Value.EnumerateObject())
             .Select(operation => operation.Value.GetProperty("operationId").GetString())
             .Should()
-            .BeEquivalentTo("GetShipment", "BookShipment", "CancelShipment");
+            .BeEquivalentTo("GetShipment", "BookShipment", "RedirectShipment", "CancelShipment");
     }
+
+    private Task<HttpResponseMessage> RedirectAsync(Guid shipmentId) =>
+        _client.PostAsync(
+            $"/api/shipments/{shipmentId}/redirect",
+            new RedirectShipmentRequest(NewAddress)
+        );
 }

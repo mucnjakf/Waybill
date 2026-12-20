@@ -10,8 +10,8 @@ using Waybill.Shipments.Application;
 namespace Waybill.Services.Tests.Shipments;
 
 /// <summary>
-/// The Delivery service as Shipments sees it. It schedules and cancels every pickup, except those in
-/// a few slots, so a test can provoke each failure by the slot it books.
+/// The Delivery service as Shipments sees it. It schedules, redirects and cancels every pickup, except
+/// those in a few slots, so a test can provoke each failure by the slot it books.
 /// </summary>
 internal sealed class FakeDelivery(IConfiguration configuration, IServiceScopeFactory scopes)
     : FakeService<SchedulePickup>(configuration, scopes),
@@ -26,11 +26,11 @@ internal sealed class FakeDelivery(IConfiguration configuration, IServiceScopeFa
     /// <summary>The check of this slot is not answered.</summary>
     public static readonly Guid UnansweredSlot = Guid.CreateVersion7();
 
-    /// <summary>Pickups in this slot have started, so they cannot be cancelled.</summary>
+    /// <summary>Pickups in this slot have started, so they cannot be redirected or cancelled.</summary>
     public static readonly Guid StartedSlot = Guid.CreateVersion7();
 
-    /// <summary>The cancellation of a pickup in this slot is not answered.</summary>
-    public static readonly Guid UncancellableSlot = Guid.CreateVersion7();
+    /// <summary>The redirect or cancellation of a pickup in this slot is not answered.</summary>
+    public static readonly Guid SilentSlot = Guid.CreateVersion7();
 
     private readonly ConcurrentDictionary<ShipmentId, Guid> _scheduled = new();
 
@@ -44,11 +44,19 @@ internal sealed class FakeDelivery(IConfiguration configuration, IServiceScopeFa
             ? Task.FromResult<Result<PickupSlotId>>(new RuleViolation("The slot does not exist."))
         : Task.FromResult<Result<PickupSlotId>>(id);
 
+    public Task<Result<ShipmentId>> RedirectAsync(
+        ShipmentId shipmentId,
+        PostalCode deliveryPostalCode,
+        CancellationToken cancellationToken
+    ) => ChangeAsync(shipmentId);
+
     public Task<Result<ShipmentId>> CancelPickupAsync(
         ShipmentId shipmentId,
         CancellationToken cancellationToken
-    ) =>
-        _scheduled[shipmentId] == UncancellableSlot ? throw Unavailable()
+    ) => ChangeAsync(shipmentId);
+
+    private Task<Result<ShipmentId>> ChangeAsync(ShipmentId shipmentId) =>
+        _scheduled[shipmentId] == SilentSlot ? throw Unavailable()
         : _scheduled[shipmentId] == StartedSlot
             ? Task.FromResult<Result<ShipmentId>>(new RuleViolation("The parcels are picked up."))
         : Task.FromResult<Result<ShipmentId>>(shipmentId);

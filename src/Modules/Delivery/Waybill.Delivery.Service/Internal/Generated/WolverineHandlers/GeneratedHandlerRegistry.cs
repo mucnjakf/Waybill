@@ -9,7 +9,7 @@ namespace Internal.Generated.WolverineHandlers
     {
         public override System.Type[] HandlerTypes()
         {
-            return new System.Type[] { typeof(Waybill.Delivery.Application.CancelPickupHandler), typeof(Waybill.Delivery.Application.SchedulePickupHandler) };
+            return new System.Type[] { typeof(Waybill.Delivery.Application.CancelPickupHandler), typeof(Waybill.Delivery.Application.RedirectDeliveryHandler), typeof(Waybill.Delivery.Application.SchedulePickupHandler) };
         }
 
         public override System.Type[] MessageTypes()
@@ -19,7 +19,7 @@ namespace Internal.Generated.WolverineHandlers
 
         public override System.Type[] RootedTypes()
         {
-            return new System.Type[] { typeof(Waybill.Delivery.Application.CancelPickupHandler), typeof(Waybill.Delivery.Application.SchedulePickupHandler), typeof(Waybill.Delivery.Contracts.CancelPickup), typeof(Waybill.Delivery.Contracts.SchedulePickup) };
+            return new System.Type[] { typeof(Waybill.Delivery.Application.CancelPickupHandler), typeof(Waybill.Delivery.Application.RedirectDeliveryHandler), typeof(Waybill.Delivery.Application.SchedulePickupHandler), typeof(Waybill.Delivery.Contracts.CancelPickup), typeof(Waybill.Delivery.Contracts.RedirectDelivery), typeof(Waybill.Delivery.Contracts.SchedulePickup) };
         }
     }
 
@@ -34,10 +34,13 @@ namespace Internal.Generated.WolverineHandlers
         [global::System.Runtime.CompilerServices.ModuleInitializer]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.GeneratedHandlerRegistry))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.CancelPickupHandler160456505))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.RedirectDeliveryHandler1892787089))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.SchedulePickupHandler945239826))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Application.CancelPickupHandler))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Application.RedirectDeliveryHandler))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Application.SchedulePickupHandler))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.CancelPickup))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.RedirectDelivery))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Waybill.Delivery.Contracts.SchedulePickup))]
         public static void Pin()
         {

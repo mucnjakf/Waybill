@@ -8,7 +8,7 @@ public static class DeliveryApplication
     {
         /// <summary>
         /// Registers Delivery's use cases, the pickup scheduler and the handlers of other services'
-        /// pickup requests.
+        /// pickup and redirect requests.
         /// </summary>
         public IServiceCollection AddDeliveryApplication()
         {
@@ -18,6 +18,7 @@ public static class DeliveryApplication
             services.AddScoped<PickupScheduler>();
             services.AddScoped<SchedulePickupHandler>();
             services.AddScoped<CancelPickupHandler>();
+            services.AddScoped<RedirectDeliveryHandler>();
             return services;
         }
     }

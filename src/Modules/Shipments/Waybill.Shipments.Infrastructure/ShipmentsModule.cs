@@ -59,6 +59,7 @@ public static class ShipmentsModule
                 options.ListenToService<PickupScheduled>();
                 options.ListenToService<PickupRefused>();
                 options.SendToService<CancelPickup>();
+                options.SendToService<RedirectDelivery>();
                 options.AddEventConsumer(EventConsumer);
             });
             return services;

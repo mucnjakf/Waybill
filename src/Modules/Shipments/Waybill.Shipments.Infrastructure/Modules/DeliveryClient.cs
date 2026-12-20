@@ -57,22 +57,46 @@ internal sealed class DeliveryClient(
         }
     }
 
+    public async Task<Result<ShipmentId>> RedirectAsync(
+        ShipmentId shipmentId,
+        PostalCode deliveryPostalCode,
+        CancellationToken cancellationToken
+    )
+    {
+        var answer = await AskAsync<RedirectDelivery, DeliveryRedirection>(
+            validUntil => new RedirectDelivery(shipmentId, deliveryPostalCode, validUntil),
+            cancellationToken
+        );
+        return answer.RefusalReason is { } reason ? new RuleViolation(reason) : shipmentId;
+    }
+
     public async Task<Result<ShipmentId>> CancelPickupAsync(
         ShipmentId shipmentId,
         CancellationToken cancellationToken
     )
     {
+        var answer = await AskAsync<CancelPickup, PickupCancellation>(
+            validUntil => new CancelPickup(shipmentId, validUntil),
+            cancellationToken
+        );
+        return answer.RefusalReason is { } reason ? new RuleViolation(reason) : shipmentId;
+    }
+
+    /// <summary>Asks over the broker; the request says until when the answer is waited for.</summary>
+    private async Task<TAnswer> AskAsync<TRequest, TAnswer>(
+        Func<DateTimeOffset, TRequest> requestValidUntil,
+        CancellationToken cancellationToken
+    )
+        where TRequest : class
+        where TAnswer : class
+    {
         try
         {
-            var answer = await bus.AskServiceAsync<CancelPickup, PickupCancellation>(
-                new CancelPickup(
-                    shipmentId,
-                    timeProvider.GetUtcNow() + ProviderResilience.TotalTimeout
-                ),
+            return await bus.AskServiceAsync<TRequest, TAnswer>(
+                requestValidUntil(timeProvider.GetUtcNow() + ProviderResilience.TotalTimeout),
                 ProviderResilience.TotalTimeout,
                 cancellationToken
             );
-            return answer.RefusalReason is { } reason ? new RuleViolation(reason) : shipmentId;
         }
         catch (TimeoutException exception) when (!cancellationToken.IsCancellationRequested)
         {

@@ -63,8 +63,14 @@ internal sealed class Scenario
     public SchedulePickupHandler SchedulePickupHandler() =>
         new(PickupSlots, DeliveryJobs, PickupScheduler(), DeliveryUnitOfWork);
 
+    public RedirectDeliveryHandler RedirectDeliveryHandler() =>
+        new(DeliveryJobs, DeliveryUnitOfWork, Clock);
+
     public CancelPickupHandler CancelPickupHandler() =>
         new(PickupScheduler(), DeliveryUnitOfWork, Clock);
+
+    public RedirectShipment RedirectShipment() =>
+        new(Shipments, Delivery(), ShipmentsUnitOfWork, Clock);
 
     public CancelShipment CancelShipment() =>
         new(Shipments, Delivery(), ShipmentsUnitOfWork, Clock);
@@ -117,7 +123,12 @@ internal sealed class Scenario
             .HandleAsync(new AuthorizePayment(shipment.Id, shipment.Price), CancellationToken.None);
         await SchedulePickupHandler()
             .HandleAsync(
-                new SchedulePickup(shipment.Id, shipment.TrackingNumber, slot.Id),
+                new SchedulePickup(
+                    shipment.Id,
+                    shipment.TrackingNumber,
+                    slot.Id,
+                    shipment.Recipient.Address.PostalCode
+                ),
                 CancellationToken.None
             );
         await BookingOutcomeHandler()
@@ -141,7 +152,8 @@ internal sealed class Scenario
         return shipment;
     }
 
-    private InProcessDelivery Delivery() => new(PickupScheduler(), CancelPickupHandler(), Clock);
+    private InProcessDelivery Delivery() =>
+        new(PickupScheduler(), RedirectDeliveryHandler(), CancelPickupHandler(), Clock);
 
     private PaymentAuthorizer PaymentAuthorizer() =>
         new(Payments, PaymentProvider, Clock, NullLogger<PaymentAuthorizer>.Instance);
