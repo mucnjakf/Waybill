@@ -5,7 +5,8 @@ namespace Waybill.Domain.Shipments;
 
 /// <summary>
 /// A customer's request to move parcels from a sender to a recipient. Owns the booking lifecycle:
-/// a shipment is created as pending, then confirmed or rejected, and may be cancelled until pickup.
+/// a shipment is created as pending, then confirmed or rejected, and may be redirected or cancelled
+/// until pickup.
 /// </summary>
 public sealed class Shipment : AggregateRoot
 {
@@ -19,7 +20,8 @@ public sealed class Shipment : AggregateRoot
 
     public required Party Sender { get; init; }
 
-    public required Party Recipient { get; init; }
+    /// <summary>Set by <see cref="Create"/>; its address changes when the shipment is redirected.</summary>
+    public Party Recipient { get; private set; } = null!;
 
     public IReadOnlyList<Parcel> Parcels => _parcels;
 
@@ -88,6 +90,25 @@ public sealed class Shipment : AggregateRoot
         RejectionReason = reason;
         RejectedAt = now;
         Raise(new ShipmentRejected(Id, TrackingNumber, reason, now));
+    }
+
+    /// <summary>
+    /// Changes the delivery address; only a confirmed shipment that has not been picked up can be
+    /// redirected. The price stays as agreed at the booking.
+    /// </summary>
+    public Result<ShipmentRedirected> Redirect(Address address, DateTimeOffset now)
+    {
+        if (Status != ShipmentStatus.Confirmed)
+        {
+            return new RuleViolation(
+                $"A shipment in status {Status} cannot be redirected; only confirmed shipments awaiting pickup can."
+            );
+        }
+
+        Recipient = Recipient with { Address = address };
+        var redirected = new ShipmentRedirected(Id, TrackingNumber, now);
+        Raise(redirected);
+        return redirected;
     }
 
     /// <summary>Cancels the shipment; only a confirmed shipment that has not been picked up can be cancelled.</summary>

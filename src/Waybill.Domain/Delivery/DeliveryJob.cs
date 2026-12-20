@@ -21,6 +21,7 @@ public sealed class DeliveryJob : AggregateRoot
 
     public required TrackingNumber TrackingNumber { get; init; }
 
+    /// <summary>The area the parcels are picked up in.</summary>
     public required DeliveryArea Area { get; init; }
 
     public required PickupSlotId PickupSlotId { get; init; }
@@ -29,6 +30,12 @@ public sealed class DeliveryJob : AggregateRoot
     public required CourierId AssignedCourier { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>
+    /// The area the parcels are delivered in; unknown for jobs that were booked before it was recorded
+    /// and not redirected since.
+    /// </summary>
+    public DeliveryArea? DeliveryArea { get; private set; }
 
     public DeliveryStatus Status { get; private set; } = DeliveryStatus.AwaitingPickup;
 
@@ -45,6 +52,7 @@ public sealed class DeliveryJob : AggregateRoot
         ShipmentId shipmentId,
         TrackingNumber trackingNumber,
         PickupSlot pickupSlot,
+        DeliveryArea deliveryArea,
         CourierId assignedCourier,
         DateTimeOffset now
     ) =>
@@ -54,10 +62,24 @@ public sealed class DeliveryJob : AggregateRoot
             ShipmentId = shipmentId,
             TrackingNumber = trackingNumber,
             Area = pickupSlot.Area,
+            DeliveryArea = deliveryArea,
             PickupSlotId = pickupSlot.Id,
             AssignedCourier = assignedCourier,
             CreatedAt = now,
         };
+
+    /// <summary>Assigns the delivery to another area, which is possible until pickup.</summary>
+    /// <returns>The new area, or a <see cref="RuleViolation"/> if the parcels are no longer awaiting pickup.</returns>
+    public Result<DeliveryArea> Redirect(DeliveryArea deliveryArea)
+    {
+        if (Status != DeliveryStatus.AwaitingPickup)
+        {
+            return Refusal("redirected");
+        }
+
+        DeliveryArea = deliveryArea;
+        return deliveryArea;
+    }
 
     public Result<ParcelPickedUp> ConfirmPickup(CourierId courier, DateTimeOffset now)
     {

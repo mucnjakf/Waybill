@@ -73,6 +73,29 @@ public sealed class DeliveryJobTests
     }
 
     [Fact]
+    public void A_job_awaiting_pickup_can_be_redirected_to_another_area()
+    {
+        var job = TestData.ScheduledDeliveryJob();
+        var pickupArea = job.Area;
+
+        job.Redirect(DeliveryArea.From(12)).ShouldSucceed().Should().Be(DeliveryArea.From(12));
+
+        job.DeliveryArea.Should().Be(DeliveryArea.From(12));
+        job.Area.Should().Be(pickupArea, "the parcels are still picked up at the sender");
+    }
+
+    [Fact]
+    public void A_picked_up_job_cannot_be_redirected()
+    {
+        var job = TestData.PickedUpDeliveryJob();
+        var deliveryArea = job.DeliveryArea;
+
+        job.Redirect(DeliveryArea.From(12)).ShouldBeRefused();
+
+        job.DeliveryArea.Should().Be(deliveryArea);
+    }
+
+    [Fact]
     public void A_job_awaiting_pickup_can_be_cancelled_and_names_the_slot_to_release()
     {
         var job = TestData.ScheduledDeliveryJob();

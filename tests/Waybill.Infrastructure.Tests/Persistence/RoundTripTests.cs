@@ -56,6 +56,7 @@ public sealed class RoundTripTests(PostgresFixture postgres)
             shipment.Id,
             shipment.TrackingNumber,
             slot,
+            DeliveryArea.For(shipment.Recipient.Address.PostalCode),
             CourierId.For(slot.Area, 1),
             TestData.Now
         );

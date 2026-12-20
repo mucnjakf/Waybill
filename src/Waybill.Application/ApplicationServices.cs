@@ -26,6 +26,7 @@ public static class ApplicationServices
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 
             services.AddScoped<BookShipment>();
+            services.AddScoped<RedirectShipment>();
             services.AddScoped<CancelShipment>();
             services.AddScoped<GetShipment>();
             services.AddScoped<GetQuote>();
@@ -42,6 +43,8 @@ public static class ApplicationServices
             // Handlers run in registration order: state changes first, the external provider last.
             services.AddScoped<IDomainEventHandler<ShipmentConfirmed>, TrackingTimelineUpdater>();
             services.AddScoped<IDomainEventHandler<ShipmentConfirmed>, NotificationSender>();
+
+            services.AddScoped<IDomainEventHandler<ShipmentRedirected>, TrackingTimelineUpdater>();
 
             services.AddScoped<IDomainEventHandler<ShipmentCancelled>, PaymentSettlement>();
             services.AddScoped<IDomainEventHandler<ShipmentCancelled>, TrackingTimelineUpdater>();

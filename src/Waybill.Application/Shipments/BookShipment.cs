@@ -130,6 +130,7 @@ public sealed class BookShipment(
             shipment.Id,
             shipment.TrackingNumber,
             pickupSlot,
+            shipment.Recipient.Address.PostalCode,
             cancellationToken
         );
         await (

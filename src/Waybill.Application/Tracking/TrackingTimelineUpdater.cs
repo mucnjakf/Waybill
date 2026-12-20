@@ -13,6 +13,7 @@ public sealed class TrackingTimelineUpdater(
     IUnitOfWork unitOfWork
 )
     : IDomainEventHandler<ShipmentConfirmed>,
+        IDomainEventHandler<ShipmentRedirected>,
         IDomainEventHandler<ShipmentCancelled>,
         IDomainEventHandler<ParcelPickedUp>,
         IDomainEventHandler<DeliveryAttemptFailed>,
@@ -44,6 +45,16 @@ public sealed class TrackingTimelineUpdater(
             domainEvent.ShipmentId,
             TrackingEventType.PickedUp,
             TrackingDescriptions.PickedUp(domainEvent.Courier),
+            domainEvent.OccurredAt,
+            cancellationToken
+        );
+
+    public Task HandleAsync(ShipmentRedirected domainEvent, CancellationToken cancellationToken) =>
+        RecordAsync(
+            domainEvent.TrackingNumber,
+            domainEvent.ShipmentId,
+            TrackingEventType.Redirected,
+            TrackingDescriptions.Redirected,
             domainEvent.OccurredAt,
             cancellationToken
         );

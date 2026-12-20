@@ -6,8 +6,9 @@ namespace Waybill.Application.Delivery;
 
 /// <summary>
 /// The booking saga's delivery step: checks and reserves a pickup slot and schedules the delivery
-/// job, or cancels the job and gives the pickup back. Reservations and releases are atomic storage
-/// operations, so callers run them inside the transaction that saves the rest of the change.
+/// job, redirects the job, or cancels it and gives the pickup back. Reservations and releases are
+/// atomic storage operations, so callers run them inside the transaction that saves the rest of the
+/// change.
 /// </summary>
 public sealed class PickupScheduler(
     IPickupSlotRepository pickupSlots,
@@ -40,13 +41,38 @@ public sealed class PickupScheduler(
         ShipmentId shipmentId,
         TrackingNumber trackingNumber,
         PickupSlot pickupSlot,
+        PostalCode deliveryPostalCode,
         CancellationToken cancellationToken
     ) =>
         await pickupSlots.TryReserveAsync(pickupSlot.Id, cancellationToken) switch
         {
-            SlotReserved reserved => Schedule(shipmentId, trackingNumber, pickupSlot, reserved),
+            SlotReserved reserved => Schedule(
+                shipmentId,
+                trackingNumber,
+                pickupSlot,
+                DeliveryArea.For(deliveryPostalCode),
+                reserved
+            ),
             SlotFull => new RuleViolation(SlotFullReason),
         };
+
+    /// <returns>
+    /// The delivery job, assigned to the area of the new postal code, or a <see cref="RuleViolation"/>
+    /// if the parcels have already been picked up.
+    /// </returns>
+    public async Task<Result<DeliveryJob>> RedirectAsync(
+        ShipmentId shipmentId,
+        PostalCode deliveryPostalCode,
+        CancellationToken cancellationToken
+    )
+    {
+        var deliveryJob = await ExistingAsync(shipmentId, cancellationToken);
+        return deliveryJob.Redirect(DeliveryArea.For(deliveryPostalCode)) switch
+        {
+            DeliveryArea => deliveryJob,
+            RuleViolation violation => violation,
+        };
+    }
 
     /// <returns>
     /// The cancelled delivery job, or a <see cref="RuleViolation"/> if the parcels have already been
@@ -57,10 +83,7 @@ public sealed class PickupScheduler(
         CancellationToken cancellationToken
     )
     {
-        var deliveryJob = await deliveryJobs.FindByShipmentAsync(shipmentId, cancellationToken)
-            ?? throw new InvalidOperationException(
-                $"Confirmed shipment {shipmentId} has no delivery job."
-            );
+        var deliveryJob = await ExistingAsync(shipmentId, cancellationToken);
         return deliveryJob.Cancel(timeProvider.GetUtcNow()) switch
         {
             DeliveryCancelled => await ReleaseAsync(deliveryJob, cancellationToken),
@@ -68,10 +91,20 @@ public sealed class PickupScheduler(
         };
     }
 
+    private async Task<DeliveryJob> ExistingAsync(
+        ShipmentId shipmentId,
+        CancellationToken cancellationToken
+    ) =>
+        await deliveryJobs.FindByShipmentAsync(shipmentId, cancellationToken)
+        ?? throw new InvalidOperationException(
+            $"Confirmed shipment {shipmentId} has no delivery job."
+        );
+
     private DeliveryJob Schedule(
         ShipmentId shipmentId,
         TrackingNumber trackingNumber,
         PickupSlot pickupSlot,
+        DeliveryArea deliveryArea,
         SlotReserved reserved
     )
     {
@@ -79,6 +112,7 @@ public sealed class PickupScheduler(
             shipmentId,
             trackingNumber,
             pickupSlot,
+            deliveryArea,
             CourierId.For(pickupSlot.Area, reserved.Sequence),
             timeProvider.GetUtcNow()
         );

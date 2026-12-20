@@ -75,6 +75,37 @@ public sealed class ShipmentTests
     }
 
     [Fact]
+    public void Redirecting_changes_only_the_address_of_the_recipient()
+    {
+        var shipment = TestData.ConfirmedShipment();
+        var recipient = shipment.Recipient;
+        var address = TestData.AddressIn("31000");
+
+        var redirected = shipment.Redirect(address, TestData.Now).ShouldSucceed();
+
+        shipment.Recipient.Should().Be(recipient with { Address = address });
+        shipment.Status.Should().Be(ShipmentStatus.Confirmed);
+        shipment.DomainEvents.Should().ContainSingle().Which.Should().Be(redirected);
+    }
+
+    [Fact]
+    public void A_pending_or_picked_up_shipment_cannot_be_redirected()
+    {
+        var pickedUp = TestData.ConfirmedShipment();
+        pickedUp.MarkPickedUp(TestData.Now);
+
+        foreach (var shipment in new[] { TestData.PendingShipment(), pickedUp })
+        {
+            var recipient = shipment.Recipient;
+
+            shipment.Redirect(TestData.AddressIn("31000"), TestData.Now).ShouldBeRefused();
+
+            shipment.Recipient.Should().Be(recipient);
+            shipment.DomainEvents.Should().BeEmpty();
+        }
+    }
+
+    [Fact]
     public void A_confirmed_shipment_can_be_cancelled()
     {
         var shipment = TestData.ConfirmedShipment();

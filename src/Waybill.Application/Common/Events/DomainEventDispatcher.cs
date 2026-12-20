@@ -38,6 +38,7 @@ public sealed partial class DomainEventDispatcher(
         {
             ShipmentConfirmed e => PublishAsync(e),
             ShipmentRejected e => PublishAsync(e),
+            ShipmentRedirected e => PublishAsync(e),
             ShipmentCancelled e => PublishAsync(e),
             PaymentCaptured e => PublishAsync(e),
             PaymentVoided e => PublishAsync(e),

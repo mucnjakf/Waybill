@@ -45,6 +45,9 @@ internal sealed class Scenario
             Clock
         );
 
+    public RedirectShipment RedirectShipment() =>
+        new(Shipments, PickupScheduler(), UnitOfWork, Clock);
+
     public CancelShipment CancelShipment() => new(Shipments, PickupScheduler(), UnitOfWork, Clock);
 
     public ConfirmPickup ConfirmPickup() => new(DeliveryJobs, UnitOfWork, Clock);

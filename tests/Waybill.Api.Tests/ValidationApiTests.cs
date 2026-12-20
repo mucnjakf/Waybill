@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Http;
 using Waybill.Api.Common;
+using Waybill.Api.Shipments;
 using Waybill.Api.Tests.Support;
 using Waybill.Domain.Common;
 
@@ -51,6 +52,17 @@ public sealed class ValidationApiTests(ApiFactory factory)
         )
             .Keys.Should()
             .Equal("parcels");
+
+    [Fact]
+    public async Task Every_invalid_field_of_a_redirect_is_reported_at_once() =>
+        (
+            await InvalidAsync(
+                $"/api/shipments/{Guid.NewGuid()}/redirect",
+                new RedirectShipmentRequest(new AddressDto(" ", "Osijek", "31", "HR"))
+            )
+        )
+            .Keys.Should()
+            .BeEquivalentTo("address.street", "address.postalCode");
 
     [Theory]
     [InlineData("""{"sender":null}""")]
