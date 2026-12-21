@@ -30,6 +30,21 @@ public sealed class Compose(Stage stage, StageFiles files)
         );
     }
 
+    /// <summary>Runs a command in a running service's container and returns what it printed.</summary>
+    public Task<string> ExecAsync(string service, IReadOnlyList<string> command) =>
+        Tools.ReadAsync("docker", [.. Base([files.Overlay]), "exec", "-T", service, .. command]);
+
+    /// <summary>Stops one service, so that it finishes what it writes.</summary>
+    public Task StopAsync(string service) =>
+        Tools.ReadAsync("docker", [.. Base([files.Overlay]), "stop", service]);
+
+    /// <summary>Copies a folder out of a service's container, running or stopped.</summary>
+    public Task CopyOutAsync(string service, string folder, string target) =>
+        Tools.ReadAsync(
+            "docker",
+            [.. Base([files.Overlay]), "cp", $"{service}:{folder}/.", target]
+        );
+
     /// <summary>Runs a query in the stage's database and returns its rows as CSV, without a header.</summary>
     public Task<string> QueryAsync(string database, string sql) =>
         Tools.ReadAsync(

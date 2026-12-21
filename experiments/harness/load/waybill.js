@@ -136,9 +136,10 @@ const requests = {
 
 const phases = Object.fromEntries(plan.phases.map((phase) => [phase.name, phase]));
 
-// Thresholds that always hold, only so that the summary reports every phase on its own.
+// Thresholds that always hold, only so that the summary reports every phase on its own. By the scenario, which is the phase:
+// k6 does not give dropped iterations the scenario's own tags.
 const perPhase = (metric, condition) =>
-  Object.fromEntries(plan.phases.map((phase) => [`${metric}{phase:${phase.name}}`, [condition]]));
+  Object.fromEntries(plan.phases.map((phase) => [`${metric}{scenario:${phase.name}}`, [condition]]));
 
 export const options = {
   discardResponseBodies: true,

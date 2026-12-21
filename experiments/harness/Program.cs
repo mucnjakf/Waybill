@@ -99,7 +99,10 @@ switch (words.FirstOrDefault())
             return 1;
         }
 
-        return LoadReport.Print(results) ? 0 : 1;
+        var kept = LoadReport.Print(results);
+        var monitored = ResourceReport.Print(stages[0], results);
+        BookingReport.Print(results);
+        return kept && monitored ? 0 : 1;
     case "down" when stages.Count == 1:
         await StageLifecycle.DownAsync(stages[0]);
         return 0;

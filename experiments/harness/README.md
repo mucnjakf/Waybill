@@ -24,7 +24,7 @@ dotnet run --project experiments/harness -- down s2
 | `seed` | Starts only the database, fills it with the data generator of the stage's own tag, keeps the result in the volume `waybill-<stage>-seed`, and exports the pools |
 | `pools` | Exports the pools of identifiers from the seed state again, and fails if they differ between the stages |
 | `up` | Takes the other stages down, copies the seed volume into the data volume, writes the second Compose file and starts the stage; returns once every service is healthy (§6.3, steps 1 and 2) |
-| `load` | Runs one trial's load on the running stage with k6 (§6.3, steps 3 and 4), and prints each phase. Refuses a stage that has not been started from its seed state since its last trial |
+| `load` | Runs one trial's load on the running stage with k6 (§6.3, steps 3 and 4), collects what the monitoring and the database recorded (step 5), and prints each phase, every container's CPU and memory and how the bookings ended. Refuses a stage that has not been started from its seed state since its last trial |
 | `down` | Stops the stage and removes its containers and the broker's volume |
 
 Each stage runs as the Compose project `waybill-<stage>`. What the harness keeps of a stage is in `stages/<stage>/`, which Git ignores because of the generated passwords: the tag's Compose file, the env file with this stage's image names, the image digests with the commit and architecture they were built for (`images.json`), the data set's size and generator commit (`seed-data.json`), the pools with their sizes and digests (`pools/`, `pools.json`), and the second Compose file (`harness.json`).
@@ -38,6 +38,8 @@ Each stage runs as the Compose project `waybill-<stage>`. What the harness keeps
 | `Maximum Pool Size` in every application process's connection string | `poolSizes`; a process with messaging opens two pools of that size and one more connection, and every stage has the same total (PLAN decision 15) |
 | PostgreSQL's `max_connections` and the data volume | `postgresMaxConnections`; the volume is the copy of the seed state |
 | Replicas of the deployable hosting Tracking: the API in S0 and S1, the Tracking service in S2 | `--replicas`, at most `maxTrackingReplicas` (§5.3) |
+| With two replicas: each of them as a destination of its own for the gateway, by its container's name in the gateway's service discovery. The tag gives the gateway only the service's name, and the pooled connections stayed with one replica (`docs/deviations.md`, 21 Dec) | `--replicas` |
+| The monitoring, and in the gateway and every application process `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` and `OTEL_METRIC_EXPORT_INTERVAL` | see below |
 
 ## Budgets
 
@@ -69,4 +71,34 @@ The pools are exported from each stage's seed state, shuffled with the same seed
 
 A request still unanswered after 10 s counts as failed. That is far above the SLO's 100 ms, so it decides nothing, but it bounds the virtual users k6 needs when the system falls behind: each phase starts with enough for its rate at 500 ms per request and may grow to one per request in flight at the timeout.
 
-**Results** go to `results/<stage>-<scenario>-<time>/`, which Git ignores: `requests.csv.gz` (every sample k6 records, with millisecond time stamps, tagged with the operation and the phase), `summary.json` (k6's summary, with every phase on its own), `plan.json` (the phases and the block) and `trial.json` (stage, scenario, rate, replicas, k6's image digest, the pools' digests). `load` reports a trial to exclude when k6 dropped more than 1 % of the planned iterations (§6.4).
+## The monitoring
+
+Every stage runs with three more containers in the monitoring tier, beside the mock providers, on the stage's network. Their configuration is inline in the second Compose file.
+
+| Container | Image | Does |
+|---|---|---|
+| `cadvisor` | `ghcr.io/google/cadvisor:v0.61.1` | CPU and memory of every container, every second |
+| `prometheus` | `prom/prometheus:v3.17.0` | Scrapes cAdvisor every second; receives the services' metrics through its OTLP receiver |
+| `otel-collector` | `otel/opentelemetry-collector-contrib:0.167.0` | Receives the services' metrics, traces and logs over OTLP; passes the metrics to Prometheus and writes traces and logs to zstd files |
+
+The images run as the tags build them. The tags already export telemetry when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; the harness also names each service, because the generated Compose files do not, and has the services export their metrics every 5 s instead of every 60 s. What a stage exports is what its tag exports: HTTP requests, the HTTP client, the runtime, and in S1 and S2 Wolverine's metrics, but no spans of Wolverine's messages, whose source the tags do not register.
+
+The collector names every process by its address on the stage's network (`service.instance.id`), so that the replicas of a scaled service keep their metrics apart. Compose cannot give replicas different settings, and starting the processes through a shell to set it would drop the variables whose names have a hyphen, among them the service discovery's, so the payment provider could not be found (tried on the laptop, 21 Dec: every booking was rejected). `containers.csv` maps the addresses to the containers.
+
+## Results
+
+A trial's results go to `results/<stage>-<scenario>-<time>/`, which Git ignores:
+
+| File | Holds |
+|---|---|
+| `requests.csv.gz` | Every sample k6 records, with millisecond time stamps, tagged with the operation and the phase (k6's scenario) |
+| `summary.json` | k6's summary, with every phase on its own |
+| `plan.json` | The phases and the block of the mix |
+| `cadvisor.json.gz` | Raw cAdvisor samples of the stage's containers and the load generator since the stage started, as Prometheus returns them |
+| `service-metrics.json.gz` | Raw samples of the services' metrics since the stage started |
+| `bookings.csv` | Every shipment booked since the stage started, with its status and the times it was created, confirmed or rejected: booking completion (§4) |
+| `containers.csv` | Every container with its service and address |
+| `telemetry/` | `traces.jsonl.zst` and `logs.jsonl.zst`, as the collector wrote them |
+| `trial.json` | Stage, scenario, rate, replicas, the digests of k6's and the monitoring's images, the pools' digests |
+
+`load` reports a trial to exclude when k6 dropped more than 1 % of the planned iterations, or when cAdvisor has a gap of more than 10 s for any container in the measured window (§6.4). It also prints how the bookings ended: O3 answers before the booking is decided, so a booking refused for a reason of the harness looks like a success to k6.

@@ -29,13 +29,17 @@ public static class LoadReport
             var name = phase.GetProperty("name").GetString();
             var perMinute = phase.GetProperty("perMinute").GetInt64();
             var seconds = phase.GetProperty("seconds").GetInt64();
-            var phaseDropped = (long)Value(metrics, $"dropped_iterations{{phase:{name}}}", "count");
+            var phaseDropped = (long)Value(
+                metrics,
+                $"dropped_iterations{{scenario:{name}}}",
+                "count"
+            );
             planned += ((perMinute * seconds) + 59) / 60;
             dropped += phaseDropped;
             Console.WriteLine(
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"{name, -8} {perMinute / 60.0, 8:0.##} {Value(metrics, $"http_reqs{{phase:{name}}}", "count"), 9:0} {Value(metrics, $"http_req_duration{{phase:{name}}}", "p(95)"), 8:0.0} {Value(metrics, $"http_req_failed{{phase:{name}}}", "rate"), 7:0.00%} {phaseDropped, 8}"
+                    $"{name, -8} {perMinute / 60.0, 8:0.##} {Value(metrics, $"http_reqs{{scenario:{name}}}", "count"), 9:0} {Value(metrics, $"http_req_duration{{scenario:{name}}}", "p(95)"), 8:0.0} {Value(metrics, $"http_req_failed{{scenario:{name}}}", "rate"), 7:0.00%} {phaseDropped, 8}"
                 )
             );
         }

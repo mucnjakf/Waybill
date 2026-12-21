@@ -108,6 +108,6 @@ public sealed record Stage
         service == Gateway ? Tier.Gateway
         : Processes.Any(process => process.Service == service) ? Tier.Application
         : DataServices.Contains(service) ? Tier.Data
-        : MockServices.Contains(service) ? Tier.Monitoring
+        : MockServices.Contains(service) || Monitoring.Services.Contains(service) ? Tier.Monitoring
         : null;
 }

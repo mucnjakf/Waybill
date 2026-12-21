@@ -63,7 +63,7 @@ public static class LoadRun
             JsonSerializer.Serialize(Input(plan, EnvFile.Read(files.Env)["GATEWAY_PORT"]), Indented)
         );
 
-        var container = $"wbh-k6-{stage.Id}";
+        var container = ContainerOf(stage);
         await RemoveAsync(container);
         var cpus = new CpuPlan(budgets.Tiers).CpusetOf(Tier.Load);
         await Tools.ReadAsync(
@@ -117,6 +117,20 @@ public static class LoadRun
             await RemoveAsync(container);
         }
 
+        var finished = DateTimeOffset.UtcNow;
+        await TrialTelemetry.CollectAsync(stage, files, results, fresh!.StartedAt);
+        List<string> images = [K6Image, .. Monitoring.Images];
+        Dictionary<string, string> digests = [];
+        foreach (var image in images)
+        {
+            digests[image] = (
+                await Tools.ReadAsync(
+                    "docker",
+                    ["image", "inspect", "--format", "{{index .RepoDigests 0}}", image]
+                )
+            ).Trim();
+        }
+
         var record = new
         {
             Trial = trial,
@@ -124,17 +138,12 @@ public static class LoadRun
             Scenario = plan.Scenario.ToString(),
             plan.Rate,
             Mix = plan.Mix.Name,
-            fresh!.TrackingReplicas,
+            fresh.TrackingReplicas,
             StageStartedAt = fresh.StartedAt,
             plan.Planned,
             Started = started,
-            Finished = DateTimeOffset.UtcNow,
-            K6 = (
-                await Tools.ReadAsync(
-                    "docker",
-                    ["image", "inspect", "--format", "{{index .RepoDigests 0}}", K6Image]
-                )
-            ).Trim(),
+            Finished = finished,
+            Images = digests,
             Machine = budgets.Machine,
             LoadCpus = cpus,
             Pools = pools!.Sha256,
@@ -145,6 +154,9 @@ public static class LoadRun
         );
         return results;
     }
+
+    /// <summary>The load generator's container while a trial of the stage runs.</summary>
+    public static string ContainerOf(Stage stage) => $"wbh-k6-{stage.Id}";
 
     /// <summary>What the script reads from plan.json.</summary>
     private static object Input(LoadPlan plan, string gatewayPort)
