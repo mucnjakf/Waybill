@@ -36,6 +36,36 @@ public static class Tools
         }
     }
 
+    /// <summary>Runs a program, shows every line it prints, and hands each line to a watcher as well.</summary>
+    public static async Task WatchAsync(
+        string program,
+        IReadOnlyList<string> arguments,
+        Func<string, Task> watcher
+    )
+    {
+        using var process = Start(program, arguments, folder: null, captured: true);
+        var output = ForwardAsync(process.StandardOutput, Console.Out, watcher);
+        var errors = ForwardAsync(process.StandardError, Console.Error, watcher);
+        await Task.WhenAll(output, errors, process.WaitForExitAsync());
+        if (process.ExitCode != 0)
+        {
+            throw Failure(program, arguments, process.ExitCode, "see above");
+        }
+    }
+
+    private static async Task ForwardAsync(
+        StreamReader reader,
+        TextWriter shown,
+        Func<string, Task> watcher
+    )
+    {
+        while (await reader.ReadLineAsync() is { } line)
+        {
+            await shown.WriteLineAsync(line);
+            await watcher(line);
+        }
+    }
+
     private static Process Start(
         string program,
         IReadOnlyList<string> arguments,

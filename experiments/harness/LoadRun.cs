@@ -37,7 +37,16 @@ public static class LoadRun
                 [
                     $"{stage.Id} has not been started from its seed state since its last trial: run the up command first.",
                 ]
-            : plan.ProblemsWith(pools);
+            : plan.Fault is not null && fresh.TrackingReplicas != 1
+                ?
+                [
+                    $"A fault scenario runs with one replica of {stage.TrackingHost} (§5.3), but {stage.Id} runs {fresh.TrackingReplicas}.",
+                ]
+            :
+            [
+                .. plan.ProblemsWith(pools),
+                .. plan.ProblemsWithMemory(budgets.Tiers.Load.MemoryMiB),
+            ];
         foreach (var problem in problems)
         {
             Console.Error.WriteLine($"Problem: {problem}");
@@ -60,7 +69,14 @@ public static class LoadRun
         var input = Path.Combine(results, "plan.json");
         await File.WriteAllTextAsync(
             input,
-            JsonSerializer.Serialize(Input(plan, EnvFile.Read(files.Env)["GATEWAY_PORT"]), Indented)
+            JsonSerializer.Serialize(
+                Input(
+                    plan,
+                    EnvFile.Read(files.Env)["GATEWAY_PORT"],
+                    EnvFile.Read(files.Env)["EXTERNAL_SYSTEMS_PORT"]
+                ),
+                Indented
+            )
         );
 
         var container = ContainerOf(stage);
@@ -90,6 +106,7 @@ public static class LoadRun
                 "waybill.js",
             ]
         );
+        Task<FaultRecord>? crash = null;
         try
         {
             await CopyInAsync(
@@ -102,7 +119,19 @@ public static class LoadRun
             Console.WriteLine(
                 $"Running {trial}: {plan.Phases.Count} phases, {plan.Planned} requests planned, k6 on CPUs {cpus}."
             );
-            await Tools.ShowAsync("docker", ["start", "--attach", container]);
+            await Tools.WatchAsync("docker", ["start", "--attach", container], line =>
+            {
+                if (
+                    plan.Fault?.Fault == Fault.Fs3
+                    && crash is null
+                    && line.Contains(Crash.Marker, StringComparison.Ordinal)
+                )
+                {
+                    crash = Crash.RunAsync(stage);
+                }
+
+                return Task.CompletedTask;
+            });
         }
         finally
         {
@@ -118,6 +147,11 @@ public static class LoadRun
         }
 
         var finished = DateTimeOffset.UtcNow;
+        if (plan.Fault is { } injected)
+        {
+            await WriteFaultAsync(injected, crash, results);
+        }
+
         await TrialTelemetry.CollectAsync(stage, files, results, fresh!.StartedAt);
         List<string> images = [K6Image, .. Monitoring.Images];
         Dictionary<string, string> digests = [];
@@ -138,6 +172,7 @@ public static class LoadRun
             Scenario = plan.Scenario.ToString(),
             plan.Rate,
             Mix = plan.Mix.Name,
+            Fault = plan.Fault?.Fault.ToString(),
             fresh.TrackingReplicas,
             StageStartedAt = fresh.StartedAt,
             plan.Planned,
@@ -155,11 +190,45 @@ public static class LoadRun
         return results;
     }
 
+    /// <summary>When the fault happened, as faults.json; fails the trial if the fault did not happen.</summary>
+    private static async Task WriteFaultAsync(
+        FaultPlan fault,
+        Task<FaultRecord>? crash,
+        string results
+    )
+    {
+        var events = FaultEvents.From(Path.Combine(results, "requests.csv.gz"));
+        var record = fault.Fault switch
+        {
+            Fault.Fs3 => crash is null
+                ? throw new InvalidOperationException("k6 never asked for the kill.")
+                : await crash with
+                {
+                    InjectedAt = events.GetValueOrDefault("kill-requested"),
+                },
+            Fault.Fs1 or Fault.Fs2 => new FaultRecord
+            {
+                Fault = fault.Fault.ToString(),
+                InjectedAt = events.TryGetValue("injected", out var injected)
+                    ? injected
+                    : throw new InvalidOperationException("k6 did not inject the fault."),
+                RemovedAt = events.TryGetValue("removed", out var removed)
+                    ? removed
+                    : throw new InvalidOperationException("k6 did not remove the fault."),
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(fault), fault.Fault, null),
+        };
+        await File.WriteAllTextAsync(
+            Path.Combine(results, "faults.json"),
+            JsonSerializer.Serialize(record, Indented)
+        );
+    }
+
     /// <summary>The load generator's container while a trial of the stage runs.</summary>
     public static string ContainerOf(Stage stage) => $"wbh-k6-{stage.Id}";
 
     /// <summary>What the script reads from plan.json.</summary>
-    private static object Input(LoadPlan plan, string gatewayPort)
+    private static object Input(LoadPlan plan, string gatewayPort, string mockPort)
     {
         var block = plan.Mix.Block();
         var seen = new Dictionary<Operation, int>();
@@ -182,6 +251,16 @@ public static class LoadRun
                 share => share.Value
             ),
             LoadPlan.RequestTimeoutSeconds,
+            Fault = plan.Fault is { } fault
+                ? new
+                {
+                    Kind = fault.Fault.ToString().ToLowerInvariant(),
+                    fault.StartSeconds,
+                    fault.Seconds,
+                    ControlUrl = $"http://{Stage.MockServices[0]}:{mockPort}",
+                    KillMarker = Crash.Marker,
+                }
+                : null,
             Phases = plan.Phases.Select(phase => new
             {
                 phase.Name,
@@ -191,7 +270,7 @@ public static class LoadRun
                 phase.Measured,
                 phase.Offset,
                 phase.Positions,
-                ReadyUsers = LoadPlan.ReadyUsers(phase),
+                ReadyUsers = plan.ReadyUsersOf(phase),
                 MostUsers = LoadPlan.MostUsers(phase),
             }),
         };

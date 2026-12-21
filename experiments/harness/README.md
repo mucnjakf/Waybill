@@ -14,6 +14,7 @@ dotnet run --project experiments/harness -- build all
 dotnet run --project experiments/harness -- seed all --budgets experiments/harness/budgets.laptop.json
 dotnet run --project experiments/harness -- up s2 --budgets experiments/harness/budgets.laptop.json --replicas 1
 dotnet run --project experiments/harness -- load s2 --budgets experiments/harness/budgets.laptop.json --scenario steady --rate 120
+dotnet run --project experiments/harness -- load s2 --budgets experiments/harness/budgets.laptop.json --scenario steady --rate 120 --fault fs3
 dotnet run --project experiments/harness -- down s2
 ```
 
@@ -71,6 +72,22 @@ The pools are exported from each stage's seed state, shuffled with the same seed
 
 A request still unanswered after 10 s counts as failed. That is far above the SLO's 100 ms, so it decides nothing, but it bounds the virtual users k6 needs when the system falls behind: each phase starts with enough for its rate at 500 ms per request and may grow to one per request in flight at the timeout.
 
+## The faults
+
+`--fault fs1|fs2|fs3` turns a steady trial into a fault scenario (§5.3). The stage must run with one replica. The fault takes the middle third of the measured window: with the protocol's 180 s, it starts 60 s into the window, and FS1 and FS2 last 60 s, as §5.3 registers them (`docs/deviations.md`, 21 Dec).
+
+| Fault | Done by | How |
+|---|---|---|
+| FS1 payment outage | k6, in a scenario of its own | Reads the payment provider's behaviour at `/control/payments`, sets its failure rate to 1, and resets it after the fault's length |
+| FS2 notification degradation | k6 | The same at `/control/notifications`: 2 s more latency and a failure rate of 0.5 |
+| FS3 crash | the harness, when k6 prints that it is time | Kills the process of the deployable hosting Tracking from outside Docker (`docker run --pid=host … kill -9`), as the tags' `deploy/compose/README.md` describes, so that Docker restarts it; then waits until its health check passes again |
+
+Every time is on the clock of the Docker machine, which k6 runs on: k6 records when it injected and removed FS1 and FS2, and FS3's times are Docker's, when the process exited, when the container started again, and when the first health check after that passed. The harness's own clock would place the kill late by the time the kill command takes. They are written to `faults.json`.
+
+A fault trial starts k6 with all the virtual users it may need, one per request in flight at the 10 s timeout. When requests stall during a crash, k6 cannot start new users fast enough and drops iterations, although far from its limit (on the laptop, 97 of 3,500 in one FS3 trial, which would have excluded it). Each user takes about 1 MiB, so `load` refuses a trial whose users do not fit the load generator's memory.
+
+After a fault trial `load` prints each operation's failed requests before, during and after the fault, and the rejected bookings by when they were made: O3 answers before the payment is decided, so FS1 shows in the bookings, not in the requests.
+
 ## The monitoring
 
 Every stage runs with three more containers in the monitoring tier, beside the mock providers, on the stage's network. Their configuration is inline in the second Compose file.
@@ -98,6 +115,7 @@ A trial's results go to `results/<stage>-<scenario>-<time>/`, which Git ignores:
 | `service-metrics.json.gz` | Raw samples of the services' metrics since the stage started |
 | `bookings.csv` | Every shipment booked since the stage started, with its status and the times it was created, confirmed or rejected: booking completion (§4) |
 | `containers.csv` | Every container with its service and address |
+| `faults.json` | Fault trials: when the fault was injected and removed, or when the killed process exited, restarted and was healthy again |
 | `telemetry/` | `traces.jsonl.zst` and `logs.jsonl.zst`, as the collector wrote them |
 | `trial.json` | Stage, scenario, rate, replicas, the digests of k6's and the monitoring's images, the pools' digests |
 

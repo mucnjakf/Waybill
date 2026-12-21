@@ -24,12 +24,19 @@ public sealed record LoadPlan
     /// </summary>
     private const double ReadySecondsPerRequest = 0.5;
 
-    private LoadPlan(LoadScenario scenario, double rate, Mix mix, IReadOnlyList<LoadPhase> phases)
+    private LoadPlan(
+        LoadScenario scenario,
+        double rate,
+        Mix mix,
+        IReadOnlyList<LoadPhase> phases,
+        FaultPlan? fault = null
+    )
     {
         Scenario = scenario;
         Rate = rate;
         Mix = mix;
         Phases = phases;
+        Fault = fault;
     }
 
     public LoadScenario Scenario { get; }
@@ -40,6 +47,9 @@ public sealed record LoadPlan
     public Mix Mix { get; }
 
     public IReadOnlyList<LoadPhase> Phases { get; }
+
+    /// <summary>The fault the trial injects, if it is one of the fault scenarios.</summary>
+    public FaultPlan? Fault { get; }
 
     public long Planned => Phases.Sum(phase => phase.Planned);
 
@@ -63,13 +73,48 @@ public sealed record LoadPlan
             _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, null),
         };
 
-    /// <summary>Virtual users k6 starts a phase with.</summary>
-    public static int ReadyUsers(LoadPhase phase) =>
-        (int)Math.Ceiling(phase.PerSecond * ReadySecondsPerRequest) + 2;
+    /// <summary>The same steady trial with a fault in its measured window (preregistration §5.3: the fault scenarios run at L2).</summary>
+    public LoadPlan WithFault(Fault fault) =>
+        Scenario == LoadScenario.Steady
+            ? new(
+                Scenario,
+                Rate,
+                Mix,
+                Phases,
+                FaultPlan.In(fault, Phases.Single(phase => phase.Measured))
+            )
+            : throw new InvalidOperationException("Only a steady trial has a fault.");
+
+    /// <summary>
+    /// Virtual users k6 starts a phase with. A fault trial starts with all it may need: when the requests stall during a crash, k6
+    /// cannot start new ones fast enough and drops iterations although it is far from its limit (laptop, 21 Dec: 97 of 3,500 in FS3).
+    /// </summary>
+    public int ReadyUsersOf(LoadPhase phase) => Fault is null ? Ready(phase) : MostUsers(phase);
 
     /// <summary>The most virtual users a phase may have: one per request in flight, if every request ran into the timeout.</summary>
     public static int MostUsers(LoadPhase phase) =>
-        Math.Max(ReadyUsers(phase), (int)Math.Ceiling(phase.PerSecond * RequestTimeoutSeconds));
+        Math.Max(Ready(phase), (int)Math.Ceiling(phase.PerSecond * RequestTimeoutSeconds));
+
+    private static int Ready(LoadPhase phase) =>
+        (int)Math.Ceiling(phase.PerSecond * ReadySecondsPerRequest) + 2;
+
+    /// <summary>Memory of one k6 virtual user with this script, and of k6 itself (laptop, 21 Dec: 500 users in 464 MiB).</summary>
+    private const int MiBPerUser = 1;
+
+    private const int K6MiB = 100;
+
+    /// <summary>What the load generator's memory cannot hold: the virtual users k6 starts with, in the phase that starts the most.</summary>
+    public IReadOnlyList<string> ProblemsWithMemory(int loadMemoryMiB)
+    {
+        var users = Phases.Max(ReadyUsersOf);
+        var needed = K6MiB + (users * MiBPerUser);
+        return needed <= loadMemoryMiB
+            ? []
+            :
+            [
+                $"k6 starts {users} virtual users, about {needed} MiB, but the load generator has {loadMemoryMiB} MiB.",
+            ];
+    }
 
     /// <summary>What the pools cannot supply: each identifier that changes state is used only once.</summary>
     public IReadOnlyList<string> ProblemsWith(PoolRecord pools)

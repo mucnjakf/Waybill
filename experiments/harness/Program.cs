@@ -11,7 +11,7 @@ const string Usage = """
       dotnet run --project experiments/harness -- pools <s0|s1|s2|all> --budgets <file>
       dotnet run --project experiments/harness -- up <s0|s1|s2> --budgets <file> [--replicas <n>]
       dotnet run --project experiments/harness -- load <s0|s1|s2> --budgets <file> --scenario <steady|capacity|scalability> --rate <req/s>
-          [--warmup <s>] [--measure <s>] [--step <s>]
+          [--fault <fs1|fs2|fs3>, steady only] [--warmup <s>] [--measure <s>] [--step <s>]
       dotnet run --project experiments/harness -- down <s0|s1|s2>
     """;
 
@@ -93,6 +93,19 @@ switch (words.FirstOrDefault())
             double.Parse(rateText, CultureInfo.InvariantCulture),
             times
         );
+        if (options.TryGetValue("fault", out var faultName))
+        {
+            if (
+                scenario != LoadScenario.Steady
+                || !Enum.TryParse<Fault>(faultName, ignoreCase: true, out var fault)
+            )
+            {
+                Console.Error.WriteLine(Usage);
+                return 2;
+            }
+
+            plan = plan.WithFault(fault);
+        }
         var results = await LoadRun.RunAsync(stages[0], budgets, plan);
         if (results is null)
         {
@@ -102,6 +115,7 @@ switch (words.FirstOrDefault())
         var kept = LoadReport.Print(results);
         var monitored = ResourceReport.Print(stages[0], results);
         BookingReport.Print(results);
+        FaultReport.Print(results);
         return kept && monitored ? 0 : 1;
     case "down" when stages.Count == 1:
         await StageLifecycle.DownAsync(stages[0]);
