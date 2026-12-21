@@ -10,6 +10,9 @@ public sealed record StageFiles
 
     public string Folder { get; }
 
+    /// <summary>experiments/harness, which holds the workload and the results of the trials.</summary>
+    public string Harness => Path.GetFullPath(Path.Combine(Folder, "..", ".."));
+
     /// <summary>The Compose file generated from the tag's AppHost, as the tag has it.</summary>
     public string Compose => Path.Combine(Folder, "docker-compose.yaml");
 
@@ -27,6 +30,15 @@ public sealed record StageFiles
 
     /// <summary>The size of the data set in the seed volume, and the generator's commit.</summary>
     public string Seed => Path.Combine(Folder, "seed-data.json");
+
+    /// <summary>The pools of identifiers the workload draws from, exported from the seed state.</summary>
+    public string Pools => Path.Combine(Folder, "pools");
+
+    /// <summary>The size and digest of every pool, to show that every stage gets the same requests.</summary>
+    public string PoolRecord => Path.Combine(Folder, "pools.json");
+
+    /// <summary>Only while the stage runs from its seed state and no trial has run on it yet.</summary>
+    public string Fresh => Path.Combine(Folder, "fresh.json");
 
     public static async Task<StageFiles> OfAsync(Stage stage)
     {

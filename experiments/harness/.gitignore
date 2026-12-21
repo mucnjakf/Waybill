@@ -1,2 +1,5 @@
 # Generated per machine, with the passwords of the stages.
 /stages/
+
+# Trial results: large, and laptop tries are never reported.
+/results/

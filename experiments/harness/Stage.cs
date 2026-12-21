@@ -21,6 +21,12 @@ public sealed record Stage
     /// <summary>The databases the data generator fills, by the name of their connection string.</summary>
     public required IReadOnlyList<string> SeedDatabases { get; init; }
 
+    /// <summary>The shipments table, from which the pools of tracking numbers and shipments are exported.</summary>
+    public required TableLocation ShipmentsTables { get; init; }
+
+    /// <summary>The delivery jobs and pickup slots, from which the pools of pickups, cancellations, attempts and slots are exported.</summary>
+    public required TableLocation DeliveryTables { get; init; }
+
     public const string Gateway = "gateway";
     public const string Postgres = "postgres";
     public const string Broker = "rabbitmq";
@@ -37,6 +43,8 @@ public sealed record Stage
             TrackingHost = "api",
             DataServices = [Postgres],
             SeedDatabases = ["waybill"],
+            ShipmentsTables = new("waybill", "waybill"),
+            DeliveryTables = new("waybill", "waybill"),
         };
 
     public static Stage S1 { get; } =
@@ -48,6 +56,8 @@ public sealed record Stage
             TrackingHost = "api",
             DataServices = [Postgres],
             SeedDatabases = ["waybill"],
+            ShipmentsTables = new("waybill", "shipments"),
+            DeliveryTables = new("waybill", "delivery"),
         };
 
     public static Stage S2 { get; } =
@@ -75,6 +85,8 @@ public sealed record Stage
                 "billing",
                 "delivery",
             ],
+            ShipmentsTables = new("shipments", "shipments"),
+            DeliveryTables = new("delivery", "delivery"),
         };
 
     public static IReadOnlyList<Stage> All { get; } = [S0, S1, S2];

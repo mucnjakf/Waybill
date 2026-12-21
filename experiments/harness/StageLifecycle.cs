@@ -1,8 +1,12 @@
+using System.Text.Json;
+
 namespace Waybill.Harness;
 
 /// <summary>Starts a stage for a trial from its seed state (preregistration §6.3, steps 1 and 2), and takes it down again.</summary>
 public static class StageLifecycle
 {
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
     public static async Task UpAsync(Stage stage, Budgets budgets, int trackingReplicas)
     {
         if (trackingReplicas < 1 || trackingReplicas > budgets.MaxTrackingReplicas)
@@ -14,12 +18,29 @@ public static class StageLifecycle
             );
         }
 
+        // One stage at a time: they publish the same ports, and a trial must have the machine to itself.
+        foreach (var other in Stage.All.Where(other => other != stage))
+        {
+            await DownAsync(other);
+        }
+
         var files = (await StageFiles.OfAsync(stage)).Built(stage);
         var compose = new Compose(stage, files);
         await compose.DownAsync();
         await DataVolume.RestoreAsync(stage);
         await Overlay.WriteAsync(stage, files, budgets, trackingReplicas);
         await compose.UpAsync([], []);
+        await File.WriteAllTextAsync(
+            files.Fresh,
+            JsonSerializer.Serialize(
+                new FreshStart
+                {
+                    StartedAt = DateTimeOffset.UtcNow,
+                    TrackingReplicas = trackingReplicas,
+                },
+                Json
+            )
+        );
         Console.Write(await compose.StatusAsync());
     }
 

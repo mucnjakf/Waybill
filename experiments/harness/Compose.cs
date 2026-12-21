@@ -21,11 +21,47 @@ public sealed class Compose(Stage stage, StageFiles files)
         );
 
     /// <summary>Stops and removes the stage's containers and the broker's volume. The data volume stays: it is not Compose's.</summary>
-    public Task DownAsync() =>
-        Tools.ShowAsync(
+    public async Task DownAsync()
+    {
+        File.Delete(files.Fresh);
+        await Tools.ShowAsync(
             "docker",
             ["compose", "--project-name", stage.Project, "down", "--volumes", "--remove-orphans"]
         );
+    }
+
+    /// <summary>Runs a query in the stage's database and returns its rows as CSV, without a header.</summary>
+    public Task<string> QueryAsync(string database, string sql) =>
+        Tools.ReadAsync(
+            "docker",
+            [
+                .. Base([files.Overlay]),
+                "exec",
+                "-T",
+                "--env",
+                $"PGPASSWORD={EnvFile.Read(files.Env)["POSTGRES_PASSWORD"]}",
+                Stage.Postgres,
+                "psql",
+                "--username",
+                "postgres",
+                "--dbname",
+                database,
+                "--no-psqlrc",
+                "--quiet",
+                "--command",
+                $"COPY ({sql}) TO STDOUT WITH (FORMAT csv)",
+            ]
+        );
+
+    /// <summary>The network the stage's containers share, for a load generator that runs beside them.</summary>
+    public async Task<string> NetworkAsync()
+    {
+        var networks = (await ModelAsync())["networks"]?.AsObject();
+        return networks
+            ?.Select(network => network.Value?["name"]?.GetValue<string>())
+            .FirstOrDefault()
+            ?? throw new InvalidDataException($"{stage.Id} has no network.");
+    }
 
     public Task<string> StatusAsync() =>
         Tools.ReadAsync(

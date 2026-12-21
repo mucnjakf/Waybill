@@ -8,7 +8,10 @@ const string Usage = """
       dotnet run --project experiments/harness -- check --budgets <file>
       dotnet run --project experiments/harness -- build <s0|s1|s2|all>
       dotnet run --project experiments/harness -- seed <s0|s1|s2|all> --budgets <file>
+      dotnet run --project experiments/harness -- pools <s0|s1|s2|all> --budgets <file>
       dotnet run --project experiments/harness -- up <s0|s1|s2> --budgets <file> [--replicas <n>]
+      dotnet run --project experiments/harness -- load <s0|s1|s2> --budgets <file> --scenario <steady|capacity|scalability> --rate <req/s>
+          [--warmup <s>] [--measure <s>] [--step <s>]
       dotnet run --project experiments/harness -- down <s0|s1|s2>
     """;
 
@@ -45,9 +48,17 @@ switch (words.FirstOrDefault())
         foreach (var stage in stages)
         {
             await Seeding.RunAsync(stage, budgets);
+            await Pools.ExportAsync(stage, budgets);
         }
 
-        return 0;
+        return await ComparePoolsAsync();
+    case "pools" when stages.Count > 0 && budgets is not null:
+        foreach (var stage in stages)
+        {
+            await Pools.ExportAsync(stage, budgets);
+        }
+
+        return await ComparePoolsAsync();
     case "up" when stages.Count == 1 && budgets is not null:
         var replicas = options.TryGetValue("replicas", out var count)
             ? int.Parse(count, CultureInfo.InvariantCulture)
@@ -59,12 +70,76 @@ switch (words.FirstOrDefault())
 
         await StageLifecycle.UpAsync(stages[0], budgets, replicas);
         return 0;
+    case "load"
+        when stages.Count == 1
+            && budgets is not null
+            && options.TryGetValue("scenario", out var scenarioName)
+            && Enum.TryParse<LoadScenario>(scenarioName, ignoreCase: true, out var scenario)
+            && options.TryGetValue("rate", out var rateText):
+        var times = new LoadTimes(
+            Seconds("warmup", LoadTimes.Protocol.Warmup),
+            Seconds("measure", LoadTimes.Protocol.Measure),
+            Seconds("step", LoadTimes.Protocol.Step)
+        );
+        if (!times.IsProtocol)
+        {
+            Console.WriteLine(
+                $"Not the protocol's times (warm-up {times.Warmup} s, measured {times.Measure} s, steps {times.Step} s): for trying the harness only."
+            );
+        }
+
+        var plan = LoadPlan.For(
+            scenario,
+            double.Parse(rateText, CultureInfo.InvariantCulture),
+            times
+        );
+        var results = await LoadRun.RunAsync(stages[0], budgets, plan);
+        if (results is null)
+        {
+            return 1;
+        }
+
+        return LoadReport.Print(results) ? 0 : 1;
     case "down" when stages.Count == 1:
         await StageLifecycle.DownAsync(stages[0]);
         return 0;
     default:
         Console.Error.WriteLine(Usage);
         return 2;
+}
+
+// A phase length from the options, or the protocol's.
+int Seconds(string name, int protocol) =>
+    options.TryGetValue(name, out var value)
+        ? int.Parse(value, CultureInfo.InvariantCulture)
+        : protocol;
+
+// Fails if the stages' pools differ: the data set, and so the requests, must be the same in every stage.
+static async Task<int> ComparePoolsAsync()
+{
+    List<PoolRecord> records = [];
+    foreach (var stage in Stage.All)
+    {
+        if (await Pools.ReadAsync(stage) is { } record)
+        {
+            records.Add(record);
+        }
+    }
+
+    var differences = Pools.Differences(records);
+    foreach (var pool in differences)
+    {
+        Console.Error.WriteLine($"Problem: the pool {pool} differs between the stages.");
+    }
+
+    if (differences.Count == 0)
+    {
+        Console.WriteLine(
+            $"The pools are the same in {string.Join(", ", records.Select(record => record.Stage))}."
+        );
+    }
+
+    return differences.Count == 0 ? 0 : 1;
 }
 
 // Prints how the machine is divided, and fails if the budgets do not fit it.
