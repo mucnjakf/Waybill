@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Prepares and runs the stages for the measurements (docs/preregistration.md, sections 5 and 6).
+    It runs on the machine that hosts Docker, so it needs none of the container runtimes.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifiers />
+    <RootNamespace>Waybill.Harness</RootNamespace>
+  </PropertyGroup>
+</Project>

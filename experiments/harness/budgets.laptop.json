@@ -1,0 +1,22 @@
+// Pilot runs on the laptop only (preregistration §6.1): never a result. The Mac's values are fixed at calibration, in budgets.json.
+{
+  "machine": "laptop, Intel Core i7-9750H, Docker Desktop on WSL2 (pilot only)",
+  "tiers": {
+    "load": { "cpus": 2, "memoryMiB": 1024 },
+    "monitoring": { "cpus": 1, "memoryMiB": 768 },
+    "data": { "cpus": 3, "memoryMiB": 1536 },
+    "gateway": { "cpus": 1, "memoryMiB": 512 },
+    "application": { "cpus": 5, "memoryMiB": 3072 }
+  },
+  // The sizes of the S2-04 trial, and the same total of 91 connections in S0 and S1.
+  "poolSizes": {
+    "s0": { "api": 91 },
+    "s1": { "api": 45 },
+    "s2": { "shipments": 16, "notifications": 4, "tracking": 4, "pricing": 4, "billing": 9, "delivery": 8 }
+  },
+  // RabbitMQ, only in S2, on top of the data tier, which is PostgreSQL's alone.
+  "brokerMemoryMiB": 512,
+  "postgresMaxConnections": 200,
+  "shipments": 100000,
+  "maxTrackingReplicas": 2
+}

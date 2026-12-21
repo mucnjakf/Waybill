@@ -1,0 +1,59 @@
+using System.Text.Json.Nodes;
+
+namespace Waybill.Harness;
+
+/// <summary>Docker Compose for one stage: its own project name, the tag's Compose file, and the harness's second file on top.</summary>
+public sealed class Compose(Stage stage, StageFiles files)
+{
+    /// <summary>The stage as its tag describes it, without the harness's file: every service, with its variables filled in.</summary>
+    public async Task<JsonObject> ModelAsync()
+    {
+        var json = await Tools.ReadAsync("docker", [.. Base([]), "config", "--format", "json"]);
+        return JsonNode.Parse(json)?.AsObject()
+            ?? throw new InvalidDataException("docker compose config printed no model.");
+    }
+
+    /// <summary>Starts the given services, or all of them, and returns once every one is healthy.</summary>
+    public Task UpAsync(IReadOnlyList<string> extraFiles, IReadOnlyList<string> services) =>
+        Tools.ShowAsync(
+            "docker",
+            [.. Base([files.Overlay, .. extraFiles]), "up", "--detach", "--wait", .. services]
+        );
+
+    /// <summary>Stops and removes the stage's containers and the broker's volume. The data volume stays: it is not Compose's.</summary>
+    public Task DownAsync() =>
+        Tools.ShowAsync(
+            "docker",
+            ["compose", "--project-name", stage.Project, "down", "--volumes", "--remove-orphans"]
+        );
+
+    public Task<string> StatusAsync() =>
+        Tools.ReadAsync(
+            "docker",
+            [
+                .. Base([files.Overlay]),
+                "ps",
+                "--format",
+                "table {{.Service}}\t{{.State}}\t{{.Status}}",
+            ]
+        );
+
+    private List<string> Base(IReadOnlyList<string> extraFiles)
+    {
+        List<string> arguments =
+        [
+            "compose",
+            "--project-name",
+            stage.Project,
+            "--file",
+            files.Compose,
+        ];
+        foreach (var file in extraFiles)
+        {
+            arguments.AddRange(["--file", file]);
+        }
+
+        arguments.AddRange(["--env-file", files.Env]);
+        return arguments;
+    }
+}
