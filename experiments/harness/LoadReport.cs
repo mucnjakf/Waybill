@@ -5,14 +5,13 @@ namespace Waybill.Harness;
 
 /// <summary>
 /// Prints a trial's phases from k6's summary, for the person running it, and whether the load generator dropped more than 1 % of the
-/// planned iterations, which excludes the trial (preregistration §6.4). The analysis reads the per-request results instead.
+/// planned iterations, which excludes the trial (preregistration §6.4, see <see cref="DroppedIterations"/>). The analysis reads the
+/// per-request results instead.
 /// </summary>
 public static class LoadReport
 {
-    private const double MostDropped = 0.01;
-
-    /// <summary>Prints the report and returns whether the load generator kept to the plan.</summary>
-    public static bool Print(string results)
+    /// <summary>Prints the report and returns why the trial is excluded, if the load generator did not keep to the plan.</summary>
+    public static string? Print(string results)
     {
         using var summary = JsonDocument.Parse(
             File.ReadAllText(Path.Combine(results, "summary.json"))
@@ -22,8 +21,6 @@ public static class LoadReport
         Console.WriteLine(
             $"{"Phase", -8} {"Rate", 8} {"Requests", 9} {"p95 ms", 8} {"Failed", 7} {"Dropped", 8}"
         );
-        long planned = 0;
-        long dropped = 0;
         foreach (var phase in plan.RootElement.GetProperty("phases").EnumerateArray())
         {
             var name = phase.GetProperty("name").GetString();
@@ -34,8 +31,6 @@ public static class LoadReport
                 $"dropped_iterations{{scenario:{name}}}",
                 "count"
             );
-            planned += ((perMinute * seconds) + 59) / 60;
-            dropped += phaseDropped;
             Console.WriteLine(
                 string.Create(
                     CultureInfo.InvariantCulture,
@@ -44,14 +39,24 @@ public static class LoadReport
             );
         }
 
-        var kept = dropped <= planned * MostDropped;
+        var dropped = DroppedIterations.From(results);
+        var exclusion = dropped.Excludes
+            ? $"the load generator dropped {dropped.ByLoadGenerator} of {dropped.Planned} iterations, more than 1 % (§6.4)"
+            : null;
         Console.WriteLine(
-            kept
-                ? $"The load generator kept to the plan: {dropped} of {planned} iterations dropped."
-                : $"Exclude this trial: the load generator dropped {dropped} of {planned} iterations, more than 1 % (§6.4)."
+            exclusion is null
+                ? $"The load generator kept to the plan: {dropped.ByLoadGenerator} of {dropped.Planned} iterations dropped."
+                : $"Exclude this trial: {exclusion}."
         );
+        if (dropped.AtUserLimit > 0)
+        {
+            Console.WriteLine(
+                $"The system left {dropped.AtUserLimit} more iterations unstarted: every virtual user was waiting for an answer."
+            );
+        }
+
         Console.WriteLine($"Results in {results}");
-        return kept;
+        return exclusion;
     }
 
     private static double Value(JsonElement metrics, string metric, string value) =>

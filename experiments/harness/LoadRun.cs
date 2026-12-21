@@ -6,7 +6,7 @@ namespace Waybill.Harness;
 /// <summary>
 /// Runs a trial's load with k6 in a container of its own, on the stage's network and in the load generator's CPU pool and memory
 /// (preregistration §6.1, §6.2). The script, the plan and the pools are copied into the container and the results copied out, so
-/// that no folder of this machine is shared with it. Results go to experiments/harness/results/&lt;trial&gt;.
+/// that no folder of this machine is shared with it. Results go to a folder under experiments/harness/results, named after the trial.
 /// </summary>
 public static class LoadRun
 {
@@ -19,8 +19,27 @@ public static class LoadRun
         WriteIndented = true,
     };
 
-    /// <summary>Runs the plan against the running stage and returns the folder of its results, or nothing if it could not run.</summary>
-    public static async Task<string?> RunAsync(Stage stage, Budgets budgets, LoadPlan plan)
+    /// <summary>The folder of a trial run on its own: experiments/harness/results/&lt;stage&gt;-&lt;scenario&gt;-&lt;time&gt;.</summary>
+    public static async Task<string> FolderOfAsync(Stage stage, LoadPlan plan) =>
+        Path.Combine(
+            (await StageFiles.OfAsync(stage)).Harness,
+            "results",
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"{stage.Id}-{plan.Scenario.ToString().ToLowerInvariant()}-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}"
+            )
+        );
+
+    /// <summary>
+    /// Runs the plan against the running stage, with its results in the folder given, which must not exist yet. Returns false, and
+    /// leaves no folder, if the trial could not run on the stage as it is.
+    /// </summary>
+    public static async Task<bool> RunAsync(
+        Stage stage,
+        Budgets budgets,
+        LoadPlan plan,
+        string results
+    )
     {
         var files = (await StageFiles.OfAsync(stage)).Built(stage);
         var pools = await Pools.ReadAsync(stage);
@@ -54,17 +73,13 @@ public static class LoadRun
 
         if (problems.Count > 0)
         {
-            return null;
+            return false;
         }
 
         File.Delete(files.Fresh);
         var compose = new Compose(stage, files);
         var started = DateTimeOffset.UtcNow;
-        var trial = string.Create(
-            CultureInfo.InvariantCulture,
-            $"{stage.Id}-{plan.Scenario.ToString().ToLowerInvariant()}-{started:yyyyMMdd-HHmmss}"
-        );
-        var results = Path.Combine(files.Harness, "results", trial);
+        var trial = Path.GetFileName(results);
         Directory.CreateDirectory(results);
         var input = Path.Combine(results, "plan.json");
         await File.WriteAllTextAsync(
@@ -80,7 +95,7 @@ public static class LoadRun
         );
 
         var container = ContainerOf(stage);
-        await RemoveAsync(container);
+        await RemoveAsync(stage);
         var cpus = new CpuPlan(budgets.Tiers).CpusetOf(Tier.Load);
         await Tools.ReadAsync(
             "docker",
@@ -143,7 +158,7 @@ public static class LoadRun
                 );
             }
 
-            await RemoveAsync(container);
+            await RemoveAsync(stage);
         }
 
         var finished = DateTimeOffset.UtcNow;
@@ -168,6 +183,9 @@ public static class LoadRun
         var record = new
         {
             Trial = trial,
+            Build = Read<BuildRecord>(files.Images),
+            SeedData = Read<SeedRecord>(files.Seed),
+            Environment = await TrialEnvironment.ReadAsync(files.Harness),
             Stage = stage.Id,
             Scenario = plan.Scenario.ToString(),
             plan.Rate,
@@ -187,8 +205,12 @@ public static class LoadRun
             Path.Combine(results, "trial.json"),
             JsonSerializer.Serialize(record, Indented)
         );
-        return results;
+        return true;
     }
+
+    private static T Read<T>(string file) =>
+        JsonSerializer.Deserialize<T>(File.ReadAllText(file), Indented)
+        ?? throw new InvalidDataException($"{file} is empty.");
 
     /// <summary>When the fault happened, as faults.json; fails the trial if the fault did not happen.</summary>
     private static async Task WriteFaultAsync(
@@ -279,8 +301,10 @@ public static class LoadRun
     private static async Task CopyInAsync(string source, string container, string target) =>
         await Tools.ReadAsync("docker", ["cp", source, $"{container}:{Home}/{target}"]);
 
-    private static async Task RemoveAsync(string container)
+    /// <summary>Removes the stage's load generator, also one left running by an interrupted trial.</summary>
+    public static async Task RemoveAsync(Stage stage)
     {
+        var container = ContainerOf(stage);
         var existing = await Tools.ReadAsync(
             "docker",
             ["ps", "--all", "--quiet", "--filter", $"name=^{container}$"]

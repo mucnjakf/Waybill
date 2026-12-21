@@ -18,10 +18,15 @@ public static class StageLifecycle
             );
         }
 
-        // One stage at a time: they publish the same ports, and a trial must have the machine to itself.
-        foreach (var other in Stage.All.Where(other => other != stage))
+        // One stage at a time: they publish the same ports, and a trial must have the machine to itself, also without the load of a
+        // trial that was interrupted (seen on the laptop, 21 Dec: its k6 ran on into the next attempt).
+        foreach (var other in Stage.All)
         {
-            await DownAsync(other);
+            await LoadRun.RemoveAsync(other);
+            if (other != stage)
+            {
+                await DownAsync(other);
+            }
         }
 
         var files = (await StageFiles.OfAsync(stage)).Built(stage);

@@ -12,8 +12,8 @@ public static class ResourceReport
 {
     private const double LongestAllowedGapSeconds = 10;
 
-    /// <summary>Prints the report and returns whether monitoring had no gap.</summary>
-    public static bool Print(Stage stage, string results)
+    /// <summary>Prints the report and returns why the trial is excluded, if monitoring had a gap.</summary>
+    public static string? Print(Stage stage, string results)
     {
         var window = MeasuredWindow.From(Path.Combine(results, "requests.csv.gz"));
         using var file = File.OpenRead(Path.Combine(results, TrialTelemetry.CadvisorFile));
@@ -54,18 +54,21 @@ public static class ResourceReport
         var gap = uses.Select(use => use.LongestGapSeconds)
             .DefaultIfEmpty(double.PositiveInfinity)
             .Max();
-        var complete = gap <= LongestAllowedGapSeconds && underTest.Count > 0;
+        var exclusion =
+            gap <= LongestAllowedGapSeconds && underTest.Count > 0
+                ? null
+                : string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"monitoring had a gap of {gap:0.0} s, more than 10 s (§6.4)"
+                );
         Console.WriteLine(
-            complete
+            exclusion is null
                 ? string.Create(
                     CultureInfo.InvariantCulture,
                     $"Monitoring complete: longest gap {gap:0.0} s."
                 )
-                : string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"Exclude this trial: monitoring had a gap of {gap:0.0} s, more than 10 s (§6.4)."
-                )
+                : $"Exclude this trial: {exclusion}."
         );
-        return complete;
+        return exclusion;
     }
 }

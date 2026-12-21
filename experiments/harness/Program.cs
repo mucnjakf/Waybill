@@ -12,6 +12,8 @@ const string Usage = """
       dotnet run --project experiments/harness -- up <s0|s1|s2> --budgets <file> [--replicas <n>]
       dotnet run --project experiments/harness -- load <s0|s1|s2> --budgets <file> --scenario <steady|capacity|scalability> --rate <req/s>
           [--fault <fs1|fs2|fs3>, steady only] [--warmup <s>] [--measure <s>] [--step <s>]
+      dotnet run --project experiments/harness -- campaign <name> --budgets <file> [--lmax <req/s> --seed <n>, to start it]
+          [--cells <cell,...>] [--trials <n>] [--warmup <s>] [--measure <s>] [--step <s>]
       dotnet run --project experiments/harness -- down <s0|s1|s2>
     """;
 
@@ -76,11 +78,7 @@ switch (words.FirstOrDefault())
             && options.TryGetValue("scenario", out var scenarioName)
             && Enum.TryParse<LoadScenario>(scenarioName, ignoreCase: true, out var scenario)
             && options.TryGetValue("rate", out var rateText):
-        var times = new LoadTimes(
-            Seconds("warmup", LoadTimes.Protocol.Warmup),
-            Seconds("measure", LoadTimes.Protocol.Measure),
-            Seconds("step", LoadTimes.Protocol.Step)
-        );
+        var times = Times();
         if (!times.IsProtocol)
         {
             Console.WriteLine(
@@ -106,17 +104,15 @@ switch (words.FirstOrDefault())
 
             plan = plan.WithFault(fault);
         }
-        var results = await LoadRun.RunAsync(stages[0], budgets, plan);
-        if (results is null)
+        var results = await LoadRun.FolderOfAsync(stages[0], plan);
+        if (!await LoadRun.RunAsync(stages[0], budgets, plan, results))
         {
             return 1;
         }
 
-        var kept = LoadReport.Print(results);
-        var monitored = ResourceReport.Print(stages[0], results);
-        BookingReport.Print(results);
-        FaultReport.Print(results);
-        return kept && monitored ? 0 : 1;
+        return TrialReport.Print(stages[0], results).Count == 0 ? 0 : 1;
+    case "campaign" when words.Count == 2 && budgets is not null:
+        return await RunCampaignAsync(words[1], budgets) ? 0 : 1;
     case "down" when stages.Count == 1:
         await StageLifecycle.DownAsync(stages[0]);
         return 0;
@@ -124,6 +120,74 @@ switch (words.FirstOrDefault())
         Console.Error.WriteLine(Usage);
         return 2;
 }
+
+// Starts a campaign, or continues it with the order it was started with.
+async Task<bool> RunCampaignAsync(string name, Budgets budgets)
+{
+    var folder = await Campaign.FolderOfAsync(name);
+    var file = Path.Combine(folder, Campaign.PlanFile);
+    var plan = CampaignPlan.Read(file);
+    if (plan is null)
+    {
+        if (
+            !options.TryGetValue("lmax", out var lmax) || !options.TryGetValue("seed", out var seed)
+        )
+        {
+            Console.Error.WriteLine($"{name} is a new campaign: give --lmax and --seed.");
+            return false;
+        }
+
+        plan = CampaignPlan.Draw(
+            CampaignCells(),
+            double.Parse(lmax, CultureInfo.InvariantCulture),
+            int.Parse(seed, CultureInfo.InvariantCulture),
+            Times(),
+            budgets
+        );
+        Directory.CreateDirectory(folder);
+        plan.Write(file);
+        Console.WriteLine($"Drew the order of {plan.Trials.Count} trials into {file}.");
+    }
+    else if (!plan.RunsIn(budgets))
+    {
+        Console.Error.WriteLine($"{name} was started with other budgets; see {file}.");
+        return false;
+    }
+
+    if (!plan.Times.IsProtocol)
+    {
+        Console.WriteLine("Not the protocol's times: for trying the harness only.");
+    }
+
+    return await CheckAsync(budgets) == 0 && await Campaign.RunAsync(folder, plan);
+}
+
+// The preregistered cells, or for trying the harness only some of them, with fewer trials.
+IReadOnlyList<CampaignCell> CampaignCells()
+{
+    IEnumerable<CampaignCell> cells = CampaignCell.Preregistered;
+    if (options.TryGetValue("cells", out var names))
+    {
+        var wanted = names.Split(',');
+        cells = cells.Where(cell => wanted.Contains(cell.Name));
+    }
+
+    if (options.TryGetValue("trials", out var trials))
+    {
+        var most = int.Parse(trials, CultureInfo.InvariantCulture);
+        cells = cells.Select(cell => cell with { Trials = Math.Min(cell.Trials, most) });
+    }
+
+    return [.. cells];
+}
+
+// The phase lengths from the options, or the protocol's.
+LoadTimes Times() =>
+    new(
+        Seconds("warmup", LoadTimes.Protocol.Warmup),
+        Seconds("measure", LoadTimes.Protocol.Measure),
+        Seconds("step", LoadTimes.Protocol.Step)
+    );
 
 // A phase length from the options, or the protocol's.
 int Seconds(string name, int protocol) =>

@@ -15,6 +15,7 @@ dotnet run --project experiments/harness -- seed all --budgets experiments/harne
 dotnet run --project experiments/harness -- up s2 --budgets experiments/harness/budgets.laptop.json --replicas 1
 dotnet run --project experiments/harness -- load s2 --budgets experiments/harness/budgets.laptop.json --scenario steady --rate 120
 dotnet run --project experiments/harness -- load s2 --budgets experiments/harness/budgets.laptop.json --scenario steady --rate 120 --fault fs3
+dotnet run --project experiments/harness -- campaign final --budgets experiments/harness/budgets.json --lmax <L_max> --seed <seed>
 dotnet run --project experiments/harness -- down s2
 ```
 
@@ -24,8 +25,9 @@ dotnet run --project experiments/harness -- down s2
 | `build` | Checks the stage's tag out into a temporary worktree, builds its images with `aspire do prepare-compose` as the tag's `deploy/compose/README.md` says, and names them `waybill-harness/<image>:<stage>`, because every stage builds `<image>:latest` |
 | `seed` | Starts only the database, fills it with the data generator of the stage's own tag, keeps the result in the volume `waybill-<stage>-seed`, and exports the pools |
 | `pools` | Exports the pools of identifiers from the seed state again, and fails if they differ between the stages |
-| `up` | Takes the other stages down, copies the seed volume into the data volume, writes the second Compose file and starts the stage; returns once every service is healthy (§6.3, steps 1 and 2) |
+| `up` | Takes the other stages down, removes a load generator left running, copies the seed volume into the data volume, writes the second Compose file and starts the stage; returns once every service is healthy (§6.3, steps 1 and 2) |
 | `load` | Runs one trial's load on the running stage with k6 (§6.3, steps 3 and 4), collects what the monitoring and the database recorded (step 5), and prints each phase, every container's CPU and memory and how the bookings ended. Refuses a stage that has not been started from its seed state since its last trial |
+| `campaign` | Runs every trial of §5.3 in a seeded order, each through `up` and `load`, repeats the excluded ones, and continues after an interruption (see below) |
 | `down` | Stops the stage and removes its containers and the broker's volume |
 
 Each stage runs as the Compose project `waybill-<stage>`. What the harness keeps of a stage is in `stages/<stage>/`, which Git ignores because of the generated passwords: the tag's Compose file, the env file with this stage's image names, the image digests with the commit and architecture they were built for (`images.json`), the data set's size and generator commit (`seed-data.json`), the pools with their sizes and digests (`pools/`, `pools.json`), and the second Compose file (`harness.json`).
@@ -72,6 +74,8 @@ The pools are exported from each stage's seed state, shuffled with the same seed
 
 A request still unanswered after 10 s counts as failed. That is far above the SLO's 100 ms, so it decides nothing, but it bounds the virtual users k6 needs when the system falls behind: each phase starts with enough for its rate at 500 ms per request and may grow to one per request in flight at the timeout.
 
+**Dropped iterations.** k6 drops an iteration when it has no free virtual user to start it with. While it is below its limit, that is the load generator failing, and more than 1 % of the planned iterations excludes the trial (§6.4). At its limit, every user is waiting for an answer, which happens only when the system leaves requests unanswered for seconds, as past capacity in a ramp or during a crash; those drops are the system's, and count as requests it did not serve, not against the trial (`docs/deviations.md`, 22 Dec). k6 records its active users every second, so `load` counts a drop as the system's when the samples just before or after it show the phase's limit.
+
 ## The faults
 
 `--fault fs1|fs2|fs3` turns a steady trial into a fault scenario (§5.3). The stage must run with one replica. The fault takes the middle third of the measured window: with the protocol's 180 s, it starts 60 s into the window, and FS1 and FS2 last 60 s, as §5.3 registers them (`docs/deviations.md`, 21 Dec).
@@ -87,6 +91,25 @@ Every time is on the clock of the Docker machine, which k6 runs on: k6 records w
 A fault trial starts k6 with all the virtual users it may need, one per request in flight at the 10 s timeout. When requests stall during a crash, k6 cannot start new users fast enough and drops iterations, although far from its limit (on the laptop, 97 of 3,500 in one FS3 trial, which would have excluded it). Each user takes about 1 MiB, so `load` refuses a trial whose users do not fit the load generator's memory.
 
 After a fault trial `load` prints each operation's failed requests before, during and after the fault, and the rejected bookings by when they were made: O3 answers before the payment is decided, so FS1 shows in the bookings, not in the requests.
+
+## The campaign
+
+`campaign <name>` runs the campaign into `results/<name>/`. Started with `--lmax` (from calibration, §5.4) and `--seed`, it draws the order of the trials and writes it to `campaign.json` with the budgets and the phase lengths; run again with the same name, it reads the order from there and continues, and refuses other budgets.
+
+| Cell | Scenario | Rate | Trials per stage |
+|---|---|---|---|
+| `steady-l1`, `steady-l2`, `steady-l3` | steady | 0.30, 0.60, 0.85 × L_max | 5, 10, 5 |
+| `capacity` | capacity | L_max | 10 |
+| `scalability-1`, `scalability-2` | scalability, one and two replicas of the deployable hosting Tracking | L_max | 5 each |
+| `fs1`, `fs2`, `fs3` | steady with the fault | 0.60 × L_max (L2) | 5 each |
+
+That is 55 trials per stage, 165 in all. **The order** is randomised multiple interleaved trials (§6.3): round *r* holds every cell with at least *r* trials, the cells in a random order, and each cell runs once in every stage, the stages in a random order of their own. So every round holds every stage equally often, and each cell is spread over the whole campaign rather than run in one block.
+
+**Every attempt** starts its stage from the seed state (`up`, with the cell's replicas), runs `load`, and checks the results. It is excluded and repeated when a container does not start, when k6 dropped more than 1 % of the planned iterations, when monitoring had a gap of more than 10 s, or when the harness failed otherwise, for example k6 stopping a trial or a fault that did not happen (§6.4). After three exclusions of one trial, or when a trial cannot run at all (the pools or the load generator's memory too small), the campaign stops for a person to look.
+
+`log.jsonl` records every attempt as it starts and ends, with the reasons for each exclusion. An attempt started but not ended was interrupted; when the campaign continues it is logged as excluded and repeated. Each attempt's results are in a folder of their own, `<number>-<stage>-<cell>-<attempt>`; excluded attempts are kept, and the analysis reads only those the log keeps.
+
+`--cells` and `--trials` run only some cells, with at most so many trials each, and `--warmup`, `--measure` and `--step` shorten the phases: only to try the harness out.
 
 ## The monitoring
 
@@ -104,7 +127,7 @@ The collector names every process by its address on the stage's network (`servic
 
 ## Results
 
-A trial's results go to `results/<stage>-<scenario>-<time>/`, which Git ignores:
+A trial's results go to `results/<stage>-<scenario>-<time>/`, or in a campaign to `results/<campaign>/<number>-<stage>-<cell>-<attempt>/`, which Git ignores:
 
 | File | Holds |
 |---|---|
@@ -117,6 +140,6 @@ A trial's results go to `results/<stage>-<scenario>-<time>/`, which Git ignores:
 | `containers.csv` | Every container with its service and address |
 | `faults.json` | Fault trials: when the fault was injected and removed, or when the killed process exited, restarted and was healthy again |
 | `telemetry/` | `traces.jsonl.zst` and `logs.jsonl.zst`, as the collector wrote them |
-| `trial.json` | Stage, scenario, rate, replicas, the digests of k6's and the monitoring's images, the pools' digests |
+| `trial.json` | Stage, scenario, rate, fault, replicas, start and end; the stage's tag, commit and image digests; the data set's size and generator commit; the digests of k6's and the monitoring's images and of the pools; Docker's machine (version, operating system, kernel, architecture, CPUs, memory), the host, and the harness's commit (§6.5) |
 
-`load` reports a trial to exclude when k6 dropped more than 1 % of the planned iterations, or when cAdvisor has a gap of more than 10 s for any container in the measured window (§6.4). It also prints how the bookings ended: O3 answers before the booking is decided, so a booking refused for a reason of the harness looks like a success to k6.
+`load` reports a trial to exclude when k6 dropped more than 1 % of the planned iterations below its limit of virtual users, or when cAdvisor has a gap of more than 10 s for any container in the measured window (§6.4). It also prints how the bookings ended: O3 answers before the booking is decided, so a booking refused for a reason of the harness looks like a success to k6.
