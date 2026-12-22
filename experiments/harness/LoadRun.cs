@@ -12,7 +12,8 @@ public static class LoadRun
 {
     public const string K6Image = "grafana/k6:2.4.0";
 
-    private const string Home = "/home/k6";
+    /// <summary>The folder of the k6 image that its user may write to.</summary>
+    public const string Home = "/home/k6";
 
     private static readonly JsonSerializerOptions Indented = new(JsonSerializerDefaults.Web)
     {
@@ -129,11 +130,11 @@ public static class LoadRun
         Task<FaultRecord>? crash = null;
         try
         {
-            await CopyInAsync(
-                Path.Combine(files.Harness, "load", "waybill.js"),
-                container,
-                "waybill.js"
-            );
+            foreach (var script in new[] { "waybill.js", "operations.js" })
+            {
+                await CopyInAsync(Path.Combine(files.Harness, "load", script), container, script);
+            }
+
             await CopyInAsync(input, container, "plan.json");
             await CopyInAsync(files.Pools + Path.DirectorySeparatorChar + ".", container, "pools");
             Console.WriteLine(
@@ -198,6 +199,7 @@ public static class LoadRun
             Fault = plan.Fault?.Fault.ToString(),
             fresh.Tracking,
             StageStartedAt = fresh.StartedAt,
+            StageStartSeconds = fresh.StartSeconds,
             plan.Planned,
             Started = started,
             Finished = finished,

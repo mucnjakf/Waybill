@@ -17,6 +17,9 @@ public sealed record DroppedIterations(
     long AtUserLimitWhileMeasured
 )
 {
+    /// <summary>The ones dropped at the user limit in the measured phases, one by one, for the analysis.</summary>
+    public required IReadOnlyList<UnservedIterations> Unserved { get; init; }
+
     /// <summary>More than this share of the planned iterations dropped by the load generator excludes the trial.</summary>
     private const double MostByLoadGenerator = 0.01;
 
@@ -81,7 +84,19 @@ public sealed record DroppedIterations(
             drops.Sum(drop => drop.Count),
             atLimit.Sum(drop => drop.Count),
             atLimit.Where(drop => measured.Contains(drop.Phase)).Sum(drop => drop.Count)
-        );
+        )
+        {
+            Unserved =
+            [
+                .. atLimit
+                    .Where(drop => measured.Contains(drop.Phase))
+                    .Select(drop => new UnservedIterations(
+                        drop.Milliseconds,
+                        drop.Phase,
+                        drop.Count
+                    )),
+            ],
+        };
     }
 
     /// <summary>The most active users in the samples just before and just after a moment: k6 counts them once a second.</summary>

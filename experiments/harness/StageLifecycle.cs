@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace Waybill.Harness;
@@ -34,11 +35,18 @@ public static class StageLifecycle
         await compose.DownAsync();
         await DataVolume.RestoreAsync(stage);
         await Overlay.WriteAsync(stage, files, budgets, tracking);
+        var clock = Stopwatch.StartNew();
         await compose.UpAsync([], []);
+        var startSeconds = clock.Elapsed.TotalSeconds;
         await File.WriteAllTextAsync(
             files.Fresh,
             JsonSerializer.Serialize(
-                new FreshStart { StartedAt = DateTimeOffset.UtcNow, Tracking = tracking },
+                new FreshStart
+                {
+                    StartedAt = DateTimeOffset.UtcNow,
+                    StartSeconds = startSeconds,
+                    Tracking = tracking,
+                },
                 Json
             )
         );

@@ -40,10 +40,12 @@ public static class Tools
     public static async Task WatchAsync(
         string program,
         IReadOnlyList<string> arguments,
-        Func<string, Task> watcher
+        Func<string, Task> watcher,
+        string? folder = null,
+        IReadOnlyDictionary<string, string>? environment = null
     )
     {
-        using var process = Start(program, arguments, folder: null, captured: true);
+        using var process = Start(program, arguments, folder, captured: true, environment);
         var output = ForwardAsync(process.StandardOutput, Console.Out, watcher);
         var errors = ForwardAsync(process.StandardError, Console.Error, watcher);
         await Task.WhenAll(output, errors, process.WaitForExitAsync());
@@ -70,7 +72,8 @@ public static class Tools
         string program,
         IReadOnlyList<string> arguments,
         string? folder,
-        bool captured
+        bool captured,
+        IReadOnlyDictionary<string, string>? environment = null
     )
     {
         var start = new ProcessStartInfo(program)
@@ -84,6 +87,11 @@ public static class Tools
         foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);
+        }
+
+        foreach (var (name, value) in environment ?? new Dictionary<string, string>())
+        {
+            start.Environment[name] = value;
         }
 
         var process = Process.Start(start)

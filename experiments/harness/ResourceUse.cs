@@ -70,10 +70,8 @@ public static class ResourceUse
     /// </summary>
     private static double Increase(IReadOnlyList<(double Time, double Value)> samples) =>
         samples
-            .Zip(
-                samples.Skip(1),
-                (earlier, later) =>
-                    later.Value >= earlier.Value ? later.Value - earlier.Value : later.Value
+            .Zip(samples.Skip(1), (earlier, later) =>
+                later.Value >= earlier.Value ? later.Value - earlier.Value : later.Value
             )
             .Sum();
 

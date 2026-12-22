@@ -9,11 +9,8 @@ public static class DataVolume
     private const string CopyImage = "alpine:3";
 
     /// <summary>Keeps the freshly seeded data as the stage's seed state.</summary>
-    public static async Task SnapshotAsync(Stage stage)
-    {
-        await RecreateAsync(stage.SeedVolume);
-        await CopyAsync(stage.DataVolume, stage.SeedVolume);
-    }
+    public static Task SnapshotAsync(Stage stage) =>
+        ReplaceAsync(stage.DataVolume, stage.SeedVolume);
 
     /// <summary>Puts the data volume back into the seed state.</summary>
     public static async Task RestoreAsync(Stage stage)
@@ -25,14 +22,21 @@ public static class DataVolume
             );
         }
 
-        await RecreateAsync(stage.DataVolume);
-        await CopyAsync(stage.SeedVolume, stage.DataVolume);
+        await ReplaceAsync(stage.SeedVolume, stage.DataVolume);
+    }
+
+    /// <summary>Makes one volume an exact copy of another.</summary>
+    public static async Task ReplaceAsync(string from, string to)
+    {
+        await RecreateAsync(to);
+        await CopyAsync(from, to);
     }
 
     /// <summary>An empty data volume, for the data generator to fill.</summary>
     public static Task EmptyAsync(Stage stage) => RecreateAsync(stage.DataVolume);
 
-    private static async Task RecreateAsync(string volume)
+    /// <summary>An empty volume of this name, in place of any there was.</summary>
+    public static async Task RecreateAsync(string volume)
     {
         if (await ExistsAsync(volume))
         {

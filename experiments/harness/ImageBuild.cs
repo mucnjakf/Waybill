@@ -17,13 +17,29 @@ public static class ImageBuild
     public static async Task RunAsync(Stage stage)
     {
         var files = await StageFiles.OfAsync(stage);
-        await using var tag = await Worktree.OfAsync(stage.Tag);
-        Console.WriteLine($"Building {stage.Id} from {stage.Tag} ({tag.Commit[..10]}).");
-        await Tools.ShowAsync(
+        await RunAsync(stage.Id, stage.Tag, files.Compose, files.Env, files.Images);
+    }
+
+    /// <summary>Builds every image of a checked-out tag, as name:latest, and writes its Compose and env files.</summary>
+    public static Task PrepareAsync(Worktree tag) =>
+        Tools.ShowAsync(
             "aspire",
             ["do", "prepare-compose", "--output-path", "deploy/compose"],
             tag.Folder
         );
+
+    /// <summary>Builds a tag's images under this id, and keeps its Compose file, its env file with their names, and the build record.</summary>
+    public static async Task RunAsync(
+        string id,
+        string tagName,
+        string composeFile,
+        string envFile,
+        string imagesFile
+    )
+    {
+        await using var tag = await Worktree.OfAsync(tagName);
+        Console.WriteLine($"Building {id} from {tagName} ({tag.Commit[..10]}).");
+        await PrepareAsync(tag);
 
         var compose = Path.Combine(tag.Folder, "deploy", "compose");
         var env = EnvFile.Read(Path.Combine(compose, ".env.Production"));
@@ -34,7 +50,7 @@ public static class ImageBuild
             )
         )
         {
-            var image = $"{Repository}/{built.Split(':')[0]}:{stage.Id}";
+            var image = $"{Repository}/{built.Split(':')[0]}:{id}";
             await Tools.ReadAsync("docker", ["tag", built, image]);
             var facts = (
                 await Tools.ReadAsync(
@@ -56,17 +72,17 @@ public static class ImageBuild
             );
         }
 
-        File.Copy(Path.Combine(compose, "docker-compose.yaml"), files.Compose, overwrite: true);
-        env.Write(files.Env);
+        File.Copy(Path.Combine(compose, "docker-compose.yaml"), composeFile, overwrite: true);
+        env.Write(envFile);
         var record = new BuildRecord
         {
-            Stage = stage.Id,
-            Tag = stage.Tag,
+            Stage = id,
+            Tag = tagName,
             Commit = tag.Commit,
             BuiltAt = DateTimeOffset.UtcNow,
             Images = images,
         };
-        await File.WriteAllTextAsync(files.Images, JsonSerializer.Serialize(record, Indented));
+        await File.WriteAllTextAsync(imagesFile, JsonSerializer.Serialize(record, Indented));
         foreach (var image in images)
         {
             Console.WriteLine($"  {image.Image}  {image.Architecture}  {image.Id}");

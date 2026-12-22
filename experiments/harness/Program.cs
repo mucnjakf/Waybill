@@ -7,6 +7,7 @@ const string Usage = """
     Usage, from the repository root:
       dotnet run --project experiments/harness -- check --budgets <file>
       dotnet run --project experiments/harness -- build <s0|s1|s2|all>
+      dotnet run --project experiments/harness -- build-times <name> --seed <n> [--rounds <n>]
       dotnet run --project experiments/harness -- seed <s0|s1|s2|all> --budgets <file>
       dotnet run --project experiments/harness -- pools <s0|s1|s2|all> --budgets <file>
       dotnet run --project experiments/harness -- up <s0|s1|s2> --budgets <file> [--replicas <n>] [--tracking-cpus <cpus each>, for scalability]
@@ -15,6 +16,8 @@ const string Usage = """
       dotnet run --project experiments/harness -- calibrate <name> --budgets <file> [--estimate <req/s>, to start it] [--warmup <s>] [--measure <s>]
       dotnet run --project experiments/harness -- campaign <name> --budgets <file> [--lmax <req/s> --seed <n>, to start it]
           [--cells <cell,...>] [--trials <n>] [--warmup <s>] [--measure <s>] [--step <s>]
+      dotnet run --project experiments/harness -- cut-over prepare --budgets <file> [--extractions <name,...>]
+      dotnet run --project experiments/harness -- cut-over run <name> --budgets <file> [--seed <n>, to start it] [--replays <n>] [--extractions <name,...>]
       dotnet run --project experiments/harness -- down <s0|s1|s2>
     """;
 
@@ -41,6 +44,15 @@ switch (words.FirstOrDefault())
             await ImageBuild.RunAsync(stage);
         }
 
+        return 0;
+    case "build-times" when words.Count == 2 && options.TryGetValue("seed", out var buildSeed):
+        await BuildTimes.RunAsync(
+            await Campaign.FolderOfAsync(words[1]),
+            options.TryGetValue("rounds", out var rounds)
+                ? int.Parse(rounds, CultureInfo.InvariantCulture)
+                : BuildTimes.Rounds,
+            int.Parse(buildSeed, CultureInfo.InvariantCulture)
+        );
         return 0;
     case "seed" when stages.Count > 0 && budgets is not null:
         if (await CheckAsync(budgets) != 0)
@@ -140,6 +152,16 @@ switch (words.FirstOrDefault())
             : 1;
     case "campaign" when words.Count == 2 && budgets is not null:
         return await RunCampaignAsync(words[1], budgets) ? 0 : 1;
+    case "cut-over" when words.Count == 2 && words[1] == "prepare" && budgets is not null:
+        if (await CheckAsync(budgets) != 0)
+        {
+            return 1;
+        }
+
+        await CutOverPreparation.RunAsync(await HarnessFolderAsync(), Extractions(), budgets);
+        return 0;
+    case "cut-over" when words.Count == 3 && words[1] == "run" && budgets is not null:
+        return await RunCutOversAsync(words[2], budgets) ? 0 : 1;
     case "down" when stages.Count == 1:
         await StageLifecycle.DownAsync(stages[0]);
         return 0;
@@ -189,6 +211,42 @@ async Task<bool> RunCampaignAsync(string name, Budgets budgets)
     return await CheckAsync(budgets) == 0 && await Campaign.RunAsync(folder, plan);
 }
 
+// Starts the replays of the cut-overs, or continues them in the order they were started with.
+async Task<bool> RunCutOversAsync(string name, Budgets budgets)
+{
+    var folder = await Campaign.FolderOfAsync(name);
+    var file = Path.Combine(folder, CutOverRun.PlanFile);
+    var plan = CutOverPlan.Read(file);
+    if (plan is null)
+    {
+        if (!options.TryGetValue("seed", out var seed))
+        {
+            Console.Error.WriteLine($"{name} is new: give --seed.");
+            return false;
+        }
+
+        plan = CutOverPlan.Draw(
+            Extractions(),
+            options.TryGetValue("replays", out var replays)
+                ? int.Parse(replays, CultureInfo.InvariantCulture)
+                : CutOverPlan.PreregisteredReplays,
+            int.Parse(seed, CultureInfo.InvariantCulture),
+            budgets
+        );
+        Directory.CreateDirectory(folder);
+        plan.Write(file);
+        Console.WriteLine($"Drew the order of {plan.Replays.Count} replays into {file}.");
+    }
+    else if (!plan.RunsIn(budgets))
+    {
+        Console.Error.WriteLine($"{name} was started with other budgets; see {file}.");
+        return false;
+    }
+
+    return await CheckAsync(budgets) == 0
+        && await CutOverRun.RunAsync(await HarnessFolderAsync(), folder, plan);
+}
+
 // The preregistered cells, or for trying the harness only some of them, with fewer trials.
 IReadOnlyList<CampaignCell> CampaignCells()
 {
@@ -207,6 +265,14 @@ IReadOnlyList<CampaignCell> CampaignCells()
 
     return [.. cells];
 }
+
+// The eight extractions, or for trying the harness only some of them.
+IReadOnlyList<Extraction> Extractions() =>
+    options.TryGetValue("extractions", out var names)
+        ? [.. Extraction.All.Where(extraction => names.Split(',').Contains(extraction.Name))]
+        : Extraction.All;
+
+static async Task<string> HarnessFolderAsync() => (await StageFiles.OfAsync(Stage.S0)).Harness;
 
 // The phase lengths from the options, or the protocol's.
 LoadTimes Times() =>

@@ -11,12 +11,15 @@ From the repository root, with Docker, the pinned .NET SDK and the Aspire CLI:
 ```sh
 dotnet run --project experiments/harness -- check --budgets experiments/harness/budgets.laptop.json
 dotnet run --project experiments/harness -- build all
+dotnet run --project experiments/harness -- build-times build-times --seed <seed>
 dotnet run --project experiments/harness -- seed all --budgets experiments/harness/budgets.laptop.json
 dotnet run --project experiments/harness -- up s2 --budgets experiments/harness/budgets.laptop.json --replicas 1
 dotnet run --project experiments/harness -- load s2 --budgets experiments/harness/budgets.laptop.json --scenario steady --rate 120
 dotnet run --project experiments/harness -- load s2 --budgets experiments/harness/budgets.laptop.json --scenario steady --rate 120 --fault fs3
 dotnet run --project experiments/harness -- calibrate calibration --budgets experiments/harness/budgets.json --estimate <req/s>
 dotnet run --project experiments/harness -- campaign final --budgets experiments/harness/budgets.json --lmax <L_max> --seed <seed>
+dotnet run --project experiments/harness -- cut-over prepare --budgets experiments/harness/budgets.json
+dotnet run --project experiments/harness -- cut-over run cut-overs --budgets experiments/harness/budgets.json --seed <seed>
 dotnet run --project experiments/harness -- down s2
 ```
 
@@ -24,12 +27,14 @@ dotnet run --project experiments/harness -- down s2
 |---|---|
 | `check` | Shows how the budgets divide the Docker machine, and fails if they do not fit it |
 | `build` | Checks the stage's tag out into a temporary worktree, builds its images with `aspire do prepare-compose` as the tag's `deploy/compose/README.md` says, and names them `waybill-harness/<image>:<stage>`, because every stage builds `<image>:latest` |
+| `build-times` | Measures how long each stage's images take to build: five rounds with the stages in a random order, after one build of each that does not count. Into `results/<name>/build-times.csv` |
 | `seed` | Starts only the database, fills it with the data generator of the stage's own tag, keeps the result in the volume `waybill-<stage>-seed`, and exports the pools |
 | `pools` | Exports the pools of identifiers from the seed state again, and fails if they differ between the stages |
 | `up` | Takes the other stages down, removes a load generator left running, copies the seed volume into the data volume, writes the second Compose file and starts the stage; returns once every service is healthy (§6.3, steps 1 and 2) |
 | `load` | Runs one trial's load on the running stage with k6 (§6.3, steps 3 and 4), collects what the monitoring and the database recorded (step 5), and prints each phase, every container's CPU and memory and how the bookings ended. Refuses a stage that has not been started from its seed state since its last trial |
 | `calibrate` | Searches L_max with S0 (§5.4) and derives L1 to L3 (see below) |
 | `campaign` | Runs every trial of §5.3 in a seeded order, each through `up` and `load`, repeats the excluded ones, and continues after an interruption (see below) |
+| `cut-over` | Replays the cut-over of every extraction and measures its downtime and data migration (§7.4, see below) |
 | `down` | Stops the stage and removes its containers and the broker's volume |
 
 Each stage runs as the Compose project `waybill-<stage>`. What the harness keeps of a stage is in `stages/<stage>/`, which Git ignores because of the generated passwords: the tag's Compose file, the env file with this stage's image names, the image digests with the commit and architecture they were built for (`images.json`), the data set's size and generator commit (`seed-data.json`), the pools with their sizes and digests (`pools/`, `pools.json`), and the second Compose file (`harness.json`).
@@ -53,7 +58,7 @@ Each stage runs as the Compose project `waybill-<stage>`. What the harness keeps
 
 ## The load
 
-`load/waybill.js` is the workload of §5.2 and §5.3. k6 (`grafana/k6:2.4.0`) runs in a container of its own, on the stage's network and in the load generator's CPU pool and memory; the script, the plan and the pools are copied into it and the results copied out, so no folder is shared with the container.
+`load/waybill.js` is the workload of §5.2 and §5.3. k6 (`grafana/k6:2.4.0`) runs in a container of its own, on the stage's network and in the load generator's CPU pool and memory; the scripts (the requests themselves are in `load/operations.js`), the plan and the pools are copied into it and the results copied out, so no folder is shared with the container.
 
 | Scenario | `--rate` | Phases | Mix |
 |---|---|---|---|
@@ -119,6 +124,30 @@ That is 55 trials per stage, 165 in all. **The order** is randomised multiple in
 `log.jsonl` records every attempt as it starts and ends, with the reasons for each exclusion. An attempt started but not ended was interrupted; when the campaign continues it is logged as excluded and repeated. Each attempt's results are in a folder of their own, `<number>-<stage>-<cell>-<attempt>`; excluded attempts are kept, and the analysis reads only those the log keeps.
 
 `--cells` and `--trials` run only some cells, with at most so many trials each, and `--warmup`, `--measure` and `--step` shorten the phases: only to try the harness out.
+
+## The cut-overs
+
+`cut-over` measures the downtime of the eight extractions (§7.4): the six of step 2, and Pricing and Notifications directly from S0 (§7.5).
+
+`cut-over prepare` builds the ten versions that take part, seeds the seven an extraction starts from with the generator of their own tag, and takes each cut-over script from its end tag. It keeps what is there already. The probes use the pools of S0, so `seed s0` comes first.
+
+`cut-over run <name> --seed <n>` replays each extraction five times into `results/<name>/`, every round holding each extraction once in a random order. Run again, it continues. One replay:
+
+1. Starts the old version from its seed state, with the tiers' CPUs and memory. The settings are in a `docker-compose.override.yaml` beside the tag's Compose file, which Compose reads by itself, so that the tag's script runs unchanged.
+2. Sends 20 probes per second to the operations of the extracted module, in turn (`load/cut-over.js`), from a k6 container on the system's network. 15 s of warm-up are not judged; in the next 15 s every probe must succeed.
+3. Runs `deploy/cut-over.sh <module>` of the end tag. `control-pricing-end` has no script, so the harness has one for it, `cut-over/pricing-from-s0.sh`, with the same steps. The mock providers keep running: they are not part of the system.
+4. Goes on probing for 40 s, so that slow first requests of the new version count. In the last 10 s every probe must succeed.
+
+A probe fails with an error, without an answer, or after more than 1 s, and stands for the 50 ms until the next one: the downtime is the number of failed probes times 50 ms (`docs/deviations.md`, 22 Dec). The wait includes the name resolution and the connection. The data migration is timed from the script's output, from the stop of the monolith until the data is moved and checked. A replay is excluded and repeated, up to three times, if the script fails, if a probe fails before the cut-over or at the end, or if k6 did not send every probe.
+
+| File | Holds |
+|---|---|
+| `cut-overs.json` | The order of the replays, its seed and the budgets |
+| `<number>-<extraction>-<attempt>/replay.json` | Downtime, failed probes by kind, the script's phases, exclusions, both versions' commits and images, the data set, the machine |
+| `…/cut-over.log` | Every line of the script, with the seconds since it started |
+| `…/probes.csv.gz` | Every probe: when it was sent, how long it waited, its operation and status |
+
+`--extractions` and `--replays` run only some of them, to try the harness out. The Compose project is `waybill`, as in the tags, because their scripts look for it: a stack started by hand under that name is removed.
 
 ## The monitoring
 

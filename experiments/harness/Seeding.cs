@@ -29,29 +29,16 @@ public static class Seeding
         await compose.UpAsync([files.SeedOverlay], [Stage.Postgres]);
 
         var clock = Stopwatch.StartNew();
-        await using var tag = await Worktree.OfAsync(stage.Tag);
+        string commit;
         try
         {
-            var password = EnvFile.Read(files.Env)["POSTGRES_PASSWORD"];
-            List<string> arguments =
-            [
-                "run",
-                "--project",
-                "tools/Waybill.DataGenerator",
-                "--configuration",
-                "Release",
-                "--",
-            ];
-            arguments.AddRange(
-                stage.SeedDatabases.Select(database =>
-                    $"--ConnectionStrings:{database}=Host=127.0.0.1;Port={port};Username=postgres;Password={password};Database={database}"
-                )
+            commit = await GenerateAsync(
+                stage.Tag,
+                stage.SeedDatabases,
+                port,
+                EnvFile.Read(files.Env)["POSTGRES_PASSWORD"],
+                budgets.Shipments
             );
-            arguments.Add($"--DataSet:Shipments={budgets.Shipments}");
-            Console.WriteLine(
-                $"Seeding {stage.Id} with {budgets.Shipments} shipments, by the generator of {stage.Tag}."
-            );
-            await Tools.ShowAsync("dotnet", arguments, tag.Folder);
         }
         finally
         {
@@ -64,7 +51,7 @@ public static class Seeding
         {
             Stage = stage.Id,
             Shipments = budgets.Shipments,
-            GeneratorCommit = tag.Commit,
+            GeneratorCommit = commit,
             SeededAt = DateTimeOffset.UtcNow,
             Seconds = Math.Round(clock.Elapsed.TotalSeconds, 1),
         };
@@ -72,7 +59,38 @@ public static class Seeding
         Console.WriteLine($"Seeded {stage.Id} in {record.Seconds} s; kept as {stage.SeedVolume}.");
     }
 
-    private static int FreePort()
+    /// <summary>Fills the databases, by the names of their connection strings, with the data generator of a tag; returns its commit.</summary>
+    public static async Task<string> GenerateAsync(
+        string tagName,
+        IReadOnlyList<string> databases,
+        int port,
+        string password,
+        int shipments
+    )
+    {
+        await using var tag = await Worktree.OfAsync(tagName);
+        List<string> arguments =
+        [
+            "run",
+            "--project",
+            "tools/Waybill.DataGenerator",
+            "--configuration",
+            "Release",
+            "--",
+        ];
+        arguments.AddRange(
+            databases.Select(database =>
+                $"--ConnectionStrings:{database}=Host=127.0.0.1;Port={port};Username=postgres;Password={password};Database={database}"
+            )
+        );
+        arguments.Add($"--DataSet:Shipments={shipments}");
+        Console.WriteLine($"Seeding {shipments} shipments, by the generator of {tagName}.");
+        await Tools.ShowAsync("dotnet", arguments, tag.Folder);
+        return tag.Commit;
+    }
+
+    /// <summary>A port of this machine that nothing listens on.</summary>
+    public static int FreePort()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
