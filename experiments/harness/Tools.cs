@@ -89,6 +89,8 @@ public static class Tools
             start.ArgumentList.Add(argument);
         }
 
+        // A tag keeps its package versions. A vulnerability reported in one of them later would stop its build.
+        start.Environment["NuGetAudit"] = "false";
         foreach (var (name, value) in environment ?? new Dictionary<string, string>())
         {
             start.Environment[name] = value;

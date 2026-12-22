@@ -9,6 +9,7 @@ Waybill is the reference application and experiment for the graduation thesis *I
 - **S0, the monolith:** complete, tagged `s0-final`.
 - **S1, the modular monolith:** complete, tagged `s1-final`. Integration events go through a transactional outbox (Wolverine) instead of being dispatched synchronously. All six contexts (Pricing, Tracking, Notifications, Billing, Delivery and Shipments) are modules, each with its own schema; the API only wires them together. Booking is a saga: the request checks the pickup slot, obtains the quote and saves the shipment as pending, and the payment and the pickup are then reserved step by step through durable messages, with the payment voided if the slot is full. Architecture tests check what every project may reference and use, and every integration test fails if a module's SQL leaves its own schema.
 - **S2, the microservices:** complete, tagged `s2-final`. Every module is a service with its own database, behind the gateway. Integration events go through RabbitMQ, with a queue per consuming context. Booking asks Delivery about the pickup slot and Pricing for the quote over HTTP, and the booking saga exchanges its messages with Billing and Delivery over RabbitMQ. A cancellation asks Delivery over RabbitMQ and waits for the answer, 3 s at most.
+- **Measurements:** the control path, the feature changes, the regression replays and the static metrics are done. The tools for load, faults and cut-overs are built and tried; the campaign has not been run yet.
 
 ## Contents
 
@@ -20,7 +21,10 @@ Waybill is the reference application and experiment for the graduation thesis *I
 | [`tests/`](tests) | Unit, integration, service and architecture tests, and the acceptance suite shared by every stage |
 | [`tools/`](tools) | The simulated external providers and the seed data generator |
 | [`deploy/`](deploy) | The Docker Compose deployment used for measurement, and the script that cuts over to a version with one more service |
-| [`experiments/`](experiments) | The measurements: so far the regression replay of the migration steps and the feature changes |
+| [`experiments/harness/`](experiments/harness) | Builds, seeds and runs the stages under load and faults, and replays the cut-overs |
+| [`experiments/analysis/`](experiments/analysis) | Static metrics, statistics, decision rules and figures; the results counted from the code are in `results/static/` |
+| [`experiments/regression-replay/`](experiments/regression-replay) | The acceptance suite on every commit of the migration steps and the feature changes, with the results |
+| [`experiments/planted-mistakes/`](experiments/planted-mistakes) | How many deliberate mistakes the acceptance suite finds, with the results |
 
 ## Development
 
@@ -43,6 +47,8 @@ git worktree add ../waybill-s0 s0-final
 cd ../waybill-s0
 aspire run
 ```
+
+A tag keeps its package versions. If NuGet reports a vulnerability in one of them that was published later, the build stops, because warnings are errors; set the environment variable `NuGetAudit=false` for it. The tools in `experiments/` do so themselves.
 
 `aspire run` starts the database, the broker (from step 2 on), the mock providers, the application and the gateway, and opens the Aspire dashboard. To run a stage the way it is measured, start its Docker Compose deployment instead ([`deploy/compose/`](deploy/compose)).
 

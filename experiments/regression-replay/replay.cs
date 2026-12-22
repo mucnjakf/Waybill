@@ -206,6 +206,8 @@ static async Task<(int ExitCode, string Output)> RunAsync(
     };
     // Every commit is built with the package versions it was committed with.
     start.Environment["CI"] = "true";
+    // A vulnerability reported in one of them later would stop the build.
+    start.Environment["NuGetAudit"] = "false";
     using var process = Process.Start(start)!;
     var output = process.StandardOutput.ReadToEndAsync();
     var errors = process.StandardError.ReadToEndAsync();

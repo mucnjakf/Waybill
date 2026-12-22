@@ -19,7 +19,7 @@ public sealed record Budgets
         IReadOnlyDictionary<string, int>
     > PoolSizes { get; init; }
 
-    /// <summary>RabbitMQ's memory, on top of the data tier, whose memory is PostgreSQL's alone in every stage. Only S2 has a broker (Filip, 21 Dec).</summary>
+    /// <summary>RabbitMQ's memory, on top of the data tier, whose memory is PostgreSQL's alone in every stage. Only S2 has a broker (docs/deviations.md, 21 Dec 2026).</summary>
     public required int BrokerMemoryMiB { get; init; }
 
     /// <summary>PostgreSQL's limit, the same in every stage (preregistration §3.5).</summary>

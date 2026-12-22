@@ -44,7 +44,7 @@ Each stage runs as the Compose project `waybill-<stage>`. What the harness keeps
 | Setting | From |
 |---|---|
 | A CPU pool (cpuset) per tier: load generator, monitoring and mock services, data, gateway, application | `tiers` in the budgets file; consecutive CPUs from 0, in this order |
-| A memory limit per container | the tier's memory divided evenly among its containers, so that every stage's tier has the same total. The data tier's memory is PostgreSQL's alone, the same in every stage; RabbitMQ, only in S2, has `brokerMemoryMiB` on top (Filip, 21 Dec) |
+| A memory limit per container | the tier's memory divided evenly among its containers, so that every stage's tier has the same total. The data tier's memory is PostgreSQL's alone, the same in every stage; RabbitMQ, only in S2, has `brokerMemoryMiB` on top (`docs/deviations.md`, 21 Dec) |
 | `Maximum Pool Size` in every application process's connection string | `poolSizes`; a process with messaging opens two pools of that size and one more connection, and every stage has the same total (PLAN decision 15) |
 | PostgreSQL's `max_connections` and the data volume | `postgresMaxConnections`; the volume is the copy of the seed state |
 | Replicas of the deployable hosting Tracking: the API in S0 and S1, the Tracking service in S2 | `--replicas`, at most `maxTrackingReplicas` (§5.3) |
