@@ -207,7 +207,8 @@ public sealed class DependencyReader(ModuleMap modules)
         return type;
     }
 
-    private static string NamespaceOf(TypeReference type) => Outermost(type).Namespace;
+    /// <summary>The namespace, of the outermost type if it is nested.</summary>
+    public static string NamespaceOf(TypeReference type) => Outermost(type).Namespace;
 
     private static string AssemblyOf(TypeReference type) =>
         Outermost(type).Scope switch
@@ -226,6 +227,10 @@ public sealed class DependencyReader(ModuleMap modules)
 
         return type;
     }
+
+    /// <summary>Whether a person wrote the type, not the compiler or another tool.</summary>
+    public static bool IsWritten(TypeReference type) =>
+        !IsGenerated(type) && (type.DeclaringType is null || IsWritten(type.DeclaringType));
 
     private static bool IsGenerated(TypeReference type) =>
         type.Name.StartsWith('<')

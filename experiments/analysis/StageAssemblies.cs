@@ -7,14 +7,22 @@ public sealed class StageAssemblies : IAsyncDisposable
 {
     private readonly Worktree worktree;
 
-    private StageAssemblies(Worktree worktree, IReadOnlyList<string> files, string buildOutput)
+    private StageAssemblies(
+        Worktree worktree,
+        IReadOnlyList<string> files,
+        ProjectReferences references,
+        string buildOutput
+    )
     {
         this.worktree = worktree;
         Files = files;
+        References = references;
         BuildOutput = buildOutput;
     }
 
     public IReadOnlyList<string> Files { get; }
+
+    public ProjectReferences References { get; }
 
     /// <summary>The folder the tag is checked out into.</summary>
     public string Folder => worktree.Folder;
@@ -63,6 +71,7 @@ public sealed class StageAssemblies : IAsyncDisposable
         return new StageAssemblies(
             worktree,
             [.. projects.Select(AssemblyOf).Where(File.Exists)],
+            ProjectReferences.Of(projects),
             string.Concat(output)
         );
     }

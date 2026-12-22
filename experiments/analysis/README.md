@@ -18,6 +18,7 @@ dotnet test --project experiments/analysis-tests
 | `dependencies.csv` | Every dependency: the stage, both modules and types, and whether it goes through the other module's `Contracts`; if not, it is a boundary violation |
 | `features.csv` | Churn, files and modules of every feature in every stage |
 | `maintainability.csv` | The four measures and the composite, as registered and in two sensitivity checks |
+| `reach.csv` | Added after H2 was known, decides nothing: the types of all modules, those another module could use without a change to a project file (open), those it uses, and the mean number of other modules that use a type |
 
 **How dependencies are counted.** Fixed on 22 Dec 2026, before any was counted (`docs/deviations.md`):
 

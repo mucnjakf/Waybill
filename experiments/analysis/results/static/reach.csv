@@ -1,0 +1,5 @@
+count,stage,types,open,open_share,used,used_share,mean_modules
+main,S0,116,113,0.974,21,0.181,0.259
+main,S1,244,24,0.098,22,0.090,0.127
+main,S2,260,22,0.085,20,0.077,0.112
+sensitivity: S0's common folders,S0,140,140,1.000,22,0.157,0.243
