@@ -1,0 +1,4 @@
+[*.cs]
+
+# Test names: Method_Situation_Result.
+dotnet_diagnostic.CA1707.severity = none

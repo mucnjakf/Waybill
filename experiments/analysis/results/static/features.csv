@@ -1,0 +1,10 @@
+feature,stage,churn,acceptance_test_churn,files,modules,module_names
+F1,S0,126,77,5,1,Pricing
+F2,S0,587,94,31,3,Shipments Delivery Tracking
+F3,S0,1269,217,71,5,Shipments Pricing Delivery Tracking Notifications
+F1,S1,123,77,5,1,Pricing
+F2,S1,807,94,50,3,Shipments Delivery Tracking
+F3,S1,1463,217,84,5,Shipments Pricing Delivery Tracking Notifications
+F1,S2,123,77,5,1,Pricing
+F2,S2,1023,94,53,3,Shipments Delivery Tracking
+F3,S2,1504,217,86,5,Shipments Pricing Delivery Tracking Notifications

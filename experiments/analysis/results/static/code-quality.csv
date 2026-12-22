@@ -1,0 +1,4 @@
+stage,files,lines,complexity,complexity_per_1000_lines,methods_above_0,methods_above_15,highest,clones,duplicated_lines
+S0,186,5443,154,28.3,95,0,11,0,0
+S1,280,7580,183,24.1,114,0,11,2,29
+S2,288,8197,195,23.8,119,0,11,4,43

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Turns what the experiments recorded into the results of docs/preregistration.md, section 9. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifiers />
+    <RootNamespace>Waybill.Analysis</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Its version is here and not with the application's, whose lock files it would change. -->
+    <PackageReference Include="Mono.Cecil" VersionOverride="0.11.6" />
+    <!-- Draws the figures. -->
+    <PackageReference Include="ScottPlot" VersionOverride="5.1.59" />
+    <!-- Only downloaded: CodeQuality adds it to the builds of the tags. -->
+    <PackageDownload Include="SonarAnalyzer.CSharp" Version="[10.38.0.16364]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\harness\Waybill.Harness.csproj" />
+  </ItemGroup>
+</Project>

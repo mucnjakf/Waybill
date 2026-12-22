@@ -1,0 +1,10 @@
+count,stage,dependencies,boundary_violations,mean_churn,mean_files,mean_modules,composite
+registered,S0,35,35,660.7,35.7,3.0,1.000
+registered,S1,48,0,797.7,46.3,3.0,1.211
+registered,S2,46,0,883.3,48.0,3.0,1.240
+sensitivity: S0's common folders,S0,41,41,660.7,35.7,3.0,1.000
+sensitivity: S0's common folders,S1,48,0,797.7,46.3,3.0,1.164
+sensitivity: S0's common folders,S2,46,0,883.3,48.0,3.0,1.192
+sensitivity: no acceptance tests,S0,35,35,531.3,35.7,3.0,1.000
+sensitivity: no acceptance tests,S1,48,0,668.3,46.3,3.0,1.224
+sensitivity: no acceptance tests,S2,46,0,754.0,48.0,3.0,1.259

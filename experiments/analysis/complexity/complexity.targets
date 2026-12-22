@@ -1,0 +1,8 @@
+<Project>
+  <!-- Added to the build of a tag from outside, so that the tag itself stays as it is. -->
+  <ItemGroup>
+    <Analyzer Include="$(ComplexityAnalyzer)" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)SonarLint.xml" />
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)complexity.globalconfig" />
+  </ItemGroup>
+</Project>
