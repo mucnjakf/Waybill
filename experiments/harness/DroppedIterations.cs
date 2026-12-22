@@ -10,7 +10,12 @@ namespace Waybill.Harness;
 /// test leaves requests unanswered for seconds; those drops are the system's, and the others the load generator's, which alone
 /// exclude a trial (preregistration §6.4, clarified in docs/deviations.md, 21 Dec).
 /// </summary>
-public sealed record DroppedIterations(long Planned, long Dropped, long AtUserLimit)
+public sealed record DroppedIterations(
+    long Planned,
+    long Dropped,
+    long AtUserLimit,
+    long AtUserLimitWhileMeasured
+)
 {
     /// <summary>More than this share of the planned iterations dropped by the load generator excludes the trial.</summary>
     private const double MostByLoadGenerator = 0.01;
@@ -24,6 +29,10 @@ public sealed record DroppedIterations(long Planned, long Dropped, long AtUserLi
     {
         using var plan = JsonDocument.Parse(File.ReadAllText(Path.Combine(results, "plan.json")));
         var phases = plan.RootElement.GetProperty("phases").EnumerateArray().ToList();
+        var measured = phases
+            .Where(phase => phase.GetProperty("measured").GetBoolean())
+            .Select(phase => phase.GetProperty("name").GetString()!)
+            .ToHashSet();
         var mostUsers = phases.ToDictionary(
             phase => phase.GetProperty("name").GetString()!,
             phase => phase.GetProperty("mostUsers").GetInt64()
@@ -66,8 +75,13 @@ public sealed record DroppedIterations(long Planned, long Dropped, long AtUserLi
         var samples = activeUsers.ToList();
         var atLimit = drops
             .Where(drop => BusiestAround(samples, drop.Milliseconds) >= mostUsers[drop.Phase])
-            .Sum(drop => drop.Count);
-        return new DroppedIterations(planned, drops.Sum(drop => drop.Count), atLimit);
+            .ToList();
+        return new DroppedIterations(
+            planned,
+            drops.Sum(drop => drop.Count),
+            atLimit.Sum(drop => drop.Count),
+            atLimit.Where(drop => measured.Contains(drop.Phase)).Sum(drop => drop.Count)
+        );
     }
 
     /// <summary>The most active users in the samples just before and just after a moment: k6 counts them once a second.</summary>

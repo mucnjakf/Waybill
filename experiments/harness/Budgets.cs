@@ -31,6 +31,9 @@ public sealed record Budgets
     /// <summary>The most replicas of the deployable hosting Tracking that a trial may start (preregistration §5.3).</summary>
     public required int MaxTrackingReplicas { get; init; }
 
+    /// <summary>The CPU quota of each replica of the deployable hosting Tracking in the scalability scenario, fixed at calibration from L_max (preregistration §5.4).</summary>
+    public required double TrackingReplicaCpus { get; init; }
+
     /// <summary>Connections PostgreSQL keeps for superusers, which applications cannot use.</summary>
     public const int ReservedConnections = 3;
 
@@ -78,6 +81,16 @@ public sealed record Budgets
         if (cpus > machineCpus)
         {
             problems.Add($"The tiers take {cpus} CPUs, but Docker has {machineCpus}.");
+        }
+
+        if (
+            TrackingReplicaCpus <= 0
+            || MaxTrackingReplicas * TrackingReplicaCpus > Tiers.Application.Cpus
+        )
+        {
+            problems.Add(
+                $"{MaxTrackingReplicas} replicas of {TrackingReplicaCpus} CPUs each do not fit the application tier's {Tiers.Application.Cpus} CPUs."
+            );
         }
 
         foreach (var stage in Stage.All)

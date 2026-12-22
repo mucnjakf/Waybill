@@ -24,7 +24,7 @@ public static class Seeding
         await DataVolume.EmptyAsync(stage);
 
         var port = FreePort();
-        await Overlay.WriteAsync(stage, files, budgets, trackingReplicas: 1);
+        await Overlay.WriteAsync(stage, files, budgets, TrackingSetup.One);
         await Overlay.WriteSeedAsync(files, port);
         await compose.UpAsync([files.SeedOverlay], [Stage.Postgres]);
 

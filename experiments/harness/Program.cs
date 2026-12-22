@@ -9,9 +9,10 @@ const string Usage = """
       dotnet run --project experiments/harness -- build <s0|s1|s2|all>
       dotnet run --project experiments/harness -- seed <s0|s1|s2|all> --budgets <file>
       dotnet run --project experiments/harness -- pools <s0|s1|s2|all> --budgets <file>
-      dotnet run --project experiments/harness -- up <s0|s1|s2> --budgets <file> [--replicas <n>]
+      dotnet run --project experiments/harness -- up <s0|s1|s2> --budgets <file> [--replicas <n>] [--tracking-cpus <cpus each>, for scalability]
       dotnet run --project experiments/harness -- load <s0|s1|s2> --budgets <file> --scenario <steady|capacity|scalability> --rate <req/s>
           [--fault <fs1|fs2|fs3>, steady only] [--warmup <s>] [--measure <s>] [--step <s>]
+      dotnet run --project experiments/harness -- calibrate <name> --budgets <file> [--estimate <req/s>, to start it] [--warmup <s>] [--measure <s>]
       dotnet run --project experiments/harness -- campaign <name> --budgets <file> [--lmax <req/s> --seed <n>, to start it]
           [--cells <cell,...>] [--trials <n>] [--warmup <s>] [--measure <s>] [--step <s>]
       dotnet run --project experiments/harness -- down <s0|s1|s2>
@@ -70,7 +71,10 @@ switch (words.FirstOrDefault())
             return 1;
         }
 
-        await StageLifecycle.UpAsync(stages[0], budgets, replicas);
+        var tracking = options.TryGetValue("tracking-cpus", out var quota)
+            ? TrackingSetup.WithQuota(replicas, double.Parse(quota, CultureInfo.InvariantCulture))
+            : TrackingSetup.InPool(replicas);
+        await StageLifecycle.UpAsync(stages[0], budgets, tracking);
         return 0;
     case "load"
         when stages.Count == 1
@@ -111,6 +115,29 @@ switch (words.FirstOrDefault())
         }
 
         return TrialReport.Print(stages[0], results).Count == 0 ? 0 : 1;
+    case "calibrate" when words.Count == 2 && budgets is not null:
+        var folder = await Campaign.FolderOfAsync(words[1]);
+        if (!options.TryGetValue("estimate", out var estimate) && !Directory.Exists(folder))
+        {
+            Console.Error.WriteLine($"{words[1]} is a new calibration: give --estimate.");
+            return 2;
+        }
+
+        return
+            await CheckAsync(budgets) == 0
+            && await Calibration.RunAsync(
+                folder,
+                new CalibrationSettings
+                {
+                    Estimate = estimate is null
+                        ? 0
+                        : double.Parse(estimate, CultureInfo.InvariantCulture),
+                    Times = Times(),
+                    Budgets = budgets,
+                }
+            )
+            ? 0
+            : 1;
     case "campaign" when words.Count == 2 && budgets is not null:
         return await RunCampaignAsync(words[1], budgets) ? 0 : 1;
     case "down" when stages.Count == 1:

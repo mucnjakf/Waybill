@@ -84,6 +84,12 @@ public sealed record CampaignPlan
         return trial.Fault is { } fault ? plan.WithFault(fault) : plan;
     }
 
+    /// <summary>How one of its trials runs the deployable hosting Tracking: with the quota in the scalability scenario.</summary>
+    public TrackingSetup TrackingOf(CampaignTrial trial) =>
+        trial.Scenario == LoadScenario.Scalability
+            ? TrackingSetup.WithQuota(trial.Replicas, Budgets.TrackingReplicaCpus)
+            : TrackingSetup.InPool(trial.Replicas);
+
     public static CampaignPlan? Read(string file) =>
         File.Exists(file)
             ? JsonSerializer.Deserialize<CampaignPlan>(File.ReadAllText(file), Json)

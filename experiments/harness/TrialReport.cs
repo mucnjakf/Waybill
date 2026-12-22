@@ -7,6 +7,13 @@ public static class TrialReport
     public static IReadOnlyList<string> Print(Stage stage, string results)
     {
         string?[] exclusions = [LoadReport.Print(results), ResourceReport.Print(stage, results)];
+        var level = ServiceLevel.From(results);
+        Console.WriteLine(
+            string.Create(
+                System.Globalization.CultureInfo.InvariantCulture,
+                $"SLO over the measured window: p95 {level.P95Milliseconds:0.0} ms, errors {level.ErrorRate:0.00%} of {level.Requests}: {(level.Meets ? "met" : "not met")}."
+            )
+        );
         BookingReport.Print(results);
         FaultReport.Print(results);
         return [.. exclusions.OfType<string>()];

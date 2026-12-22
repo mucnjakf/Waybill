@@ -22,7 +22,7 @@ public static class Pools
         var compose = new Compose(stage, files);
         await compose.DownAsync();
         await DataVolume.RestoreAsync(stage);
-        await Overlay.WriteAsync(stage, files, budgets, trackingReplicas: 1);
+        await Overlay.WriteAsync(stage, files, budgets, TrackingSetup.One);
         await compose.UpAsync([], [Stage.Postgres]);
 
         Dictionary<string, int> rows = [];

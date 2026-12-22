@@ -7,13 +7,13 @@ public static class StageLifecycle
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public static async Task UpAsync(Stage stage, Budgets budgets, int trackingReplicas)
+    public static async Task UpAsync(Stage stage, Budgets budgets, TrackingSetup tracking)
     {
-        if (trackingReplicas < 1 || trackingReplicas > budgets.MaxTrackingReplicas)
+        if (tracking.Replicas < 1 || tracking.Replicas > budgets.MaxTrackingReplicas)
         {
             throw new ArgumentOutOfRangeException(
-                nameof(trackingReplicas),
-                trackingReplicas,
+                nameof(tracking),
+                tracking.Replicas,
                 $"Between 1 and {budgets.MaxTrackingReplicas}."
             );
         }
@@ -33,16 +33,12 @@ public static class StageLifecycle
         var compose = new Compose(stage, files);
         await compose.DownAsync();
         await DataVolume.RestoreAsync(stage);
-        await Overlay.WriteAsync(stage, files, budgets, trackingReplicas);
+        await Overlay.WriteAsync(stage, files, budgets, tracking);
         await compose.UpAsync([], []);
         await File.WriteAllTextAsync(
             files.Fresh,
             JsonSerializer.Serialize(
-                new FreshStart
-                {
-                    StartedAt = DateTimeOffset.UtcNow,
-                    TrackingReplicas = trackingReplicas,
-                },
+                new FreshStart { StartedAt = DateTimeOffset.UtcNow, Tracking = tracking },
                 Json
             )
         );

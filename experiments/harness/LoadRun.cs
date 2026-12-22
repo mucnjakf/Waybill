@@ -56,10 +56,15 @@ public static class LoadRun
                 [
                     $"{stage.Id} has not been started from its seed state since its last trial: run the up command first.",
                 ]
-            : plan.Fault is not null && fresh.TrackingReplicas != 1
+            : plan.Fault is not null && fresh.Tracking.Replicas != 1
                 ?
                 [
-                    $"A fault scenario runs with one replica of {stage.TrackingHost} (§5.3), but {stage.Id} runs {fresh.TrackingReplicas}.",
+                    $"A fault scenario runs with one replica of {stage.TrackingHost} (§5.3), but {stage.Id} runs {fresh.Tracking.Replicas}.",
+                ]
+            : (plan.Scenario == LoadScenario.Scalability) != (fresh.Tracking.CpusEach is not null)
+                ?
+                [
+                    $"The scalability scenario, and only it, holds each replica of {stage.TrackingHost} to a CPU quota (§5.3): start the stage with --tracking-cpus for it, without for the others.",
                 ]
             :
             [
@@ -191,7 +196,7 @@ public static class LoadRun
             plan.Rate,
             Mix = plan.Mix.Name,
             Fault = plan.Fault?.Fault.ToString(),
-            fresh.TrackingReplicas,
+            fresh.Tracking,
             StageStartedAt = fresh.StartedAt,
             plan.Planned,
             Started = started,

@@ -117,7 +117,7 @@ public static class Campaign
             ?? throw new InvalidDataException($"{PlanFile} names the unknown stage {trial.Stage}.");
         try
         {
-            await StageLifecycle.UpAsync(stage, plan.Budgets, trial.Replicas);
+            await StageLifecycle.UpAsync(stage, plan.Budgets, plan.TrackingOf(trial));
         }
         catch (InvalidOperationException failure)
         {

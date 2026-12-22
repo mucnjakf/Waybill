@@ -18,5 +18,7 @@
   "brokerMemoryMiB": 512,
   "postgresMaxConnections": 200,
   "shipments": 100000,
-  "maxTrackingReplicas": 2
+  "maxTrackingReplicas": 2,
+  // Each replica's CPU quota in the scalability scenario: a guess for the pilots; the Mac's from calibration.
+  "trackingReplicaCpus": 1.5
 }

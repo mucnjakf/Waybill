@@ -8,5 +8,5 @@ public sealed record FreshStart
 {
     public required DateTimeOffset StartedAt { get; init; }
 
-    public required int TrackingReplicas { get; init; }
+    public required TrackingSetup Tracking { get; init; }
 }

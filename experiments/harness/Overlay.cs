@@ -19,9 +19,10 @@ public static class Overlay
         Stage stage,
         StageFiles files,
         Budgets budgets,
-        int trackingReplicas
+        TrackingSetup tracking
     )
     {
+        var trackingReplicas = tracking.Replicas;
         var model = await new Compose(stage, files).ModelAsync();
         var services = model["services"]?.AsObject()
             ?? throw new InvalidDataException("The stage's Compose file has no services.");
@@ -84,6 +85,10 @@ public static class Overlay
             if (name == stage.TrackingHost)
             {
                 settings["scale"] = trackingReplicas;
+                if (tracking.CpusEach is { } quota)
+                {
+                    settings["cpus"] = quota;
+                }
             }
 
             if (name == Stage.Postgres)
