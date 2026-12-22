@@ -51,8 +51,7 @@ public static class ResourceUse
                     {
                         Container = name,
                         Service = Label(cpu.Labels, ServiceLabel) ?? "",
-                        CoreSeconds =
-                            inWindow.Count < 2 ? 0 : inWindow[^1].Value - inWindow[0].Value,
+                        CoreSeconds = Increase(inWindow),
                         MeanMemoryMiB = memory / (1024 * 1024),
                         LongestGapSeconds = LongestGap(
                             inWindow.Select(sample => sample.Time),
@@ -64,6 +63,19 @@ public static class ResourceUse
                 .OrderBy(use => use.Container, StringComparer.Ordinal),
         ];
     }
+
+    /// <summary>
+    /// How much a counter grew over the samples. A container's counter starts again from 0 when its process restarts (FS3), so after a
+    /// fall the new value is the growth; what the killed process used after its last sample is lost.
+    /// </summary>
+    private static double Increase(IReadOnlyList<(double Time, double Value)> samples) =>
+        samples
+            .Zip(
+                samples.Skip(1),
+                (earlier, later) =>
+                    later.Value >= earlier.Value ? later.Value - earlier.Value : later.Value
+            )
+            .Sum();
 
     private static double LongestGap(IEnumerable<double> times, double start, double end)
     {
