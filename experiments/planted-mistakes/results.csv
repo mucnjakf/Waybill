@@ -1,0 +1,7 @@
+stage,mistake,module,passed,failed,failed_tests
+s0-final,none,,21,0,
+s0-final,P1,Pricing,19,2,A_declined_payment_rejects_the_booking_with_the_providers_reason;A_quote_between_countries_is_international
+s1-final,none,,21,0,
+s1-final,P1,Pricing,19,2,A_declined_payment_rejects_the_booking_with_the_providers_reason;A_quote_between_countries_is_international
+s2-final,none,,21,0,
+s2-final,P1,Pricing,19,2,A_declined_payment_rejects_the_booking_with_the_providers_reason;A_quote_between_countries_is_international
