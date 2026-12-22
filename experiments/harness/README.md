@@ -134,7 +134,7 @@ That is 55 trials per stage, 165 in all. **The order** is randomised multiple in
 `cut-over run <name> --seed <n>` replays each extraction five times into `results/<name>/`, every round holding each extraction once in a random order. Run again, it continues. One replay:
 
 1. Starts the old version from its seed state, with the tiers' CPUs and memory. The settings are in a `docker-compose.override.yaml` beside the tag's Compose file, which Compose reads by itself, so that the tag's script runs unchanged.
-2. Sends 20 probes per second to the operations of the extracted module, in turn (`load/cut-over.js`), from a k6 container on the system's network. 15 s of warm-up are not judged; in the next 15 s every probe must succeed.
+2. Sends 20 probes per second to the operations of the extracted module, in turn (`load/cut-over.js`), from a k6 container on the system's network. Every probe opens its own connection: the restarted monolith can get the gateway's old address, and a connection kept open to it would go on answering 404. 15 s of warm-up are not judged; in the next 15 s every probe must succeed.
 3. Runs `deploy/cut-over.sh <module>` of the end tag. `control-pricing-end` has no script, so the harness has one for it, `cut-over/pricing-from-s0.sh`, with the same steps. The mock providers keep running: they are not part of the system.
 4. Goes on probing for 40 s, so that slow first requests of the new version count. In the last 10 s every probe must succeed.
 

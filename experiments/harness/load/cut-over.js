@@ -14,6 +14,8 @@ export const options = {
   discardResponseBodies: true,
   // While the gateway is stopped its name does not resolve, and afterwards it may have another address.
   dns: { ttl: '0' },
+  // Another container may get the old address of the gateway: a connection kept open to it would go on failing.
+  noConnectionReuse: true,
   scenarios: {
     probes: {
       executor: 'constant-arrival-rate',
